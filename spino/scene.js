@@ -749,7 +749,7 @@ const shots = [
     chip(T < tK ? '🦎 WINZIGE VORFAHREN' : '⚠️ GEJAGT!', 540, 470, clamp((T - WP(1, 'vorfahren')) / 0.3), T < tK ? '#f3c63f' : '#e8483b'); icon(false, 540, 1340, clamp((T - WP(1, 'jagen')) / 0.25)); },
   // 2: Auf zwei Beine – schnelle Läufer
   (T) => { const u = T - S[2].start; const up = ease(clamp((T - WP(2, 'zwei')) / 0.6)); const ax = 0.8 + u * lerp(1, 3, up); poseDino(ANC, { pos: V(ax, 0, 0), yaw: Math.PI / 2, walk: T * lerp(9, 18, up), amp: 1, rear: up * 0.38, T });
-    const cx = -3.5 + u * 2.0; poseDino(G.croc, { pos: V(cx, 0, -1.2), yaw: Math.PI / 2 - 0.1, walk: T * 5, amp: 1, jaw: 0.35, T }); fr(V(ax - 2.2, 0, -0.5), 11.5, 0.3, 1.6, 0.6, 40, T);
+    const cx = -3.5 + u * 2.0; poseDino(G.croc, { pos: V(cx, 0, -1.2), yaw: Math.PI / 2 - 0.1, walk: T * 5, amp: 1, jaw: 0.35, T }); fr(V(ax - 1.2, 0, -0.5), 9, 1.15, 1.3, 0.5, 40, T);
     chip('🏃 ZWEI BEINE', 540, 470, clamp((T - WP(2, 'zwei')) / 0.3), '#2fbf5b'); label3('SCHNELL', headW(ANC), clamp((T - WP(2, 'schnellen')) / 0.3), 120, -180); icon(true, 540, 1340, clamp((T - WP(2, 'läufern')) / 0.25)); },
   // 3: Vor 201 Mio. Jahren – Vulkane – große Rivalen sterben aus
   (T) => { const tS = WP(3, 'sterben'); const f = ease(clamp((T - tS + 0.2) / 0.8)); poseDino(G.croc, { pos: V(-2.5, 0, -1), yaw: 0.8, roll: f * 1.4, T }); poseDino(G.croc2, { pos: V(3.2, 0, -3), yaw: -1.6, roll: -f * 1.4, T }); poseDino(G.mid, { pos: V(0.5, 0, 4), yaw: Math.PI * 0.85, s: 0.7, T });
@@ -766,9 +766,9 @@ const shots = [
     chip('⚔️ ZU VIELE JÄGER', 540, 470, clamp((T - WP(5, 'kämpfen')) / 0.3), '#e8483b'); icon(false, 540, 1340, clamp((T - WP(5, 'beute')) / 0.25)); },
   // 6: Vor 125 Mio. Jahren – Flüsse in Europa – Fische fangen
   (T) => { const tF = WP(6, 'fangen'); const dip = clamp(1 - Math.abs(T - tF - 0.1) / 0.5); const bz = -2.2; poseDino(BARY, { pos: V(0, -depth(bz), bz), yaw: Math.PI / 2 + 0.3, head: dip * 0.9, jaw: dip * 0.4, T, walk: T * 2, amp: 0.2 });
-    G.fish.forEach((f, k) => { const a = T * 0.6 + k * 1.3; poseFish(f, V(1.5 + Math.cos(a) * 2.2, -0.25, -4 + Math.sin(a) * 1.4), a + Math.PI, T + k, k !== 0 || T < tF); });
+    G.fish.forEach((f, k) => { const a = T * 0.6 + k * 1.3; poseFish(f, V(1.5 + Math.cos(a) * 2.2, -0.02, -4 + Math.sin(a) * 1.4), a + Math.PI, T + k, k !== 0 || T < tF); });
     if (T > tF) { const fw = snoutW(BARY); const f = G.fish[0]; f.visible = true; f.position.copy(fw.add(V(0, -0.05, 0))); f.rotation.set(0, Math.PI / 2 + 0.3 + Math.PI / 2, Math.sin(T * 20) * 0.3); f.scale.setScalar(0.8); }
-    fr(V(1, 0, bz), 9, 0.15, 1.8, 2.2, 40, T); dateChip('VOR 125 MIO. JAHREN', clamp((T - WP(6, 'vor')) / 0.3));
+    { const hw = headW(BARY); camFix(hw.clone().add(V(-0.5, 1.0, 9.5)), hw.clone().add(V(-0.6, -0.9, 0)), 40); } dateChip('VOR 125 MIO. JAHREN', clamp((T - WP(6, 'vor')) / 0.3));
     chip(T < WP(6, 'fangen') ? '🇪🇺 FLÜSSE IN EUROPA' : '🐟 FISCHE FANGEN', 540, 470, clamp((T - WP(6, 'flüsse')) / 0.3), '#2fbf5b'); icon(true, 540, 1340, clamp((T - WP(6, 'fische')) / 0.25)); },
   // 7: Lange Schnauze, kegelförmige Zähne, Daumenkralle
   (T) => { const tK = WP(7, 'kegelförmige'), tD = WP(7, 'daumenkralle'); const bz = 1.5; poseDino(BARY, { pos: V(0, 0, bz), yaw: Math.PI / 2 + 0.3, jaw: T > tK - 0.3 && T < tD - 0.4 ? 0.45 : 0.08, head: 0.05, T });
@@ -778,20 +778,20 @@ const shots = [
     chip(T < tK ? '🐊 WIE EIN KROKODIL' : T < tD ? '🦷 KEGELZÄHNE' : '🪝 RIESEN-KRALLE', 540, 470, clamp((T - WP(7, 'lange')) / 0.3), '#f3c63f'); },
   // 8: In Afrika wartet der Carcharodontosaurus
   (T) => { const u = T - S[8].start; const tC = WP(8, 'carcharodontosaurus'); poseDino(CARCH, { pos: V(0, 0, 14 - u * 1.4), yaw: Math.PI - 0.35, walk: T * 3, amp: 1, jaw: T > tC ? 0.45 + 0.1 * Math.sin(T * 4) : 0.05, head: T > tC ? -0.15 : 0, T });
-    fr(V(0, 0, 9 - u * 1.4), 15, 2.6, 2.0, 3.8, 42, T); chip(T < tC ? '🌍 AFRIKA' : '⚠️ RIESEN-RÄUBER', 540, 470, clamp((T - WP(8, 'afrika')) / 0.3), T < tC ? '#f3c63f' : '#e8483b');
-    label3('CARCHARODONTOSAURUS', headW(CARCH), clamp((T - tC) / 0.3), 0, -300); icon(false, 540, 1340, clamp((T - WP(8, 'land')) / 0.25)); },
+    fr(V(0, 0, 9 - u * 1.4), 18, 2.6, 2.0, 3.8, 42, T); chip(T < tC ? '🌍 AFRIKA' : '⚠️ RIESEN-RÄUBER', 540, 470, clamp((T - WP(8, 'afrika')) / 0.3), T < tC ? '#f3c63f' : '#e8483b');
+    label3('CARCHARODONTOSAURUS', headW(CARCH), clamp((T - tC) / 0.3), 0, 330); icon(false, 540, 1340, clamp((T - WP(8, 'land')) / 0.25)); },
   // 9: Ins Wasser – Nasenlöcher wandern nach hinten
   (T) => { const u = T - S[9].start; const tN = WP(9, 'nasenlöcher'); const z = lerp(6, -4, ease(clamp(u / 2.2))); poseDino(SPINO, { pos: V(0, -depth(z), z), yaw: Math.PI + 0.25, walk: T * 3, amp: u < 2.2 ? 1 : 0.1, sail: 0, head: T > WP(9, 'schnauze') ? 0.35 : 0, T });
     setNos(SPINO, lerp(0.9, 0.62, ease(clamp((T - WP(9, 'wandern')) / 1.0))));
     if (T < tN - 0.2) fr(V(0, 0, z), 18, 0.9, 3, 2.8, 42, T); else { const h = headW(SPINO); cam(h.clone().add(V(2.4, 1.6, 1.4)), h.clone().add(V(-0.3, -0.25, -0.5)), 40, T, 0.005); const n = nosW(SPINO); ring(n, clamp((T - tN) / 0.3), '#f3c63f', 45); label3('NASENLÖCHER', n, clamp((T - tN) / 0.3), -120, -260); }
     chip(T < tN ? '🌊 AB INS WASSER' : '👃 NASE NACH HINTEN', 540, 470, clamp((T - WP(9, 'gehst')) / 0.3), '#2fbf5b'); icon(true, 540, 1340, clamp((T - WP(9, 'atmen')) / 0.25)); },
   // 10: Schwere Knochen – Paddelschwanz
-  (T) => { const tS = WP(10, 'schwanz'); const pd = ease(clamp((T - tS) / 1.0)); const sink = ease(clamp((T - WP(10, 'schwer')) / 1)) * 0.5; poseDino(SPINO, { pos: V(T * 0.4 - 26, -1.4 - sink, -7), yaw: Math.PI / 2, swim: pd, paddle: pd, sail: 0, head: 0.05, T });
-    if (T < tS - 0.2) { fr(V(T * 0.4 - 26 + 1.5, 0, -7), 15, 0.1, 1.2, 1.2, 42, T); emo('⚓', V(T * 0.4 - 26, 2.8, -7), clamp((T - WP(10, 'ballast')) / 0.3), 100); } else { fr(V(T * 0.4 - 26 - 5, 0, -7), 12, 0.5, 2.0, 0.8, 42, T); label3('PADDEL', V(T * 0.4 - 26 - 6.5, 0.6, -7), clamp((T - WP(10, 'paddel')) / 0.3), 0, -260); }
+  (T) => { const tS = WP(10, 'schwanz'); const pd = ease(clamp((T - tS) / 1.0)); const sink = ease(clamp((T - WP(10, 'schwer')) / 1)) * 0.5; poseDino(SPINO, { pos: V(T * 0.4 - 26, -1.4 - sink + pd * 0.6, -7), yaw: Math.PI / 2, swim: pd, paddle: pd, sail: 0, head: 0.05, T });
+    if (T < tS - 0.2) { fr(V(T * 0.4 - 26 + 1.5, 0, -7), 15, 0.1, 1.2, 1.2, 42, T); emo('⚓', V(T * 0.4 - 26, 2.8, -7), clamp((T - WP(10, 'ballast')) / 0.3), 100); } else { fr(V(T * 0.4 - 26 - 3, 0, -7), 19, 0.35, 3.0, 0.8, 42, T); label3('PADDEL', V(T * 0.4 - 26 - 6.5, 0.8, -7), clamp((T - WP(10, 'paddel')) / 0.3), 0, -260); }
     chip(T < tS ? '🦴 SCHWERE KNOCHEN' : '🌊 PADDEL-SCHWANZ', 540, 470, clamp((T - WP(10, 'knochen')) / 0.3), '#7fc4ff'); icon(true, 540, 1340, clamp((T - WP(10, 'paddel')) / 0.25)); },
   // 11: Riesiges Segel – Rivalen sehen es von weitem
   (T) => { const tS = WP(11, 'segel'), tR = WP(11, 'rivale'); poseDino(SPINO, { pos: V(0, -1.1, -5), yaw: Math.PI / 2 + 0.2, sail: ease(clamp((T - WP(11, 'wächst')) / 1.4)), paddle: 1, head: -0.05, T });
-    if (T < tR - 0.2) fr(V(0, 0, -5), 20, 0.15, 3, 3.2, 42, T); else { poseDino(CARCH, { pos: V(-6, 0, 22), yaw: Math.PI, T }); fr(V(-3, 0, 30), 9, Math.PI + 0.35, 4.5, 3.5, 42, T); emo('👀', headW(CARCH).add(V(0, 1.2, 0)), clamp((T - tR) / 0.3), 100); }
+    if (T < tR - 0.2) fr(V(0, 0, -5), 20, 0.15, 3, 3.2, 42, T); else { poseDino(CARCH, { pos: V(-6, 0, 22), yaw: Math.PI, T }); camFix(V(-9, 7, 34), V(-1.5, 3.0, -5), 42); emo('👀', headW(CARCH).add(V(0, 1.2, 0)), clamp((T - tR) / 0.3), 100); }
     chip(T < tR ? '⛵ RIESEN-SEGEL' : '📢 WEITHIN SICHTBAR', 540, 470, clamp((T - WP(11, 'rücken')) / 0.3), '#f3c63f'); },
   // 12: Glückwunsch – Spinosaurus
   (T) => { const u = T - S[12].start; poseDino(SPINO, { pos: V(0, -1.0, -5), yaw: Math.PI / 2 + 0.2, paddle: 1, T, jaw: 0.1 + 0.05 * Math.sin(T) }); const a = 0.2 + u * 0.12; cam(V(Math.sin(a) * 22, 4.5, -5 + Math.cos(a) * 22), V(0, 3.2, -5), 42, T, 0.01);
