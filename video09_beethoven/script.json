@@ -1,0 +1,22 @@
+[
+ {"say": "Ein ganzer Saal jubelt einem Mann zu. Doch er hört keinen einzigen Ton davon.", "cap": "Ein ganzer Saal jubelt einem Mann zu. Doch er hört keinen einzigen Ton davon.", "shots": ["h_hall", "h_deaf"], "pause": 0.35},
+ {"say": "Denn dieser Mann ist taub. Und trotzdem hat er die Musik geschrieben, die gerade gespielt wurde.", "cap": "Denn dieser Mann ist taub. Und trotzdem hat er die Musik geschrieben, die gerade gespielt wurde.", "shots": ["h_who"], "pause": 0.35},
+ {"say": "Wien, um achtzehnhundert. Ludwig van Beethoven ist der Star der Stadt, ein Genie am Klavier.", "cap": "Wien, um 1800. Ludwig van Beethoven ist der Star der Stadt, ein Genie am Klavier.", "shots": ["vienna", "piano"], "pause": 0.25},
+ {"say": "Doch mit Ende zwanzig merkt er: Sein Gehör wird immer schlechter.", "cap": "Doch mit Ende zwanzig merkt er: Sein Gehör wird immer schlechter.", "shots": ["ear"], "pause": 0.3},
+ {"say": "Für einen Musiker ist das das Schlimmste überhaupt. Jahrelang versteckt er es vor allen.", "cap": "Für einen Musiker ist das das Schlimmste überhaupt. Jahrelang versteckt er es vor allen.", "shots": ["hide"], "pause": 0.25},
+ {"say": "Er probiert Hörrohre aus. Doch es wird schlimmer, bis er fast gar nichts mehr hört.", "cap": "Er probiert Hörrohre aus. Doch es wird schlimmer, bis er fast gar nichts mehr hört.", "shots": ["trumpet", "silence"], "pause": 0.3},
+ {"say": "Seine Freunde müssen ihm ihre Fragen in kleine Hefte schreiben.", "cap": "Seine Freunde müssen ihm ihre Fragen in kleine Hefte schreiben.", "shots": ["hefte"], "pause": 0.3},
+ {"say": "Was an einem Abend in Wien passiert, kommt gleich. Lass vorher ein Like und ein Abo da!", "cap": "Was an einem Abend in Wien passiert, kommt gleich. Lass vorher ein Like und ein Abo da!", "shots": ["cta"], "pause": 0.3},
+ {"say": "Aber Beethoven gibt nicht auf. Er hört die Musik einfach in seinem Kopf.", "cap": "Aber Beethoven gibt nicht auf. Er hört die Musik einfach in seinem Kopf.", "shots": ["head"], "pause": 0.25},
+ {"say": "Und so schreibt er, fast völlig taub, seine größte Sinfonie: die Neunte.", "cap": "Und so schreibt er, fast völlig taub, seine größte Sinfonie: die Neunte.", "shots": ["compose"], "pause": 0.3},
+ {"say": "Am siebten Mai achtzehnhundertvierundzwanzig wird sie in Wien zum ersten Mal gespielt.", "cap": "Am 7. Mai 1824 wird sie in Wien zum ersten Mal gespielt.", "shots": ["premiere"], "pause": 0.25},
+ {"say": "Beethoven steht vorne und dirigiert mit. Aber die Musiker folgen heimlich einem zweiten Dirigenten.", "cap": "Beethoven steht vorne und dirigiert mit. Aber die Musiker folgen heimlich einem zweiten Dirigenten.", "shots": ["stage", "umlauf"], "pause": 0.3},
+ {"say": "Im Finale singt plötzlich ein ganzer Chor: die Ode an die Freude.", "cap": "Im Finale singt plötzlich ein ganzer Chor: die Ode an die Freude.", "shots": ["choir"], "pause": 0.4},
+ {"say": "Dann ist die Musik vorbei. Doch Beethoven steht noch immer mit dem Rücken zum Publikum.", "cap": "Dann ist die Musik vorbei. Doch Beethoven steht noch immer mit dem Rücken zum Publikum.", "shots": ["end", "back"], "pause": 0.3},
+ {"say": "Er hört den Applaus nicht. Vielleicht glaubt er sogar, dass es niemandem gefallen hat.", "cap": "Er hört den Applaus nicht. Vielleicht glaubt er sogar, dass es niemandem gefallen hat.", "shots": ["silent"], "pause": 0.35},
+ {"say": "Da dreht ihn eine junge Sängerin sanft zum Saal um.", "cap": "Da dreht ihn eine junge Sängerin sanft zum Saal um.", "shots": ["turn"], "pause": 0.35},
+ {"say": "Und er sieht es: Die Menschen werfen Hüte in die Luft und winken mit Taschentüchern, damit er den Jubel sehen kann.", "cap": "Und er sieht es: Die Menschen werfen Hüte in die Luft und winken mit Taschentüchern, damit er den Jubel sehen kann.", "shots": ["cheer", "hats"], "pause": 0.35},
+ {"say": "Und genau diese Melodie ist heute die Hymne Europas.", "cap": "Und genau diese Melodie ist heute die Hymne Europas.", "shots": ["europe"], "pause": 0.35},
+ {"say": "Das ist wirklich passiert. Such nach der Uraufführung von Beethovens Neunter.", "cap": "Das ist wirklich passiert. Such nach der Uraufführung von Beethovens Neunter.", "shots": ["finale_title"], "pause": 0.35},
+ {"say": "Und du? Hättest du an seiner Stelle weitergemacht? Schreib es in die Kommentare!", "cap": "Und du? Hättest du an seiner Stelle weitergemacht? Schreib es in die Kommentare!", "shots": ["question"]}
+]
