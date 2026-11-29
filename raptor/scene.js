@@ -723,9 +723,9 @@ const shots = [
   // 0: Nicht so groß wie im Film – so groß wie ein Truthahn
   (T) => { badge.style.display = T < 2.4 ? 'block' : 'none'; const tF = WP(0, 'film'), tS = WP(0, 'sondern'); const s = T < tF - 0.3 ? 1 : lerp(3.4, 1, ease(clamp((T - tS) / 0.9)));
     poseRap(RAP, { pos: RP, yaw: 1.25, s, T, jaw: T < 1.5 ? 0.3 * Math.max(0, Math.sin(T * 3)) : 0.05, feathers: 0, head: 0.05 });
-    if (T < tF - 0.3) { const h = headW(RAP); cam(h.clone().add(V(0.45, 0.1, 0.75)), h.clone().add(V(0.03, -0.04, 0)), 40, T, 0.002); } else camFix(V(3.2, 1.9, 9.8), V(0.7, 1.25, 0), 40);
+    if (T < tF - 0.3) { const h = headW(RAP); cam(h.clone().add(V(0.45, 0.1, 0.75)), h.clone().add(V(0.03, -0.04, 0)), 40, T, 0.002); } else { const z = ease(clamp((T - tS) / 0.9)); camFix(V(3.2, 1.9, 9.8).lerp(V(1.1, 0.75, 3.3), z), V(0.7, 1.25, 0).lerp(V(-0.1, 0.42, 0), z), 40); }
     if (T > tF - 0.3 && T < tS + 0.3) { label3('🎬 IM FILM', headW(RAP), clamp((T - tF) / 0.3), -120, -200); }
-    if (T > tS + 0.6) { emo('🦃', V(-0.9, 0.35, 0.4), clamp((T - WP(0, 'truthahn')) / 0.3), 150); label3('ECHT: ~50 CM', headW(RAP), clamp((T - tS - 0.6) / 0.3), 120, -220); }
+    if (T > tS + 0.6) { emo('🦃', V(-0.6, 0.25, 0.3), clamp((T - WP(0, 'truthahn')) / 0.3), 150); label3('ECHT: ~50 CM', headW(RAP), clamp((T - tS - 0.6) / 0.3), 120, -220); }
     chip(T < tS ? '🎬 RIESIG IM FILM?' : '🦃 SO GROSS WIE EIN TRUTHAHN', 540, 470, clamp((T - WP(0, 'gar')) / 0.3), T < tS ? '#e8483b' : '#2fbf5b'); if (T > tS - 0.1 && T < tS + 0.8) icon(false, 540, 1340, clamp((T - tS + 0.1) / 0.25)); },
   // 1: Geheimwaffe – Sichelkralle an jedem Fuß
   (T) => { const tS = WP(1, 'sichelkralle'); poseRap(RAP, { pos: RP, yaw: 1.2, T, feathers: 0, sickle: 0.15 + 0.1 * Math.sin(T * 2), head: 0.1 });
@@ -765,8 +765,8 @@ const shots = [
     G.dune.visible = true; G.dune.position.set(lerp(-1, 0.6, k), lerp(3.2, 0.2, k), lerp(-6, -0.3, k)); G.dune.scale.set(lerp(6, 4, k), lerp(3, 1.4, k), lerp(4, 3, k)); G.ash.visible = k > 0; G.ash.material.color.set(0xe0c090); G.ash.material.size = 0.05; ashAt(T * 3, V(0.5, 0, 0));
     cam(V(1.5, 1.9, 6.0), V(0.6, 1.0, -0.3), 44, T, 0.04 * k * (1 - k) * 4); chip('🏜️ DÜNE BRICHT EIN', 540, 470, clamp((T - tB) / 0.3), '#e8483b'); if (k > 0.7) flash(clamp((k - 0.7) / 0.3), '220,190,140'); },
   // 10: Nach 75 Mio. Jahren – ineinander verkeilt (Fossil)
-  (T) => { const tM = WP(10, 'mitten'); fossil(RAP, true); fossil(PROTO, true); poseDino(PROTO, { pos: V(0.6, -0.25, 0), yaw: -Math.PI / 2 - 0.3, roll: 0.15, jaw: 0.15, head: -0.4, headY: 0.7, T: 0 }); poseRap(RAP, { pos: V(-0.1, -0.12, 0.15), yaw: Math.PI / 2 - 0.2, roll: 1.25, T: 0, sickle: 1, head: 0.4, jaw: 0.3, flap: 0.3 });
-    const u = T - S[10].start; cam(V(0.25 + Math.sin(u * 0.08) * 0.6, 2.6, 1.9), V(0.25, 0.0, 0), 40, T, 0.002); chip(T < tM ? '🦴 NACH 75 MIO. JAHREN' : '⚔️ MITTEN IM KAMPF', 540, 470, clamp((T - WP(10, 'findet')) / 0.3), '#f3c63f');
+  (T) => { const tM = WP(10, 'mitten'); fossil(RAP, true); fossil(PROTO, true); poseDino(PROTO, { pos: V(0.6, -0.25, 0), yaw: -Math.PI / 2 - 0.3, roll: 0.15, jaw: 0.15, head: -0.4, headY: 0.7, T: 0 }); poseRap(RAP, { pos: V(-0.55, 0.05, 0.05), yaw: Math.PI / 2 + 0.25, roll: 0.9, T: 0, sickle: 1, head: 0.4, jaw: 0.3, flap: 0.3 });
+    const u = T - S[10].start; cam(V(0.1 + Math.sin(u * 0.08) * 0.6, 4.0, 3.9), V(0.1, 0.0, -0.1), 40, T, 0.002); chip(T < tM ? '🦴 NACH 75 MIO. JAHREN' : '⚔️ MITTEN IM KAMPF', 540, 470, clamp((T - WP(10, 'findet')) / 0.3), '#f3c63f');
     label3('VELOCIRAPTOR', headW(RAP), clamp((T - WP(10, 'ineinander')) / 0.3), -150, -260); label3('PROTOCERATOPS', headW(PROTO), clamp((T - WP(10, 'ineinander') - 0.2) / 0.3), 140, 300); icon(true, 540, 1340, clamp((T - WP(10, 'kampf')) / 0.25)); },
   // 11: Glückwunsch – Velociraptor
   (T) => { const u = T - S[11].start; poseRap(RAP, { pos: RP, yaw: 1.3, T, head: -0.1, jaw: 0.15 + 0.1 * Math.sin(T * 2), flap: 0.15 }); const a = 0.1 + u * 0.15; cam(V(Math.sin(a) * 2.8, 0.8, Math.cos(a) * 2.8), V(0, 0.5, 0), 40, T, 0.002);
