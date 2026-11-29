@@ -48,21 +48,21 @@ const shots = [
     fr(V(0.3, 0, 0), 5.5, 0.15, 1.0, 0.45, 40, T); label3('PROTOCERATOPS', headW(PROTO), clamp((T - WP(6, 'protoceratops')) / 0.3), 60, -260); label3('SCHNABEL', beakW(), clamp((T - WP(6, 'schnabel')) / 0.3), -60, 260);
     chip(T < WP(6, 'kräftigen') ? '⚖️ SCHWERER ALS DU' : '🦜 KRÄFTIGER SCHNABEL', 540, 470, clamp((T - WP(6, 'schwerer')) / 0.3), '#e8483b'); },
   // 7: Draufspringen, festhalten, zu Boden drücken
-  (T) => { const tS = WP(7, 'springst'), tD = WP(7, 'drückst'); const j = ease(clamp((T - tS) / 0.6)); const a = V(-0.5, 0, 0.1), b = V(0.75, 0.3, -0.15); const p = a.clone().lerp(b, j); p.y += Math.sin(j * Math.PI) * 0.5;
-    const down = ease(clamp((T - tD) / 0.6)); poseDino(PROTO, { pos: V(1.0, -down * 0.12, -0.2), yaw: -Math.PI / 2, roll: down * 0.35, jaw: 0.2, head: down * 0.3, T }); poseRap(RAP, { pos: p.add(V(0, -down * 0.1, 0)), yaw: Math.PI / 2, T, rear: -0.25 * j, sickle: j, flap: j > 0.2 ? 0.6 : 0, walk: T * 9, amp: 1 - j });
-    fr(V(0.5, 0, 0), 4.6, 0.25, 1.1, 0.55, 40, T); if (T > WP(7, 'krallen')) ring(sickleW(), clamp((T - WP(7, 'krallen')) / 0.3), '#f3c63f', 60);
+  (T) => { const tS = WP(7, 'springst'), tD = WP(7, 'drückst'); const j = ease(clamp((T - tS) / 0.6)); const a = V(-0.5, 0, 0.1), b = V(1.1, 0.5, -0.2); const p = a.clone().lerp(b, j); p.y += Math.sin(j * Math.PI) * 0.5;
+    const down = ease(clamp((T - tD) / 0.6)); poseDino(PROTO, { pos: V(1.0, -down * 0.12, -0.2), yaw: -Math.PI / 2, roll: down * 0.35, jaw: 0.2, head: down * 0.3, T }); poseRap(RAP, { pos: p.add(V(0, -down * 0.12, 0)), yaw: lerp(Math.PI / 2, -Math.PI / 2 + 0.2, j), T, rear: -0.2 * j, sickle: j, flap: j > 0.2 ? 0.6 : 0, walk: T * 9, amp: 1 - j });
+    fr(V(0.6, 0, 0), 4.8, 0.25, 1.3, 0.72, 40, T); if (T > WP(7, 'krallen')) ring(sickleW(), clamp((T - WP(7, 'krallen')) / 0.3), '#f3c63f', 60);
     chip(T < WP(7, 'hältst') ? '🦘 DRAUFSPRINGEN' : T < tD ? '🗡️ KRALLEN REIN' : '💪 ZU BODEN DRÜCKEN', 540, 470, clamp((T - tS) / 0.3), '#2fbf5b'); icon(true, 540, 1340, clamp((T - WP(7, 'boden')) / 0.25)); },
   // 8: Protoceratops wehrt sich – beißt in den Arm
-  (T) => { const tB = WP(8, 'beißt'); const b = ease(clamp((T - tB + 0.3) / 0.4)); poseDino(PROTO, { pos: V(1.0, -0.12, -0.2), yaw: -Math.PI / 2, roll: 0.35 - b * 0.2, jaw: b < 1 ? 0.45 * b : 0.15, head: -0.5 * b, headY: 0.6 * b, T, rear: 0.15 * b });
-    poseRap(RAP, { pos: V(0.75, 0.2, -0.15), yaw: Math.PI / 2, T, rear: -0.25, sickle: 1, flap: 0.6 * (1 - b) + 0.2 * Math.sin(T * 20) * b, head: 0.3 * b, jaw: 0.4 * b });
-    fr(V(0.7, 0, -0.1), 3.6, 0.45, 1.0, 0.6, 40, T); burst(beakW().add(V(0, 0.1, 0)), clamp((T - tB) / 0.7), 'HAPS!');
+  (T) => { const tB = WP(8, 'beißt'); const b = ease(clamp((T - tB + 0.3) / 0.4)); poseDino(PROTO, { pos: V(1.0, -0.12, -0.2), yaw: -Math.PI / 2, roll: 0.35 - b * 0.2, jaw: b < 1 ? 0.45 * b : 0.15, head: -0.6 * b, headY: 1.1 * b, T, rear: 0.15 * b });
+    poseRap(RAP, { pos: V(1.1, 0.4, -0.2), yaw: -Math.PI / 2 + 0.2, T, rear: -0.2, sickle: 1, flap: 0.6 * (1 - b) + 0.2 * Math.sin(T * 20) * b, head: 0.3 * b, jaw: 0.4 * b });
+    fr(V(0.8, 0, -0.1), 3.8, 0.45, 1.2, 0.72, 40, T); burst(beakW().add(V(0, 0.1, 0)), clamp((T - tB) / 0.7), 'HAPS!');
     chip(T < tB ? '😠 ER WEHRT SICH' : '😬 BISS IN DEN ARM', 540, 470, clamp((T - WP(8, 'wehrt')) / 0.3), '#e8483b'); icon(false, 540, 1340, clamp((T - WP(8, 'arm')) / 0.25)); },
   // 9: Sanddüne bricht zusammen
-  (T) => { const tB = WP(9, 'bricht'); const k = ease(clamp((T - tB) / 1.6)); poseDino(PROTO, { pos: V(1.0, -0.12, -0.2), yaw: -Math.PI / 2, roll: 0.15, jaw: 0.15, head: -0.5, headY: 0.6, T, rear: 0.15 }); poseRap(RAP, { pos: V(0.75, 0.2, -0.15), yaw: Math.PI / 2, T, rear: -0.25, sickle: 1, flap: 0.2, head: 0.3 });
+  (T) => { const tB = WP(9, 'bricht'); const k = ease(clamp((T - tB) / 1.6)); poseDino(PROTO, { pos: V(1.0, -0.12, -0.2), yaw: -Math.PI / 2, roll: 0.15, jaw: 0.15, head: -0.6, headY: 1.1, T, rear: 0.15 }); poseRap(RAP, { pos: V(1.1, 0.4, -0.2), yaw: -Math.PI / 2 + 0.2, T, rear: -0.2, sickle: 1, flap: 0.2, head: 0.3 });
     G.dune.visible = true; G.dune.position.set(lerp(-1, 0.6, k), lerp(3.2, 0.2, k), lerp(-6, -0.3, k)); G.dune.scale.set(lerp(6, 4, k), lerp(3, 1.4, k), lerp(4, 3, k)); G.ash.visible = k > 0; G.ash.material.color.set(0xe0c090); G.ash.material.size = 0.05; ashAt(T * 3, V(0.5, 0, 0));
     cam(V(1.5, 1.9, 6.0), V(0.6, 1.0, -0.3), 44, T, 0.04 * k * (1 - k) * 4); chip('🏜️ DÜNE BRICHT EIN', 540, 470, clamp((T - tB) / 0.3), '#e8483b'); if (k > 0.7) flash(clamp((k - 0.7) / 0.3), '220,190,140'); },
   // 10: Nach 75 Mio. Jahren – ineinander verkeilt (Fossil)
-  (T) => { const tM = WP(10, 'mitten'); fossil(RAP, true); fossil(PROTO, true); poseDino(PROTO, { pos: V(0.6, -0.25, 0), yaw: -Math.PI / 2 - 0.3, roll: 0.15, jaw: 0.15, head: -0.4, headY: 0.7, T: 0 }); poseRap(RAP, { pos: V(-0.55, 0.05, 0.05), yaw: Math.PI / 2 + 0.25, roll: 0.9, T: 0, sickle: 1, head: 0.4, jaw: 0.3, flap: 0.3 });
+  (T) => { const tM = WP(10, 'mitten'); fossil(RAP, true); fossil(PROTO, true); poseDino(PROTO, { pos: V(0.6, -0.25, 0), yaw: -Math.PI / 2 - 0.3, roll: 0.15, jaw: 0.15, head: -0.4, headY: 0.7, T: 0 }); poseRap(RAP, { pos: V(-0.2, 0.08, 0.55), yaw: -Math.PI / 2 + 0.4, roll: -1.2, T: 0, sickle: 1, head: 0.4, jaw: 0.3, flap: 0.3 });
     const u = T - S[10].start; cam(V(0.1 + Math.sin(u * 0.08) * 0.6, 4.0, 3.9), V(0.1, 0.0, -0.1), 40, T, 0.002); chip(T < tM ? '🦴 NACH 75 MIO. JAHREN' : '⚔️ MITTEN IM KAMPF', 540, 470, clamp((T - WP(10, 'findet')) / 0.3), '#f3c63f');
     label3('VELOCIRAPTOR', headW(RAP), clamp((T - WP(10, 'ineinander')) / 0.3), -150, -260); label3('PROTOCERATOPS', headW(PROTO), clamp((T - WP(10, 'ineinander') - 0.2) / 0.3), 140, 300); icon(true, 540, 1340, clamp((T - WP(10, 'kampf')) / 0.25)); },
   // 11: Glückwunsch – Velociraptor
