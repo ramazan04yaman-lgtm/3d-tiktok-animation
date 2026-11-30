@@ -606,7 +606,7 @@ function poseApe(a, { pos = V(0, 0, 0), yaw = 0, s = 1, up = 0, walk = 0, amp = 
   a.arms.forEach(({ sh: g, el, s: sg }) => { const sw = Math.sin(walk + (sg > 0 ? Math.PI : 0)) * amp; if (cross > 0) { g.rotation.set(lerp(-pitch, -1.2, cross), 0, sg * lerp(0.15, -0.6, cross)); el.rotation.set(lerp(0, -1.6, cross), 0, 0); }
     else if (raise > 0) { g.rotation.set(-pitch - 2.6 * raise, 0, sg * 0.5 * raise); el.rotation.set(-0.3 * raise, 0, 0); } else { g.rotation.set(-pitch + sw * lerp(0.6, 0.35, up) + lerp(0, 0.1, up), 0, sg * 0.12); el.rotation.set(lerp(-0.2, -0.3, up) + Math.max(0, sw) * 0.3, 0, 0); } });
   a.legs.forEach(({ hp, kn, an, ft, s: sg }) => { const sw = Math.sin(walk + (sg > 0 ? 0 : Math.PI)) * amp; if (sit > 0) { hp.rotation.set(-1.4 * sit, 0, sg * 0.3 * sit); kn.rotation.set(1.6 * sit, 0, 0); an.rotation.set(-0.2, 0, 0); }
-    else { hp.rotation.set(-sw * 0.5 - (1 - up) * 0.2, 0, 0); kn.rotation.set(Math.max(0, -sw) * 0.7 + (1 - up) * 0.4, 0, 0); an.rotation.set(-(1 - up) * 0.2, 0, 0); } ft.scale.set(0.035 * footW * 1.25, 0.018, 0.065 * (1 + (footW - 1) * 0.6)); });
+    else { hp.rotation.set(-sw * 0.5 - (1 - up) * 0.2, 0, 0); kn.rotation.set(Math.max(0, -sw) * 0.7 + (1 - up) * 0.4, 0, 0); an.rotation.set(-(1 - up) * 0.2, 0, 0); } ft.scale.set(0.035 * (1 + (footW - 1) * 1.3), 0.02, 0.065 * (1 + (footW - 1) * 1.1)); ft.position.z = 0.035 * (footW - 1) * 1.6; });
   furM.color.copy(C_BR).lerp(C_WH, col).lerp(C_FR, frost * 0.6); furM.emissive.set(frost > 0 ? 0x4a6a8a : 0x000000); furM.emissiveIntensity = frost * 0.5; faceM.color.set(0xd85a5a).lerp(new THREE.Color(0x3a3034), yeti);
   a.furs.forEach(f => { if (Math.abs(f.len - fur) < 1e-3) return; f.len = fur; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); f.data.forEach(([p, n, k], i) => { const dir = n.clone().multiplyScalar(0.8).add(V(0, -1.3, 0)).normalize(); q.setFromUnitVectors(V(0, 1, 0), dir); m4.compose(p, q, V(1 + fur * 0.15, k * (0.4 + 0.3 * fur), 1 + fur * 0.15)); f.im.setMatrixAt(i, m4); }); f.im.instanceMatrix.needsUpdate = true; }); }
 const ape = makeApe(), boss1 = makeApe(), boss2 = makeApe();
@@ -710,7 +710,7 @@ const shots = [
     chip(c < 0.6 ? '🎨 FELL WIRD HELLER' : '⚪ FAST WEISS', 540, 470, clamp((T - WP(9, 'wird')) / 0.3), '#2fbf5b'); icon(true, 540, 1340, clamp((T - WP(9, 'weiß')) / 0.25)); },
   // 10: Füße breit und flach wie Schneeschuhe
   (T) => { const u = T - S[10].start; const fw = lerp(1, 2.4, ease(clamp((T - WP(10, 'breit')) / 1.2))); const sink = lerp(0.15, 0.02, ease(clamp((T - WP(10, 'breit')) / 1.2))); const x = u * 0.5;
-    poseApe(ape, { pos: V(x, -sink, 0), yaw: Math.PI / 2, up: 1, s: 3, T, fur: 2.4, col: 1, yeti: 0.8, footW: fw, walk: T * 3, amp: 0.8 }); const f = footW(ape); fr(V(x - 0.3, 0, 0), 5.2, 0.6, 0.45, 0.45, 40, T);
+    poseApe(ape, { pos: V(x, -sink, 0), yaw: Math.PI / 2, up: 1, s: 3, T, fur: 2.4, col: 1, yeti: 0.8, footW: fw, walk: T * 3, amp: 0.8 }); const f = footW(ape); fr(V(x - 0.3, 0, 0), 8.5, 0.55, 1.2, 1.1, 40, T);
     printsSet([...Array(10).keys()].map(k => [x - 0.6 - k * 0.7, (k % 2 ? 0.22 : -0.22), Math.PI / 2, 0.12 * fw])); label3('SCHNEESCHUH-FÜSSE', f, clamp((T - WP(10, 'schneeschuhe')) / 0.3), 0, -300);
     chip(T < WP(10, 'werden') ? '⬇️ EINSINKEN' : '🦶 BREITE FÜSSE', 540, 470, clamp((T - WP(10, 'weil')) / 0.3), '#7fc4ff'); icon(true, 540, 1340, clamp((T - WP(10, 'schneeschuhe') - 0.3) / 0.25)); },
   // 11: Allein, nachts – nur Spuren

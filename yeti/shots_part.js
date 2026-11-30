@@ -59,7 +59,7 @@ const shots = [
     chip(c < 0.6 ? '🎨 FELL WIRD HELLER' : '⚪ FAST WEISS', 540, 470, clamp((T - WP(9, 'wird')) / 0.3), '#2fbf5b'); icon(true, 540, 1340, clamp((T - WP(9, 'weiß')) / 0.25)); },
   // 10: Füße breit und flach wie Schneeschuhe
   (T) => { const u = T - S[10].start; const fw = lerp(1, 2.4, ease(clamp((T - WP(10, 'breit')) / 1.2))); const sink = lerp(0.15, 0.02, ease(clamp((T - WP(10, 'breit')) / 1.2))); const x = u * 0.5;
-    poseApe(ape, { pos: V(x, -sink, 0), yaw: Math.PI / 2, up: 1, s: 3, T, fur: 2.4, col: 1, yeti: 0.8, footW: fw, walk: T * 3, amp: 0.8 }); const f = footW(ape); fr(V(x - 0.3, 0, 0), 5.2, 0.6, 0.45, 0.45, 40, T);
+    poseApe(ape, { pos: V(x, -sink, 0), yaw: Math.PI / 2, up: 1, s: 3, T, fur: 2.4, col: 1, yeti: 0.8, footW: fw, walk: T * 3, amp: 0.8 }); const f = footW(ape); fr(V(x - 0.3, 0, 0), 8.5, 0.55, 1.2, 1.1, 40, T);
     printsSet([...Array(10).keys()].map(k => [x - 0.6 - k * 0.7, (k % 2 ? 0.22 : -0.22), Math.PI / 2, 0.12 * fw])); label3('SCHNEESCHUH-FÜSSE', f, clamp((T - WP(10, 'schneeschuhe')) / 0.3), 0, -300);
     chip(T < WP(10, 'werden') ? '⬇️ EINSINKEN' : '🦶 BREITE FÜSSE', 540, 470, clamp((T - WP(10, 'weil')) / 0.3), '#7fc4ff'); icon(true, 540, 1340, clamp((T - WP(10, 'schneeschuhe') - 0.3) / 0.25)); },
   // 11: Allein, nachts – nur Spuren
