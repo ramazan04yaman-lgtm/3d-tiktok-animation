@@ -155,11 +155,8 @@ def roar(d=1.6):
 for e in [(0, 'quelle'), (1, 'ranghohen'), (2, 'friert'), (3, 'winterfell'), (4, 'berge'), (5, 'zwei'), (6, '5000'), (8, 'braunes'), (9, 'weiß'), (10, 'schneeschuhe'), (11, 'spuren'), (12, '1951'), (12, 'zentimeter'), (13, 'namen')]:
     addS(pop(), WT(*e))
 addS(splash(), WT(2, 'rausgeschubst'), 0.7)
-for k in range(10): addS(crunch(), WT(4, 'ziehst') + k * 0.4, 0.5)
-for k in range(10): addS(crunch(), WT(5, 'stapfst') - 0.5 + k * 0.45, 0.5)
-addS(gust(4.0), S[6]['start'], 0.5); addS(gust(3.0), S[7]['start'], 0.3); addS(whoosh(1.2), WT(7, 'größer'), 0.6)
+addS(whoosh(1.2), WT(7, 'größer'), 0.6)
 addS(sparkle(), WT(9, 'heller'), 0.5)
-for k in range(8): addS(crunch(), S[11]['start'] + k * 0.6, 0.45)
 addS(shutter(), WT(12, 'fotografieren'), 0.9)
 addS(roar(1.6), WT(14, 'yeti') - 0.1, 0.7); addS(sparkle(), WT(14, 'gebaut'), 0.7)
 # ---- Voice ----
