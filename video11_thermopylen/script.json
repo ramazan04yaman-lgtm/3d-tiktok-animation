@@ -1,0 +1,169 @@
+[
+ {
+  "say": "Dreihundert Männer stellen sich der größten Armee der Welt entgegen.",
+  "cap": "300 Männer stellen sich der größten Armee der Welt entgegen.",
+  "shots": [
+   "h_army",
+   "h_300"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Und sie wissen genau, dass sie das nicht überleben werden.",
+  "cap": "Und sie wissen genau, dass sie das nicht überleben werden.",
+  "shots": [
+   "h_leonidas"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Griechenland, vierhundertachtzig vor Christus. Der persische König Xerxes will das ganze Land erobern.",
+  "cap": "Griechenland, 480 v. Chr. Der persische König Xerxes will das ganze Land erobern.",
+  "shots": [
+   "map",
+   "xerxes"
+  ],
+  "pause": 0.25
+ },
+ {
+  "say": "Sein Heer ist so riesig, dass es angeblich ganze Flüsse leer trinkt.",
+  "cap": "Sein Heer ist so riesig, dass es angeblich ganze Flüsse leer trinkt.",
+  "shots": [
+   "camp",
+   "river"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Doch es gibt eine Stelle, an der diese Armee vorbei muss: einen schmalen Pass zwischen Bergen und Meer.",
+  "cap": "Doch es gibt eine Stelle, an der diese Armee vorbei muss: einen schmalen Pass zwischen Bergen und Meer.",
+  "shots": [
+   "pass"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Die Thermopylen. Dort wartet König Leonidas aus Sparta, mit dreihundert Kriegern und einigen tausend anderen Griechen.",
+  "cap": "Die Thermopylen. Dort wartet König Leonidas aus Sparta, mit 300 Kriegern und einigen tausend anderen Griechen.",
+  "shots": [
+   "leonidas",
+   "phalanx"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Xerxes schickt einen Boten: Legt eure Waffen nieder!",
+  "cap": "Xerxes schickt einen Boten: Legt eure Waffen nieder!",
+  "shots": [
+   "envoy"
+  ],
+  "pause": 0.25
+ },
+ {
+  "say": "Was Leonidas antwortet, hörst du gleich. Lass vorher ein Like und ein Abo da!",
+  "cap": "Was Leonidas antwortet, hörst du gleich. Lass vorher ein Like und ein Abo da!",
+  "shots": [
+   "cta"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Er sagt nur: Komm und hol sie dir!",
+  "cap": "Er sagt nur: Komm und hol sie dir!",
+  "shots": [
+   "molon"
+  ],
+  "pause": 0.4
+ },
+ {
+  "say": "Man warnt die Spartaner: Die Perser haben so viele Pfeile, dass sie die Sonne verdunkeln.",
+  "cap": "Man warnt die Spartaner: Die Perser haben so viele Pfeile, dass sie die Sonne verdunkeln.",
+  "shots": [
+   "warn_arrows"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Ein Spartaner antwortet: Gut, dann kämpfen wir im Schatten.",
+  "cap": "Ein Spartaner antwortet: Gut, dann kämpfen wir im Schatten.",
+  "shots": [
+   "shade"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Zwei Tage lang greifen die Perser an. Doch im engen Pass kommen sie nicht durch.",
+  "cap": "Zwei Tage lang greifen die Perser an. Doch im engen Pass kommen sie nicht durch.",
+  "shots": [
+   "attack",
+   "wall"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Selbst die Elitetruppe des Königs, die Unsterblichen, scheitert.",
+  "cap": "Selbst die Elitetruppe des Königs, die Unsterblichen, scheitert.",
+  "shots": [
+   "immortals"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Dann kommt der Verrat. Ein Grieche namens Ephialtes zeigt den Persern einen geheimen Weg über die Berge.",
+  "cap": "Dann kommt der Verrat. Ein Grieche namens Ephialtes zeigt den Persern einen geheimen Weg über die Berge.",
+  "shots": [
+   "ephialtes",
+   "path"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Leonidas ist eingekesselt. Er schickt die meisten Griechen nach Hause.",
+  "cap": "Leonidas ist eingekesselt. Er schickt die meisten Griechen nach Hause.",
+  "shots": [
+   "surround",
+   "sendhome"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Doch er selbst bleibt. Mit seinen dreihundert Spartanern und einigen hundert anderen, die nicht gehen wollen.",
+  "cap": "Doch er selbst bleibt. Mit seinen 300 Spartanern und einigen hundert anderen, die nicht gehen wollen.",
+  "shots": [
+   "stay"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Am dritten Tag kämpfen sie bis zum letzten Mann.",
+  "cap": "Am dritten Tag kämpfen sie bis zum letzten Mann.",
+  "shots": [
+   "lastday"
+  ],
+  "pause": 0.4
+ },
+ {
+  "say": "Sie verlieren die Schlacht. Aber sie geben Griechenland wertvolle Zeit. Kurz darauf schlagen die Griechen die Perser auf dem Meer.",
+  "cap": "Sie verlieren die Schlacht. Aber sie geben Griechenland wertvolle Zeit. Kurz darauf schlagen die Griechen die Perser auf dem Meer.",
+  "shots": [
+   "memorial",
+   "salamis"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Das ist wirklich passiert. Such nach der Schlacht bei den Thermopylen.",
+  "cap": "Das ist wirklich passiert. Such nach der Schlacht bei den Thermopylen.",
+  "shots": [
+   "finale_title"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Und du? Wärst du geblieben oder gegangen? Schreib es in die Kommentare!",
+  "cap": "Und du? Wärst du geblieben oder gegangen? Schreib es in die Kommentare!",
+  "shots": [
+   "question"
+  ]
+ }
+]
