@@ -163,7 +163,7 @@ def cornu():
         t=tt(d); x=sum(np.sign(np.sin(2*np.pi*f*h*t))/h for h in (1,2))*np.minimum(1,t/0.03); x=lpv(x,0.25); i=int(k*0.26*sr); out[i:i+len(x)]+=env(x,0.01,0.1)*0.5
     return out
 def march(d,rate=3.4):
-    st=steps(d,rate); t=tt(len(st)/sr); jg=noise(len(st)/sr); jg=(jg-lpv(jg,0.3))*np.maximum(0,np.sin(2*np.pi*rate*t))**8*0.25; x=st+jg; return x/np.abs(x).max()
+    st=steps(d,rate); t=tt(len(st)/sr); jg=noise(len(st)/sr); jg=(jg-lpv(jg,0.3))*np.maximum(0,np.sin(2*np.pi*rate*t))**8*0.25; n_=min(len(st),len(jg)); x=st[:n_]+jg[:n_]; return x/np.abs(x).max()
 def rain(d): x=noise(d); x=x-lpv(x,0.05); x=lpv(x,0.6); return env(x/np.abs(x).max(),0.3,0.3)
 def thunder(d=2.5): t=tt(d); x=lpv(noise(d),0.02)*(np.exp(-t*1.5)+0.4*np.exp(-((t-0.4)/0.2)**2)); return env(x/np.abs(x).max(),0.01,0.5)
 def laughs(d,rate=6.5):

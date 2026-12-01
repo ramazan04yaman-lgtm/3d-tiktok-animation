@@ -1634,11 +1634,11 @@ export const SHOTS = {
     return r;
   },
   envoy(ctx) {
-    const s = ctx.scene; passSet(s, { target: V(0, 0, 0) }); const l = leonidasC(s, 0.9, 0.6, Math.PI + 0.55); const e = persian(s, 2, -0.8, -1.2, 0.5, { spear: false, shield: false, robe: 0xe8e0d0 });
+    const s = ctx.scene; passSet(s, { target: V(0, 0, 0) }); const l = leonidasC(s, 0.55, 0.4, -2.31); const e = persian(s, 2, -0.55, -0.6, 0.83, { spear: false, shield: false, robe: 0xe8e0d0 });
     const sc = L.mesh(new THREE.PlaneGeometry(0.4, 0.55), L.mat(0xf0e0b0, { ds: true }), 0, -0.1, 0.12, e.arms[1].hand); sc.rotation.set(-0.3, 0, 0);
     const r = (u, t) => { e.pose('stand'); e.arms[1].sh.rotation.set(-1.25, 0, 0.2); e.arms[1].el.rotation.x = -0.4; e.arms[0].sh.rotation.set(-1.25, 0, -0.2); e.arms[0].el.rotation.x = -0.4; talk(e, t, 'smug'); e.look(0.3, 0.1);
       l.pose('stand'); spearUp(l); l.expr('squint'); l.look(-0.5, 0);
-      cam(ctx, V(-1.9, 1.85, 2.7), V(-1.5, 1.8, 2.3), V(0, 1.55, -0.3), V(0, 1.6, -0.3), u, 46); };
+      cam(ctx, V(0.1, 1.9, 4.8), V(0.05, 1.85, 4.2), V(0, 1.5, -0.1), V(0, 1.55, -0.1), u, 46); };
     r.overlay = (g, W, H, u, T, t) => { bubble2(g, W, H, ['LEGT EURE', 'WAFFEN NIEDER!'], (u - 0.2) * 1.5, 0.45, 0.22); };
     return r;
   },
@@ -1687,7 +1687,7 @@ export const SHOTS = {
     const s = ctx.scene; passSet(s, { target: V(0, 0, -1) }); const sp = [-2.2, -1.1, 0, 1.1, 2.2].map((x, i) => spartan(s, i + 1, x, 0, Math.PI)); const ps = [-2.0, -0.6, 0.8, 2.2].map((x, i) => persian(s, i + 2, x, -1.0, 0));
     const r = (u, t) => { sp.forEach(c => { c.pose('stand'); hopFront(c, 1); spearFwd(c); c.expr('angry', 0.4); c.g.position.z = -0.2 * Math.sin(clamp(u * 2) * Math.PI); });
       ps.forEach((c, i) => { const k = clamp((u - 0.15 - i * 0.07) * 3); c.pose('stand'); c.g.position.z = -1.0 - 1.4 * ease(k); c.g.rotation.x = -1.45 * ease(clamp(k * 1.3 - 0.3)); flail(c, t, 0.6); c.expr('shock'); if (c.sp) c.sp.visible = k < 0.5; });
-      ctx.shake = 0.3; cam(ctx, V(4.2, 2.0, -0.4), V(3.7, 2.1, -1.0), V(-0.3, 1.0, -1.4), V(-0.3, 1.0, -1.6), u, 55); };
+      ctx.shake = 0.3; cam(ctx, V(5.0, 4.6, 4.0), V(4.4, 4.2, 3.2), V(-0.3, 0.8, -1.5), V(-0.3, 0.8, -1.7), u, 50); };
     r.overlay = (g, W, H, u, T, t) => { stampFit(g, W, H, 'KEIN DURCHKOMMEN', (u - 0.4) * 2.5, '#2a8a4a', 0.2, -0.1, 0.12); };
     return r;
   },
