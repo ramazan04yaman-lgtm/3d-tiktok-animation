@@ -1,0 +1,174 @@
+[
+ {
+  "say": "Ein Mann führt eine Armee mit Kriegselefanten über die Alpen.",
+  "cap": "Ein Mann führt eine Armee mit Kriegselefanten über die Alpen.",
+  "shots": [
+   "h_elephants",
+   "h_snow"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Durch Schnee und Eis. Um Rom dort anzugreifen, wo niemand damit rechnet.",
+  "cap": "Durch Schnee und Eis. Um Rom dort anzugreifen, wo niemand damit rechnet.",
+  "shots": [
+   "h_hannibal"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Zweihundertachtzehn vor Christus. Rom und Karthago kämpfen um die Macht am Mittelmeer.",
+  "cap": "218 v. Chr. Rom und Karthago kämpfen um die Macht am Mittelmeer.",
+  "shots": [
+   "map",
+   "rivals"
+  ],
+  "pause": 0.25
+ },
+ {
+  "say": "Der Feldherr der Karthager heißt Hannibal. Schon als Kind musste er schwören, für immer ein Feind Roms zu sein.",
+  "cap": "Der Feldherr der Karthager heißt Hannibal. Schon als Kind musste er schwören, für immer ein Feind Roms zu sein.",
+  "shots": [
+   "hannibal",
+   "oath"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Rom erwartet einen Angriff übers Meer. Doch Hannibal hat einen verrückten Plan.",
+  "cap": "Rom erwartet einen Angriff übers Meer. Doch Hannibal hat einen verrückten Plan.",
+  "shots": [
+   "romesea",
+   "plan"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Er marschiert von Spanien aus über Land. Mit zehntausenden Soldaten, Pferden und siebenunddreißig Elefanten.",
+  "cap": "Er marschiert von Spanien aus über Land. Mit zehntausenden Soldaten, Pferden und 37 Elefanten.",
+  "shots": [
+   "march",
+   "elephants"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Zuerst müssen die Elefanten über einen breiten Fluss. Hannibal lässt riesige Flöße bauen, mit Erde bedeckt, damit die Tiere keine Angst haben.",
+  "cap": "Zuerst müssen die Elefanten über einen breiten Fluss. Hannibal lässt riesige Flöße bauen, mit Erde bedeckt, damit die Tiere keine Angst haben.",
+  "shots": [
+   "river",
+   "raft"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Ob er es über die Alpen schafft, siehst du gleich. Lass vorher ein Like und ein Abo da!",
+  "cap": "Ob er es über die Alpen schafft, siehst du gleich. Lass vorher ein Like und ein Abo da!",
+  "shots": [
+   "cta"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Dann kommen die Berge. Schnee, Eis und schmale Wege direkt am Abgrund.",
+  "cap": "Dann kommen die Berge. Schnee, Eis und schmale Wege direkt am Abgrund.",
+  "shots": [
+   "alps",
+   "cliff"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Bergstämme werfen Steine von oben. Immer wieder rutschen Männer und Tiere in die Tiefe.",
+  "cap": "Bergstämme werfen Steine von oben. Immer wieder rutschen Männer und Tiere in die Tiefe.",
+  "shots": [
+   "ambush",
+   "slip"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Ein riesiger Felsen versperrt den Weg. Laut den alten Geschichtsschreibern machen sie Feuer und gießen Essig darüber, bis er zerbricht.",
+  "cap": "Ein riesiger Felsen versperrt den Weg. Laut den alten Geschichtsschreibern machen sie Feuer und gießen Essig darüber, bis er zerbricht.",
+  "shots": [
+   "boulder",
+   "vinegar"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Nach etwa fünfzehn Tagen stehen sie oben und sehen Italien.",
+  "cap": "Nach etwa 15 Tagen stehen sie oben und sehen Italien.",
+  "shots": [
+   "summit"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Aber fast die Hälfte der Armee ist verloren.",
+  "cap": "Aber fast die Hälfte der Armee ist verloren.",
+  "shots": [
+   "losses"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Rom ist geschockt. Und Hannibal gewinnt eine Schlacht nach der anderen.",
+  "cap": "Rom ist geschockt. Und Hannibal gewinnt eine Schlacht nach der anderen.",
+  "shots": [
+   "senate",
+   "wins"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Bei Kannä stehen ihm fast doppelt so viele Römer gegenüber.",
+  "cap": "Bei Cannae stehen ihm fast doppelt so viele Römer gegenüber.",
+  "shots": [
+   "cannae"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Hannibal lässt seine Mitte langsam zurückweichen. Die Römer drängen hinein und werden von allen Seiten eingeschlossen.",
+  "cap": "Hannibal lässt seine Mitte langsam zurückweichen. Die Römer drängen hinein und werden von allen Seiten eingeschlossen.",
+  "shots": [
+   "pincer",
+   "encircle"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Es ist eine der schlimmsten Niederlagen in der Geschichte Roms.",
+  "cap": "Es ist eine der schlimmsten Niederlagen in der Geschichte Roms.",
+  "shots": [
+   "defeat"
+  ],
+  "pause": 0.35
+ },
+ {
+  "say": "Doch Rom gibt nicht auf. Hannibal kann die Stadt nie erobern. Und am Ende wird er in Afrika besiegt.",
+  "cap": "Doch Rom gibt nicht auf. Hannibal kann die Stadt nie erobern. Und am Ende wird er in Afrika besiegt.",
+  "shots": [
+   "walls",
+   "zama"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Das ist wirklich passiert. Such nach Hannibals Zug über die Alpen.",
+  "cap": "Das ist wirklich passiert. Such nach Hannibals Zug über die Alpen.",
+  "shots": [
+   "finale_title"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Und du? Hättest du dich mit Elefanten über die Alpen getraut? Schreib es in die Kommentare!",
+  "cap": "Und du? Hättest du dich mit Elefanten über die Alpen getraut? Schreib es in die Kommentare!",
+  "shots": [
+   "question"
+  ],
+  "pause": 0.3
+ }
+]
