@@ -77,7 +77,7 @@ const shots = [
     cm(V(-10.2, 1.5, 4.3), V(-7.4, 0.6, -0.2), 40, T); chip('🛡️ SCHUTZMANSCHETTE', 540, 470, kk(T, 7, 'schutzmanschette'), '#2fbf5b'); chip('♻️ AUS KUNSTSTOFF', 540, 560, kk(T, 7, 'kunststoff'), '#2fbf5b'); icon(true, 540, 1340, kk(T, 7, 'kunststoff', 0.25, 0) * clamp((T - tK - 0.6) / 0.3)); },
   // 8: Mai – Kitz ganz allein in der Wiese
   (T) => { poseDeer(fawn, { pos: FAWN, yaw: -1.75, s: 0.55, lie: 1, neck: -0.8, head: 1.05, ear: 0.4 + 0.2 * Math.sin(T * 1.3), blink: (T % 3.1) < 0.12 ? 1 : 0, T });
-    const u = ease(clamp((T - S[8].start) / 2.8)); const cp = V(lerp(6.8, 11.0, u), lerp(3.4, 0.55, u), lerp(6.0, 1.75, u)); const lk = V(lerp(10.4, FAWN.x, u), lerp(0.3, 0.17, u), lerp(-0.2, FAWN.z, u)); meadClear(u > 0.5 ? cp : null, FAWN, 0.45); cm(cp, lk, 40, T);
+    const u = ease(clamp((T - S[8].start) / 2.8)); const cp = V(lerp(6.8, 11.0, u), lerp(3.4, 0.55, u), lerp(6.0, 1.75, u)); const lk = V(lerp(10.4, FAWN.x, u), lerp(0.3, 0.17, u), lerp(-0.2, FAWN.z, u)); meadClear(u > 0.3 ? cp : null, FAWN, 0.45 * ease(clamp((u - 0.3) / 0.4))); cm(cp, lk, 40, T);
     chip('📅 IM MAI', 540, 470, kk(T, 8, 'mai'), '#f3c63f'); chip('🦌 KITZ GANZ ALLEIN', 540, 560, kk(T, 8, 'allein'), '#f3c63f'); label3('WINZIG', FAWN.clone().add(V(0, 0.3, 0)), kk(T, 8, 'winziges'), 240, -90); },
   // 9: Liegen lassen, nicht anfassen – Mutter kommt zum Säugen
   (T) => { const tM = WP(9, 'mutter'), tS = WP(9, 'säugen'); const D = FAWN.clone().add(V(0.1, 0, -0.05)); const D0 = V(13.5, 0, -3.5);
