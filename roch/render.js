@@ -20,7 +20,7 @@ const WORKERS = Number(process.env.WORKERS || (test ? 1 : 4));
     await p.goto('http://localhost:8765/' + path.basename(__dirname) + '/index.html?pr=' + (process.env.PR || '0.6')); await p.waitForFunction('window.READY', null, { timeout: 600000 });
     for (let j = w; j < frames.length; j += WORKERS) {
       const f = frames[j]; await p.evaluate(t => window.renderAt(t), f / FPS);
-      await p.screenshot({ path: `${OUT}/${test ? 'test_' : ''}${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
+      await p.screenshot({ path: `${OUT}/${test ? 'test_' : ''}${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93, timeout: 300000 });
       if (++done % 60 === 0) console.log(done, '/', frames.length, ((Date.now() - t0) / done).toFixed(0), 'ms/frame');
     }
     await b.close();
