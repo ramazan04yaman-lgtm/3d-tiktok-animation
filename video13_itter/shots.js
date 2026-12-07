@@ -1875,7 +1875,7 @@ export const SHOTS = {
   },
   valley(ctx) {
     const s = ctx.scene; itterSet(s, { target: V(0, 0, 70), sr: 20 }); const tr = [0, 1, 2].map(i => { const k = makeTruck(0x3a3e42); k.rotation.y = Math.PI / 2; k.position.set(-30 - i * 9, 0, 70); s.add(k); return k; });
-    const r = (u, t) => { tr.forEach((k, i) => { k.position.x = -26 - i * 9 + t * 5; }); const tx = -35 + t * 5; cam(ctx, V(5.5, HY + CH + 1.9, 5.2), V(5.3, HY + CH + 1.9, 5.0), V(tx, 2, 70), V(tx, 2, 70), u, 18); };
+    const r = (u, t) => { tr.forEach((k, i) => { k.position.x = -26 - i * 9 + t * 5; }); const tx = -35 + t * 5; ctx.hand = 0.12; cam(ctx, V(5.5, HY + CH + 2.6, 5.0), V(5.3, HY + CH + 2.6, 4.8), V(tx, 2, 70), V(tx, 2, 70), u, 18); };
     r.overlay = (g, W, H, u, T, t) => { chip(g, W, H, 'SS-TRUPPEN IM TAL', '#b3202a', W / 2, H * 0.15, (u - 0.1) * 3, 0.055); };
     return r;
   },
