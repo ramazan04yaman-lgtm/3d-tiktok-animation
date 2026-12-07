@@ -999,7 +999,7 @@ const shots = [
     cm(V(-0.3, 1.8, 12.8), V(-0.3, 0.9, 0.7), 48, T);
     const ka = kk(T, 8, 'wogen', 0.6), kb2 = kk(T, 8, 'grizzly', 0.6);
     const ha = carnBody(amph, 0.2, 0.25), hb = carnBody(bear, 0.25, 0.3); label3('ÜBER 500 KG', ha, ka, -80, -260); label3('GRIZZLY', hb, kb2, 80, -240);
-    chip('⚖️ ÜBER EINE HALBE TONNE', 540, 470, kk(T, 8, 'halbe'), '#2fbf5b'); chip('🐻 SCHWERER ALS DIE MEISTEN GRIZZLYS', 540, 560, kk(T, 8, 'grizzly'), '#2fbf5b'); },
+    chip('⚖️ ÜBER EINE HALBE TONNE', 540, 470, kk(T, 8, 'halbe'), '#2fbf5b'); chip('🐻 SCHWERER ALS GRIZZLYS', 540, 560, kk(T, 8, 'grizzly'), '#2fbf5b'); },
   // 9: Name: Amphicyon – „zweideutiger Hund“ – Bärenhund
   (T) => { const A = C.clone().add(V(-1.2, 0, 0.6)); const tB = WP(9, 'bärenhund'); const roar = ease(clamp((T - tB + 0.1) / 0.3)) * (1 - ease(clamp((T - tB - 1.3) / 0.4)));
     poseCarn(amph, Object.assign({}, AMPH, { pos: A, yaw: Math.PI / 2 + 0.6, neck: lerp(-0.3, -0.5, roar), head: lerp(0.4, 0.1, roar), jaw: roar, ear: -0.6 * roar, T }));
