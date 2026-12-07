@@ -1,0 +1,176 @@
+[
+ {
+  "say": "Mai neunzehnhundertfünfundvierzig. Amerikanische und deutsche Soldaten kämpfen Seite an Seite. Gegen die SS.",
+  "cap": "Mai 1945. Amerikanische und deutsche Soldaten kämpfen Seite an Seite. Gegen die SS.",
+  "shots": [
+   "h_side",
+   "h_attack"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Klingt erfunden? Ist aber wirklich passiert. In einem Schloss in Tirol.",
+  "cap": "Klingt erfunden? Ist aber wirklich passiert. In einem Schloss in Tirol.",
+  "shots": [
+   "h_castle"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Schloss Itter. Hier halten die Nazis berühmte Franzosen gefangen. Zwei frühere Premierminister, einen General und einen Tennisstar.",
+  "cap": "Schloss Itter. Hier halten die Nazis berühmte Franzosen gefangen. Zwei frühere Premierminister, einen General und einen Tennisstar.",
+  "shots": [
+   "itter",
+   "prisoners"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Der Krieg ist fast vorbei. Und eines Morgens sind die Wächter einfach weg.",
+  "cap": "Der Krieg ist fast vorbei. Und eines Morgens sind die Wächter einfach weg.",
+  "shots": [
+   "guardsgone"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Doch draußen ziehen noch SS-Truppen durchs Tal. Die Gefangenen brauchen Hilfe. Und zwar schnell.",
+  "cap": "Doch draußen ziehen noch SS-Truppen durchs Tal. Die Gefangenen brauchen Hilfe. Und zwar schnell.",
+  "shots": [
+   "valley",
+   "worried"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Ein Koch des Schlosses schwingt sich aufs Fahrrad und fährt los, um Hilfe zu holen.",
+  "cap": "Ein Koch des Schlosses schwingt sich aufs Fahrrad und fährt los, um Hilfe zu holen.",
+  "shots": [
+   "bike"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Und die Hilfe kommt. Aber von einer Seite, mit der niemand rechnet.",
+  "cap": "Und die Hilfe kommt. Aber von einer Seite, mit der niemand rechnet.",
+  "shots": [
+   "surprise"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Der deutsche Major Josef Gangl hat sich längst gegen die Nazis gestellt. Er bringt ein paar seiner Soldaten mit.",
+  "cap": "Der deutsche Major Josef Gangl hat sich längst gegen die Nazis gestellt. Er bringt ein paar seiner Soldaten mit.",
+  "shots": [
+   "gangl",
+   "gangmen"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Und er holt den amerikanischen Hauptmann Jack Lee dazu. Mit einem einzigen Panzer.",
+  "cap": "Und er holt den amerikanischen Hauptmann Jack Lee dazu. Mit einem einzigen Panzer.",
+  "shots": [
+   "lee",
+   "tank"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Wie dieser verrückte Kampf ausgeht, siehst du gleich. Lass vorher ein Like und ein Abo da!",
+  "cap": "Wie dieser verrückte Kampf ausgeht, siehst du gleich. Lass vorher ein Like und ein Abo da!",
+  "shots": [
+   "cta"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Am Abend sind sie im Schloss. Ein paar Amerikaner, ein paar Deutsche und die Franzosen, die unbedingt mitkämpfen wollen.",
+  "cap": "Am Abend sind sie im Schloss. Ein paar Amerikaner, ein paar Deutsche und die Franzosen, die unbedingt mitkämpfen wollen.",
+  "shots": [
+   "evening",
+   "team"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Am nächsten Morgen greift die SS an. Mit über hundert Mann.",
+  "cap": "Am nächsten Morgen greift die SS an. Mit über 100 Mann.",
+  "shots": [
+   "dawn",
+   "horde"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Der Panzer am Tor wird getroffen. Die Verteidiger ziehen sich hinter die dicken Mauern zurück.",
+  "cap": "Der Panzer am Tor wird getroffen. Die Verteidiger ziehen sich hinter die dicken Mauern zurück.",
+  "shots": [
+   "tankhit",
+   "retreat"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Die Munition wird knapp. Und mitten im Hilferuf ist das Telefon tot.",
+  "cap": "Die Munition wird knapp. Und mitten im Hilferuf ist das Telefon tot.",
+  "shots": [
+   "ammo",
+   "phone"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Da springt der Tennisstar Jean Borotra über die Mauer und rennt los, um Verstärkung zu holen.",
+  "cap": "Da springt der Tennisstar Jean Borotra über die Mauer und rennt los, um Verstärkung zu holen.",
+  "shots": [
+   "jump",
+   "run"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Major Gangl will einen der Franzosen in Sicherheit bringen. Dabei wird er getroffen und überlebt es nicht.",
+  "cap": "Major Gangl will einen der Franzosen in Sicherheit bringen. Dabei wird er getroffen und überlebt es nicht.",
+  "shots": [
+   "gangl_fall",
+   "memorial"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Dann, in letzter Sekunde, rollen amerikanische Panzer den Berg hinauf. Die SS flieht.",
+  "cap": "Dann, in letzter Sekunde, rollen amerikanische Panzer den Berg hinauf. Die SS flieht.",
+  "shots": [
+   "relief",
+   "flee"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Die Gefangenen sind frei. Wenige Tage später ist der Krieg in Europa vorbei.",
+  "cap": "Die Gefangenen sind frei. Wenige Tage später ist der Krieg in Europa vorbei.",
+  "shots": [
+   "free",
+   "peace"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Bis heute gilt es als der wohl einzige Kampf im Zweiten Weltkrieg, bei dem Amerikaner und Deutsche gemeinsam gekämpft haben.",
+  "cap": "Bis heute gilt es als der wohl einzige Kampf im Zweiten Weltkrieg, bei dem Amerikaner und Deutsche gemeinsam gekämpft haben.",
+  "shots": [
+   "together"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Hättest du gedacht, dass es so etwas gab? Schreib es in die Kommentare!",
+  "cap": "Hättest du gedacht, dass es so etwas gab? Schreib es in die Kommentare!",
+  "shots": [
+   "finale_title",
+   "question"
+  ],
+  "pause": 0.3
+ }
+]
