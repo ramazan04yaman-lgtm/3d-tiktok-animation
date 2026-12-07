@@ -17,7 +17,7 @@ const WORKERS = Number(process.env.WORKERS || (test ? 1 : 4));
     const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
     p.on('console', m => { if (m.type() !== 'log' || test) console.log('[page]', m.text()); });
     p.on('pageerror', e => console.log('[err]', e.message));
-    await p.goto('http://localhost:8765/' + path.basename(__dirname) + '/index.html?pr=' + (process.env.PR || '0.6')); await p.waitForFunction('window.READY', null, { timeout: 120000 });
+    await p.goto('http://localhost:8765/' + path.basename(__dirname) + '/index.html?pr=' + (process.env.PR || '0.6')); await p.waitForFunction('window.READY', null, { timeout: 600000 });
     for (let j = w; j < frames.length; j += WORKERS) {
       const f = frames[j]; await p.evaluate(t => window.renderAt(t), f / FPS);
       await p.screenshot({ path: `${OUT}/${test ? 'test_' : ''}${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
