@@ -1,0 +1,11 @@
+// ---------- Zebra, Oryx, Vögel (Brunnen-Gäste) ----------
+function makeZebra() { const o = makeDeer('zebra'); o.body.children[0].scale.set(1.2, 1.25, 1.0); o.neck.children[0].scale.set(1.4, 1.5, 1.0); o.head.children[0].scale.set(1.15, 1.2, 1.25); o.legs.forEach(L => { L.u.scale.set(1.3, 1, 1.3); L.l.scale.set(1.3, 1, 1.3); L.k.scale.set(1.3, 1, 1.3); });
+  const mane = mk(new THREE.BoxGeometry(0.02, 0.06, 0.34), new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 }), o.neck); mane.position.set(0, 0.07, 0.16); mane.rotation.x = -0.12; o.ears.forEach(g => g.scale.setScalar(0.8)); return o; }
+function makeOryx() { const o = makeDeer('oryx'); o.body.children[0].scale.set(1.2, 1.15, 1.05); o.neck.children[0].scale.set(1.25, 1.2, 0.9); o.ears.forEach(g => g.scale.setScalar(0.75));
+  const hm = new THREE.MeshStandardMaterial({ color: 0x1e1a16, roughness: 0.6 }); for (const s of [-1, 1]) { const h = mk(sweep([V(0, 0, 0), V(0, 0.2, -0.12), V(0, 0.42, -0.26), V(0, 0.62, -0.4)], u => [0.014 * (1 - 0.8 * u) + 0.002, 0.014 * (1 - 0.8 * u) + 0.002], 16, 8), hm, o.head); h.position.set(s * 0.025, 0.05, 0.02); h.rotation.z = -s * 0.06; } return o; }
+const birdM = new THREE.MeshStandardMaterial({ color: 0x5a4a3e, roughness: 0.8, side: THREE.DoubleSide });
+function makeSmallBird() { const g = new THREE.Group(); scene.add(g); const b = mk(new THREE.SphereGeometry(1, 12, 8), birdM, g); b.scale.set(0.06, 0.06, 0.12); const hd = mk(new THREE.SphereGeometry(0.045, 10, 8), birdM, g); hd.position.set(0, 0.05, 0.1);
+  const bk = mk(new THREE.ConeGeometry(0.012, 0.05, 6), new THREE.MeshStandardMaterial({ color: 0xd8a030 }), g); bk.rotation.x = Math.PI / 2; bk.position.set(0, 0.045, 0.16); const w = [];
+  for (const s of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(s * 0.04, 0.03, 0); g.add(wg); const sh = new THREE.Shape(); sh.moveTo(0, 0.06); sh.lineTo(s * 0.2, 0.0); sh.lineTo(0, -0.08); sh.lineTo(0, 0.06); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), birdM); m.rotation.x = -Math.PI / 2; wg.add(m); w.push(wg); }
+  return { root: g, w }; }
+function poseBirdS(o, p, flap, T) { o.root.visible = true; o.root.position.copy(p.pos); o.root.rotation.set(p.pitch || 0, p.yaw || 0, 0); const s = p.s || 1; o.root.scale.setScalar(s); o.w.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * flap * Math.sin(T * 30 + i * 0.1) * 0.9; }); }
