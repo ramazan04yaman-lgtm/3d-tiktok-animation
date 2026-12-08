@@ -37,7 +37,7 @@ const eleBack = o => { o.root.updateMatrixWorld(true); return o.root.localToWorl
 // ---------- Wüstenelefant: Falten, Sand/Schlamm, Hitze, Ohren mit Adern, breite Füße ----------
 const crackTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h); const r = rng(44);
   for (let i = 0; i < 1500; i++) { let x = r() * w, y = r() * h; g.strokeStyle = `rgba(20,20,20,${0.5 + r() * 0.5})`; g.lineWidth = 1 + r() * 2.5; g.beginPath(); g.moveTo(x, y); const a0 = r() * 6.3; for (let k = 0; k < 5; k++) { const a = a0 + (r() - 0.5) * 1.6; x += Math.cos(a) * (8 + r() * 18); y += Math.sin(a) * (8 + r() * 18); g.lineTo(x, y); } g.stroke(); }
-  for (let i = 0; i < 260; i++) { const y = r() * h; g.strokeStyle = 'rgba(30,30,30,0.6)'; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 + (r() - 0.5) * 6); g.stroke(); } }, 3);
+  for (let i = 0; i < 90; i++) { const y = r() * h; g.strokeStyle = 'rgba(30,30,30,0.35)'; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 + (r() - 0.5) * 6); g.stroke(); } }, 3);
 const veinTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); const r = rng(45);
   const br = (x, y, a, l, wd, d) => { if (d > 6 || l < 6) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.strokeStyle = '#ff3020'; g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + (r() - 0.5) * l * 0.4, (y + y2) / 2 + (r() - 0.5) * l * 0.4, x2, y2); g.stroke(); br(x2, y2, a + 0.4 + r() * 0.3, l * 0.75, wd * 0.72, d + 1); br(x2, y2, a - 0.4 - r() * 0.3, l * 0.72, wd * 0.72, d + 1); };
   for (let k = 0; k < 4; k++) br(w * 0.08, h * (0.3 + k * 0.15), -0.6 + k * 0.4, 110, 9, 0); });
@@ -48,8 +48,8 @@ function makeE(sc = 1) { const o = makeEle(sc); o.skin = elSkinM.clone(); o.skin
   o.pads = o.legs.map(L => { const p = mk(new THREE.CylinderGeometry(0.42, 0.46, 0.1, 24), nailM, L.l); p.position.y = -0.84; p.material = new THREE.MeshStandardMaterial({ color: 0x6a6058, roughness: 1 }); return p; }); return o; }
 // zusätzlich: wr (Falten 0..1), mud (Sand/Schlamm 0..1), heat (Glühen 0..1), earS (Ohrgröße), vein (Adern 0..1), foot (breit 0..1), forest (Waldelefant-Färbung)
 function poseE(o, p = {}) { poseEle(o, p); if (!o.root.visible) return; const wr = p.wr !== undefined ? p.wr : 1, mud = p.mud || 0, heat = p.heat || 0;
-  o.skin.bumpScale = lerp(0.4, 9, wr); o.skin.color.copy(C_ONE).lerp(C_FOREST, p.forest || 0).lerp(C_MUD, mud); o.skin.emissive.setRGB(0.55 * heat, 0.07 * heat, 0); o.earM.bumpScale = o.skin.bumpScale * 0.6; o.earM.color.copy(o.skin.color);
-  o.earM.emissiveIntensity = (p.vein || 0) * (0.9 + 0.2 * Math.sin(GT * 6)) + heat * 0.6; if (!(p.vein > 0) && !(heat > 0)) o.earM.emissiveIntensity = 0;
+  o.skin.bumpScale = lerp(0.4, 5.5, wr); o.skin.color.copy(C_ONE).lerp(C_FOREST, p.forest || 0).lerp(C_MUD, mud); o.skin.emissive.setRGB(0.32 * heat, 0.04 * heat, 0); o.earM.bumpScale = o.skin.bumpScale * 0.6; o.earM.color.copy(o.skin.color);
+  o.earM.emissiveIntensity = (p.vein || 0) * (0.9 + 0.2 * Math.sin(GT * 6)) + heat * 0.3; if (!(p.vein > 0) && !(heat > 0)) o.earM.emissiveIntensity = 0;
   const es = p.earS !== undefined ? p.earS : 1.25; o.ears.forEach(e => e.scale.set(1, es, es));
   const f = p.foot !== undefined ? p.foot : 1; o.pads.forEach(pd => pd.scale.set(lerp(0.9, 1.35, f), 1, lerp(0.9, 1.35, f))); }
 const eleTrunkTip = o => { o.root.updateMatrixWorld(true); return o.trunkTip.getWorldPosition(V(0, 0, 0)); };

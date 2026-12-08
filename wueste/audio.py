@@ -162,37 +162,37 @@ def flap():  # tiefer Flügelschlag
 def trumpet(d=1.0):  # Elefant trompetet
     n = int(d * SR); tt = np.arange(n) / SR; f = 330 + 160 * np.sin(np.pi * np.minimum(1, tt / (d * 0.7))) + 10 * np.sin(2 * np.pi * 9 * tt); ph = 2 * np.pi * np.cumsum(f) / SR
     x = sum(np.sin(k * ph) / k for k in range(1, 10)); return 0.25 * np.tanh(2 * x) * np.minimum(1, tt / 0.05) * np.minimum(1, (d - tt) / 0.3)
-def bleat(d=0.7, f0=420):  # Ziegen-Meckern (vibrato)
-    n = int(d * SR); tt = np.arange(n) / SR; f = f0 * (1 + 0.08 * np.sin(2 * np.pi * 3 * tt / d)) ; am = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 11 * tt)) * 0.6
-    ph = 2 * np.pi * np.cumsum(f) / SR; x = sum(np.sin(k * ph) / k ** 1.2 for k in range(1, 10))
-    return 0.22 * np.tanh(1.5 * x) * am * np.minimum(1, tt / 0.03) * np.minimum(1, (d - tt) / 0.15)
-def clack():  # Hörner prallen aufeinander
-    n = int(0.5 * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n) * np.exp(-tt * 70)
-    for f in (610, 1130, 1870): x += 0.6 * np.sin(2 * np.pi * f * tt) * np.exp(-tt * 18)
-    return 0.8 * x + 0.7 * np.sin(2 * np.pi * (60 + 50 * np.exp(-tt * 20)) * tt) * np.exp(-tt * 9)
-def rocks(d=0.8):  # Geröll rieselt
-    n = int(d * SR); x = np.zeros(n)
-    for k in range(22):
-        i = int(rng.uniform(0, d - 0.05) * SR); l = int(0.03 * SR); x[i:i + l] += rng.standard_normal(l) * np.exp(-np.arange(l) / SR * 160) * rng.uniform(0.2, 0.8) * (1 - i / n)
-    return x
-def leaves(d=1.0):
-    n = int(d * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n); x = x - lp(x, 0.4)
-    return 0.25 * x * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 3 * tt))) * np.minimum(1, tt / 0.1) * np.minimum(1, (d - tt) / 0.2)
-for e in [(0, 'ziege'), (0, 'hochgebirge'), (0, 'grün'), (1, 'kern'), (1, 'rand'), (1, 'finger'), (2, 'schnee'), (2, 'grashalm'), (3, 'wälder'), (3, 'eichen'), (3, 'fünf'),
-          (4, 'schneeleopard'), (4, 'lautlos'), (5, 'stein'), (5, 'stillstehst'), (6, 'herbst'), (6, 'männchen'), (7, 'korkenziehern'), (7, 'beine'), (7, 'rammen'), (8, 'nacken'),
-          (9, 'hinterbeine'), (9, 'kilo'), (10, 'weitem'), (10, 'mähne'), (11, 'wirklich'), (11, 'pakistan'), (11, 'nationaltier'), (12, 'persischen'), (12, 'schlangenfresser'), (12, 'pflanzen')]:
+def trumpet(d=1.0, f0=330):  # Elefant trompetet
+    n = int(d * SR); tt = np.arange(n) / SR; f = f0 + 160 * np.sin(np.pi * np.minimum(1, tt / (d * 0.7))) + 10 * np.sin(2 * np.pi * 9 * tt); ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k for k in range(1, 10)); return 0.25 * np.tanh(2 * x) * np.minimum(1, tt / 0.05) * np.minimum(1, (d - tt) / 0.3)
+def rumble(d=1.5):  # tiefes Elefanten-Grollen
+    n = int(d * SR); tt = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(28 + 6 * np.sin(2 * np.pi * 0.8 * tt)) / SR; x = sum(np.sin(k * ph) / k for k in range(1, 6))
+    return 0.5 * x * np.minimum(1, tt / 0.3) * np.minimum(1, (d - tt) / 0.4)
+def sandS(d=1.0):  # rieselnder Sand
+    n = int(d * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n); x = x - lp(x, 0.25)
+    return 0.3 * x * (0.5 + 0.5 * rng.random(n)) * np.minimum(1, tt / 0.1) * np.minimum(1, (d - tt) / 0.3)
+def flapE(): n = int(0.5 * SR); tt = np.arange(n) / SR; return 0.6 * lp(rng.standard_normal(n), 0.02) * np.sin(np.pi * tt / 0.5) ** 2
+def splashS(d=0.8):
+    n = int(d * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n); x = x - lp(x, 0.3); return 0.4 * x * np.exp(-tt * 5) * np.minimum(1, tt / 0.02)
+def thump():
+    n = int(0.5 * SR); tt = np.arange(n) / SR; return 1.0 * np.sin(2 * np.pi * (34 + 46 * np.exp(-tt * 18)) * tt) * np.exp(-tt * 8) + 0.3 * lp(rng.standard_normal(n), 0.08) * np.exp(-tt * 12)
+for e in [(0, 'regenwald'), (0, 'namibwüste'), (0, 'schatten'), (0, 'wasser'), (1, 'falten'), (1, 'schwamm'), (1, 'zehnmal'), (2, 'sonne'), (3, 'sand'), (3, 'schlamm'), (3, 'sonnencreme'), (4, 'hitze'), (4, 'schwitzen'),
+          (5, 'riesigen'), (5, 'adern'), (5, 'kühlt'), (6, 'tagesreise'), (7, 'nachts'), (7, 'kühl'), (8, 'tonnen'), (8, 'einsinken'), (9, 'breiter'), (9, 'kissen'), (9, 'gewicht'), (10, 'wasserloch'), (10, 'ausgetrocknet'),
+          (11, 'gräbst'), (11, 'nachsickert'), (11, 'drei'), (12, 'älteste'), (12, 'wasserloch'), (12, 'jahrzehnte'), (13, 'wirklich'), (13, 'namibia'), (13, 'mali'), (13, 'zebras'), (13, 'oryxantilopen'), (13, 'vögel')]:
     addS(pop(), WT(*e), 0.8)
-addS(bleat(0.8), S[0]['start'] + 0.6, 0.45); addS(rocks(1.0), WT(0, 'abrutschen'), 0.7); addS(bleat(0.5, 520), WT(0, 'abrutschen') + 0.3, 0.35)
-addS(click(), WT(1, 'spreizen'), 0.5); addS(click(), WT(1, 'klammern'), 0.5); addS(rocks(0.5), WT(1, 'klammern') + 0.1, 0.4)
-addS(whoosh(1.2), S[2]['start'], 0.4); addS(leaves(1.4), WT(3, 'blätter'), 0.6); addS(munch(1.2), WT(3, 'blätter') + 0.5, 0.5)
-addS(growl(1.2), WT(4, 'lautlos') + 0.3, 0.25); addS(sparkle(), WT(5, 'stein'), 0.5); addS(growl(0.8), WT(5, 'spät'), 0.35); addS(rocks(0.7), WT(5, 'spät') + 0.3, 0.5)
-addS(thud(), WT(6, 'stoßen'), 0.6); addS(rocks(1.0), WT(6, 'felsvorsprung'), 0.6); addS(bleat(0.6, 380), WT(6, 'felsvorsprung') + 0.2, 0.35)
-addS(sparkle(), WT(7, 'korkenziehern'), 0.5); addS(clack(), WT(7, 'verhakt'), 0.7)
-t = S[8]['start'] + 0.3
-while t < S[8]['end']: addS(clack() * 0.4, t, 0.35); t += 1.4
-addS(whoosh(0.7), WT(9, 'hinterbeine'), 0.5); addS(clack(), WT(9, 'fallen') + 0.12, 1.0); addS(thud(), WT(9, 'fallen') + 0.12, 0.8)
-addS(sparkle(), WT(10, 'mähne'), 0.5); addS(bleat(0.6, 470), WT(10, 'stärkste'), 0.3)
-addS(bleat(0.9, 360), WT(13, 'markhor') - 0.6, 0.4); addS(sparkle(), WT(13, 'gebaut'), 0.7)
+addS(trumpet(1.1), S[0]['start'] + 0.5, 0.35); addS(whoosh(0.8), WT(0, 'plötzlich') - 0.3, 0.7); addS(thump(), WT(0, 'umkippen') + 0.7, 0.9); addS(sandS(1.2), WT(0, 'umkippen') + 0.7, 0.4)
+addS(sparkle(), WT(1, 'falten'), 0.5); addS(bubble(1.2), WT(1, 'speichert'), 0.4)
+t = WT(3, 'sand') - 0.4
+while t < WT(3, 'sonnencreme') + 1.5: addS(sandS(0.6), t, 0.55); t += 2 * np.pi / 3.2
+addS(rumble(1.4), WT(4, 'hitze'), 0.4); addS(sparkle(), WT(5, 'segeln'), 0.4)
+t = WT(5, 'wedelst') - 0.2
+while t < S[5]['end']: addS(flapE(), t, 0.6); t += 2 * np.pi / 3 / 2
+addS(trumpet(0.9, 300), WT(7, 'nachts'), 0.2); addS(rumble(1.2), WT(8, 'einsinken'), 0.45); addS(sandS(1.0), WT(8, 'einsinken'), 0.5); addS(sparkle(), WT(9, 'breiter'), 0.5)
+for k in range(4): addS(thump(), WT(9, 'gewicht') + k * 0.8, 0.35)
+t = WT(11, 'gräbst')
+while t < WT(11, 'nachsickert'): addS(sandS(0.4), t, 0.5); t += 0.45
+addS(splashS(), WT(11, 'nachsickert'), 0.6); addS(trumpet(0.8, 360), WT(12, 'herde'), 0.25); addS(sparkle(), WT(12, 'wasserloch'), 0.4)
+addS(splashS(0.6), WT(13, 'zebras') + 0.8, 0.4); addS(trumpet(1.2), WT(14, 'wüstenelefanten') - 0.5, 0.35); addS(sparkle(), WT(14, 'gebaut'), 0.7)
 # ---- Voice ----
 w = wave.open('build/voice.wav'); v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 v = np.interp(np.arange(N) * (w.getframerate() / SR), np.arange(len(v)), v)

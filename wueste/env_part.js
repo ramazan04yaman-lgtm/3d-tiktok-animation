@@ -1,3 +1,4 @@
+const smooth = x => x * x * (3 - 2 * x);
 // ---------- Namib: Dünen, Flussbett, Wasserloch, Regenwald (Intro), Nacht ----------
 const RB = V(70, 0, -10), WH = V(-70, 0, 10), JUNG = V(0, 0, 2600);
 const FLATS = [[0, 0, 34], [RB.x, RB.z, 30], [WH.x, WH.z, 26]];
