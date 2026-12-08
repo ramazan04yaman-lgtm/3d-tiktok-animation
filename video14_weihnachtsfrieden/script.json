@@ -1,0 +1,171 @@
+[
+ {
+  "say": "Weihnachten neunzehnhundertvierzehn. Mitten im Krieg legen Soldaten ihre Waffen nieder. Und feiern zusammen mit dem Feind.",
+  "cap": "Weihnachten 1914. Mitten im Krieg legen Soldaten ihre Waffen nieder. Und feiern zusammen mit dem Feind.",
+  "shots": [
+   "h_drop",
+   "h_party"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Klingt wie ein Märchen? Ist aber wirklich passiert.",
+  "cap": "Klingt wie ein Märchen? Ist aber wirklich passiert.",
+  "shots": [
+   "h_tale"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Erster Weltkrieg, Flandern in Belgien. Deutsche und Briten liegen sich in Schützengräben gegenüber. Manchmal nur fünfzig Meter voneinander entfernt.",
+  "cap": "Erster Weltkrieg, Flandern in Belgien. Deutsche und Briten liegen sich in Schützengräben gegenüber. Manchmal nur 50 Meter voneinander entfernt.",
+  "shots": [
+   "map",
+   "trenches"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Dazwischen liegt das Niemandsland. Wer dort hinläuft, riskiert sein Leben.",
+  "cap": "Dazwischen liegt das Niemandsland. Wer dort hinläuft, riskiert sein Leben.",
+  "shots": [
+   "nomans"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Es ist kalt, nass und schlammig. Und alle hatten gedacht, sie wären zu Weihnachten wieder zu Hause.",
+  "cap": "Es ist kalt, nass und schlammig. Und alle hatten gedacht, sie wären zu Weihnachten wieder zu Hause.",
+  "shots": [
+   "mud",
+   "homesick"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Am Heiligabend passiert etwas Seltsames. Auf den deutschen Gräben leuchten plötzlich kleine Weihnachtsbäume mit Kerzen.",
+  "cap": "Am Heiligabend passiert etwas Seltsames. Auf den deutschen Gräben leuchten plötzlich kleine Weihnachtsbäume mit Kerzen.",
+  "shots": [
+   "eve",
+   "trees"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Dann fangen die Deutschen an zu singen. Stille Nacht, heilige Nacht.",
+  "cap": "Dann fangen die Deutschen an zu singen. Stille Nacht, heilige Nacht.",
+  "shots": [
+   "sing"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Die Briten hören zu. Und singen zurück.",
+  "cap": "Die Briten hören zu. Und singen zurück.",
+  "shots": [
+   "listen",
+   "singback"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Wie es weitergeht, ist kaum zu glauben. Lass vorher ein Like und ein Abo da!",
+  "cap": "Wie es weitergeht, ist kaum zu glauben. Lass vorher ein Like und ein Abo da!",
+  "shots": [
+   "cta"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Am Weihnachtsmorgen klettern einzelne Soldaten aus ihren Gräben. Ohne Waffen.",
+  "cap": "Am Weihnachtsmorgen klettern einzelne Soldaten aus ihren Gräben. Ohne Waffen.",
+  "shots": [
+   "morning",
+   "climb"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Niemand schießt. Langsam kommen immer mehr dazu.",
+  "cap": "Niemand schießt. Langsam kommen immer mehr dazu.",
+  "shots": [
+   "noshot",
+   "more"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Mitten im Niemandsland schütteln sich Feinde die Hände.",
+  "cap": "Mitten im Niemandsland schütteln sich Feinde die Hände.",
+  "shots": [
+   "handshake"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Sie tauschen Geschenke. Schokolade, Zigaretten, Knöpfe von ihren Uniformen.",
+  "cap": "Sie tauschen Geschenke. Schokolade, Zigaretten, Knöpfe von ihren Uniformen.",
+  "shots": [
+   "gifts"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Sie zeigen sich Fotos von ihren Familien. Und begraben gemeinsam ihre Toten.",
+  "cap": "Sie zeigen sich Fotos von ihren Familien. Und begraben gemeinsam ihre Toten.",
+  "shots": [
+   "photos",
+   "graves"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "An manchen Stellen soll sogar Fußball gespielt worden sein. Mit Mützen als Tore.",
+  "cap": "An manchen Stellen soll sogar Fußball gespielt worden sein. Mit Mützen als Tore.",
+  "shots": [
+   "football"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Die Generäle sind entsetzt. So etwas darf nie wieder passieren.",
+  "cap": "Die Generäle sind entsetzt. So etwas darf nie wieder passieren.",
+  "shots": [
+   "generals"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Nach ein paar Tagen geht der Krieg weiter. Und er dauert noch fast vier Jahre.",
+  "cap": "Nach ein paar Tagen geht der Krieg weiter. Und er dauert noch fast vier Jahre.",
+  "shots": [
+   "warback",
+   "years"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Aber an diesem Weihnachten haben ganz normale Soldaten gezeigt, dass der Feind auch nur ein Mensch ist.",
+  "cap": "Aber an diesem Weihnachten haben ganz normale Soldaten gezeigt, dass der Feind auch nur ein Mensch ist.",
+  "shots": [
+   "human"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Bis heute nennt man es den Weihnachtsfrieden.",
+  "cap": "Bis heute nennt man es den Weihnachtsfrieden.",
+  "shots": [
+   "finale_title"
+  ],
+  "pause": 0.3
+ },
+ {
+  "say": "Hättest du dich aus dem Graben getraut? Schreib es in die Kommentare!",
+  "cap": "Hättest du dich aus dem Graben getraut? Schreib es in die Kommentare!",
+  "shots": [
+   "question"
+  ],
+  "pause": 0.3
+ }
+]
