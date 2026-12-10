@@ -29,7 +29,7 @@ function stage(i, T, md = 'day') { mood(md); ground.visible = false; sky.visible
 const W_ = (o, opt) => poseWolf(o, Object.assign({ T: GT, m: DW, fang: 1, s: 1.08 }, opt));
 const C_ = (o, opt) => poseSmilo(o, Object.assign({ T: GT }, opt));
 const B0 = V(0, 0, 0);
-function deadBison(p, yaw = 0.3, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, lie: 1, roll: 0.5, neck: 0.5, head: 1.4, headY: 0.6, T: 0, vis }); }
+function deadBison(p, yaw = 0.3, vis = true) { poseDeer(bison, { pos: p.clone().add(V(0, -1.15, 0)), yaw, s: BS, roll: -1.5, neck: 0.1, head: 0.9, T: 0, vis }); }
 function walkC(fn, o, a, b, k, opt = {}, stride = 0.3, gait = 'walk') { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || 1; fn(o, Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / s / stepDist(stride, gait), stride: k > 0 && k < 1 ? stride : 0, gait }, opt)); return p; }
 const shots = [
   // 0: Wolf an der Beute – Säbelzahnkatze kommt und klaut sie
@@ -48,14 +48,16 @@ const shots = [
   (T) => { stage(2, T); sunAt2(B0, 10); const tZ = WP(2, 'zähne'), tR = WP(2, 'reißt'); const drag = ease(clamp((T - tR + 0.2) / 2.5)); const dv = V(-3.5, 0, 0.6).multiplyScalar(drag); deadBison(B0.clone().add(dv));
     const cp = V(-2.0, 0, 0.9).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
     W_(wolf, { pos: V(2.6, 0, 2.2), yaw: -2.2, neck: -0.2, head: 0.4, ear: -0.5, crouch: 0.3, tailUp: -0.4, jaw: 0.3, fang: 0 });
-    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); const hp = carnHead(cat, 0.12, -0.05); cm(hp.clone().add(V(2.2, 0.4, 2.3)).lerp(V(1.5, 2.6, 7.5), 1 - z), hp.clone().lerp(V(-1.2, 0.8, 0.4), 1 - z), 40, T, 0.02);
+    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
+    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.5, 2.6, 7.5), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.2, 0.8, 0.4), 1 - z), 40, T, 0.02);
     if (z > 0.6) measureV(carnHead(cat, 0.135, -0.05), carnHead(cat, 0.135, -0.2), kk(T, 2, 'dolche', 0.5), '18 CM');
     chip('🗡️ ZÄHNE WIE DOLCHE', 540, 470, kk(T, 2, 'dolche'), '#e8483b'); chip('🦬 BISON WEG', 540, 560, kk(T, 2, 'bison'), '#e8483b'); },
   // 3: größere Zähne – Biss zerbeißt Knochen
   (T) => { stage(3, T); sunAt2(B0, 8); const tZ = WP(3, 'zähne'), tK = WP(3, 'knochen'); const f = ease(clamp((T - tZ + 0.2) / 1.3)); const bite = clamp((T - tK + 0.3) / 0.4); const P = V(0, 0, 0);
     W_(wolf, { pos: P, yaw: Math.PI / 2, fang: f, neck: lerp(-0.3, 0.25, bite), head: lerp(0.3, 0.6, bite), jaw: bite > 0 ? (bite < 1 ? 0.9 * (1 - bite) : 0.05) : 0.75, ear: 0.1, T });
     const hp = carnHead(wolf, 0.2, -0.04); femur.visible = bite > 0; femur.position.copy(hp.clone().add(V(0.05, -0.02, 0))); femur.rotation.set(0, 0, 0.1); femur.scale.setScalar(0.75);
-    cm(hp.clone().add(V(0.5, 0.25, 1.7)), hp.clone().add(V(-0.15, -0.05, 0)), 38, T, 0.02); burst(hp.clone().add(V(0, 0.1, 0)), clamp((T - tK) / 0.7), 'KNACK!');
+    W_(wolf, { pos: P, yaw: Math.PI / 2, fang: 0, neck: -0.3, head: 0.3, jaw: 0, T: 0 }); const hc = carnHead(wolf, 0.2, -0.04); cm(hc.clone().add(V(0.7, 0.3, 2.2)), hc.clone().add(V(-0.15, -0.05, 0)), 38, T, 0.02);
+    W_(wolf, { pos: P, yaw: Math.PI / 2, fang: f, neck: lerp(-0.3, 0.25, bite), head: lerp(0.3, 0.6, bite), jaw: bite > 0 ? (bite < 1 ? 0.9 * (1 - bite) : 0.05) : 0.75, ear: 0.1, T }); burst(hp.clone().add(V(0, 0.1, 0)), clamp((T - tK) / 0.7), 'KNACK!');
     chip('🦷 GRÖSSERE ZÄHNE', 540, 470, kk(T, 3, 'zähne'), '#2fbf5b'); chip('💥 STARKER BISS', 540, 560, kk(T, 3, 'biss'), '#2fbf5b'); chip('🦴 KNOCHEN ZERBEISSEN', 540, 650, kk(T, 3, 'knochen'), '#2fbf5b'); },
   // 4: allein keine Chance
   (T) => { stage(4, T); sunAt2(B0, 8); const sw = Math.max(0, Math.sin((T - S[4].start) * 4)); deadBison(V(-3.2, 0, 0.8));

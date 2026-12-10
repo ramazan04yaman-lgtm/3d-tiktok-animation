@@ -802,18 +802,20 @@ const sabreM = new THREE.MeshStandardMaterial({ color: 0xf0e6cc, roughness: 0.35
 function makeSmilo() { const o = makeCarn('leo'); o.short = true; o.mats.forEach(m => m.color.set(0xc09060)); if (o.segM) o.segM.color.set(0xc09060);
   o.body.children[0].scale.set(1.22, 1.15, 0.95); o.neck.children[0].scale.set(1.25, 1.2, 1);
   o.teeth.up.forEach(t => t.visible = false); o.sabres = [];
-  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.032, -0.05, 0.135); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.03, -0.07, 0.008, -0.15); sh.quadraticCurveTo(-0.006, -0.08, -0.016, 0); sh.lineTo(0, 0);
+  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.032, -0.05, 0.135); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.004, -0.09, -0.03, -0.17); sh.quadraticCurveTo(-0.012, -0.09, -0.02, 0); sh.lineTo(0, 0);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 12 }); geo.translate(0, 0, -0.004); geo.rotateY(-Math.PI / 2); const m = new THREE.Mesh(geo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
   return o; }
-function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1, tl, 1)); }
+function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1.7, 1.2 * tl, 1.3)); }
 // Bison (aus dem Reh-Grundmodell): Buckel, zotteliges Vorderteil, kurze Hörner
 const bisonFurM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, bumpMap: furTex, bumpScale: 3 });
 const shagCone = (() => { const g = new THREE.ConeGeometry(1, 1, 10, 3); g.rotateX(Math.PI); g.translate(0, -0.5, 0); return paintN(g, (c, x, y) => { c.set(0x3a2618).lerp(new THREE.Color(0x24160e), clamp(-y)); }); })();
+const shagM2 = new THREE.MeshStandardMaterial({ color: 0x5a3c24, roughness: 1, bumpMap: furTex, bumpScale: 3 });
 const bHornM = new THREE.MeshStandardMaterial({ color: 0x1c1814, roughness: 0.45 });
-function makeBison() { const o = makeDeer('bison'); o.body.children[0].scale.set(1.5, 1.45, 1.15); o.neck.children[0].scale.set(1.9, 1.9, 0.8); o.neck.position.set(0, 0.06, 0.36); o.head.children[0].scale.set(1.7, 1.6, 1.0); o.ears.forEach(g => g.scale.setScalar(0.6));
+function makeBison() { const o = makeDeer('bison'); o.body.children[0].scale.set(1.5, 1.45, 1.15); o.neck.children[0].scale.set(1.9, 1.9, 0.8); o.neck.position.set(0, 0.06, 0.36); o.head.children[0].scale.set(2.1, 2.0, 1.15); o.head.position.y -= 0.03; o.ears.forEach(g => g.scale.setScalar(0.6));
   o.legs.forEach(L => { L.u.scale.set(1.6, 1, 1.6); L.l.scale.set(1.6, 1, 1.6); L.k.scale.set(1.8, 1, 1.8); L.hoof.scale.set(1.5, 1.3, 1.4); });
-  const hump = new THREE.Mesh(paintN(new THREE.SphereGeometry(1, 24, 16), (c, x, y) => c.set(0x4a3020).lerp(new THREE.Color(0x2a1a10), clamp(-y))), bisonFurM); hump.position.set(0, 0.12, 0.22); hump.scale.set(0.2, 0.2, 0.3); hump.castShadow = true; o.body.add(hump);
-  const r = rng(81); for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(shagCone, bisonFurM); m.castShadow = true; const on = i < 26 ? o.neck : o.body; if (i < 26) m.position.set((r() - 0.5) * 0.18, -0.02 + r() * 0.12, r() * 0.28); else m.position.set((r() - 0.5) * 0.3, 0.05 + r() * 0.15, 0.15 + r() * 0.25); m.scale.set(0.06 + r() * 0.03, 0.14 + r() * 0.12, 0.06 + r() * 0.03); m.rotation.set((r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4); on.add(m); }
+  const hump = new THREE.Mesh(paintN(new THREE.SphereGeometry(1, 24, 16), (c, x, y) => c.set(0x4a3020).lerp(new THREE.Color(0x2a1a10), clamp(-y))), bisonFurM); hump.position.set(0, 0.15, 0.26); hump.scale.set(0.24, 0.27, 0.34);
+  const cape = new THREE.Mesh(paintN(new THREE.SphereGeometry(1, 24, 16), (c, x, y) => c.set(0x5a3c24).lerp(new THREE.Color(0x2e1d12), clamp(-y * 1.3))), bisonFurM); cape.position.set(0, 0.02, 0.3); cape.scale.set(0.26, 0.3, 0.26); cape.castShadow = true; o.body.add(cape); hump.castShadow = true; o.body.add(hump);
+  const r = rng(81); for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(shagCone, bisonFurM); m.castShadow = true; const on = i < 26 ? o.neck : o.body; m.material = shagM2; if (i < 26) m.position.set((r() - 0.5) * 0.18, -0.02 + r() * 0.12, r() * 0.28); else m.position.set((r() - 0.5) * 0.3, 0.05 + r() * 0.15, 0.15 + r() * 0.25); m.scale.set(0.06 + r() * 0.03, 0.14 + r() * 0.12, 0.06 + r() * 0.03); m.rotation.set((r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4); on.add(m); }
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shagCone, bisonFurM); m.position.set((r() - 0.5) * 0.05, -0.05, 0.08 + r() * 0.08); m.scale.set(0.025, 0.1 + r() * 0.05, 0.025); o.head.add(m); }
   for (const s of [-1, 1]) { const h = mk(sweep([V(0, 0, 0), V(s * 0.05, 0.01, 0), V(s * 0.085, 0.05, 0.01), V(s * 0.09, 0.09, 0.02)], u => [0.018 * (1 - 0.8 * u) + 0.002, 0.018 * (1 - 0.8 * u) + 0.002], 14, 8), bHornM, o.head); h.position.set(s * 0.06, 0.05, 0.0); }
   o.tail.scale.set(0.6, 2.5, 0.6); return o; }
@@ -919,7 +921,7 @@ function stage(i, T, md = 'day') { mood(md); ground.visible = false; sky.visible
 const W_ = (o, opt) => poseWolf(o, Object.assign({ T: GT, m: DW, fang: 1, s: 1.08 }, opt));
 const C_ = (o, opt) => poseSmilo(o, Object.assign({ T: GT }, opt));
 const B0 = V(0, 0, 0);
-function deadBison(p, yaw = 0.3, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, lie: 1, roll: 0.5, neck: 0.5, head: 1.4, headY: 0.6, T: 0, vis }); }
+function deadBison(p, yaw = 0.3, vis = true) { poseDeer(bison, { pos: p.clone().add(V(0, -1.15, 0)), yaw, s: BS, roll: -1.5, neck: 0.1, head: 0.9, T: 0, vis }); }
 function walkC(fn, o, a, b, k, opt = {}, stride = 0.3, gait = 'walk') { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || 1; fn(o, Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / s / stepDist(stride, gait), stride: k > 0 && k < 1 ? stride : 0, gait }, opt)); return p; }
 const shots = [
   // 0: Wolf an der Beute – Säbelzahnkatze kommt und klaut sie
@@ -938,14 +940,16 @@ const shots = [
   (T) => { stage(2, T); sunAt2(B0, 10); const tZ = WP(2, 'zähne'), tR = WP(2, 'reißt'); const drag = ease(clamp((T - tR + 0.2) / 2.5)); const dv = V(-3.5, 0, 0.6).multiplyScalar(drag); deadBison(B0.clone().add(dv));
     const cp = V(-2.0, 0, 0.9).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
     W_(wolf, { pos: V(2.6, 0, 2.2), yaw: -2.2, neck: -0.2, head: 0.4, ear: -0.5, crouch: 0.3, tailUp: -0.4, jaw: 0.3, fang: 0 });
-    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); const hp = carnHead(cat, 0.12, -0.05); cm(hp.clone().add(V(2.2, 0.4, 2.3)).lerp(V(1.5, 2.6, 7.5), 1 - z), hp.clone().lerp(V(-1.2, 0.8, 0.4), 1 - z), 40, T, 0.02);
+    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
+    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.5, 2.6, 7.5), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.2, 0.8, 0.4), 1 - z), 40, T, 0.02);
     if (z > 0.6) measureV(carnHead(cat, 0.135, -0.05), carnHead(cat, 0.135, -0.2), kk(T, 2, 'dolche', 0.5), '18 CM');
     chip('🗡️ ZÄHNE WIE DOLCHE', 540, 470, kk(T, 2, 'dolche'), '#e8483b'); chip('🦬 BISON WEG', 540, 560, kk(T, 2, 'bison'), '#e8483b'); },
   // 3: größere Zähne – Biss zerbeißt Knochen
   (T) => { stage(3, T); sunAt2(B0, 8); const tZ = WP(3, 'zähne'), tK = WP(3, 'knochen'); const f = ease(clamp((T - tZ + 0.2) / 1.3)); const bite = clamp((T - tK + 0.3) / 0.4); const P = V(0, 0, 0);
     W_(wolf, { pos: P, yaw: Math.PI / 2, fang: f, neck: lerp(-0.3, 0.25, bite), head: lerp(0.3, 0.6, bite), jaw: bite > 0 ? (bite < 1 ? 0.9 * (1 - bite) : 0.05) : 0.75, ear: 0.1, T });
     const hp = carnHead(wolf, 0.2, -0.04); femur.visible = bite > 0; femur.position.copy(hp.clone().add(V(0.05, -0.02, 0))); femur.rotation.set(0, 0, 0.1); femur.scale.setScalar(0.75);
-    cm(hp.clone().add(V(0.5, 0.25, 1.7)), hp.clone().add(V(-0.15, -0.05, 0)), 38, T, 0.02); burst(hp.clone().add(V(0, 0.1, 0)), clamp((T - tK) / 0.7), 'KNACK!');
+    W_(wolf, { pos: P, yaw: Math.PI / 2, fang: 0, neck: -0.3, head: 0.3, jaw: 0, T: 0 }); const hc = carnHead(wolf, 0.2, -0.04); cm(hc.clone().add(V(0.7, 0.3, 2.2)), hc.clone().add(V(-0.15, -0.05, 0)), 38, T, 0.02);
+    W_(wolf, { pos: P, yaw: Math.PI / 2, fang: f, neck: lerp(-0.3, 0.25, bite), head: lerp(0.3, 0.6, bite), jaw: bite > 0 ? (bite < 1 ? 0.9 * (1 - bite) : 0.05) : 0.75, ear: 0.1, T }); burst(hp.clone().add(V(0, 0.1, 0)), clamp((T - tK) / 0.7), 'KNACK!');
     chip('🦷 GRÖSSERE ZÄHNE', 540, 470, kk(T, 3, 'zähne'), '#2fbf5b'); chip('💥 STARKER BISS', 540, 560, kk(T, 3, 'biss'), '#2fbf5b'); chip('🦴 KNOCHEN ZERBEISSEN', 540, 650, kk(T, 3, 'knochen'), '#2fbf5b'); },
   // 4: allein keine Chance
   (T) => { stage(4, T); sunAt2(B0, 8); const sw = Math.max(0, Math.sin((T - S[4].start) * 4)); deadBison(V(-3.2, 0, 0.8));
