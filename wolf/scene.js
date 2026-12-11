@@ -640,11 +640,11 @@ function ik(J, Wp, a, b, sgn) { const d0 = Wp.clone().sub(J); const d = clamp(d0
 const GAITS = { walk: { duty: 0.66, ph: [0.25, 0.75, 0, 0.5], lift: 0.1, bob: 0.012 }, trot: { duty: 0.45, ph: [0, 0.5, 0.5, 0], lift: 0.14, bob: 0.03 } };
 const stepDist = (stride, gait = 'walk') => stride / GAITS[gait].duty;
 // o: pos, yaw, s, walk (Zyklen), stride, gait, neck (Halsneigung: - = hoch), head (Kopfneigung: + = Nase runter), headY, ear, lie 0..1, jump {u 0..1 Flugphase}, pitch, roll, crouch, feet, T, vis
-function poseDeer(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, gait = 'walk', neck = -0.9, head = 1.15, headY = 0, headR = 0, ear = 0, lie = 0, jump = 0, pitch = 0, roll = 0, crouch = 0, feet = null, T = 0, vis = true, ant = 1, blink = 0, tail = 0, rear = 0, dead = 0 } = {}) {
+function poseDeer(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, gait = 'walk', neck = -0.9, head = 1.15, headY = 0, headR = 0, ear = 0, lie = 0, jump = 0, pitch = 0, roll = 0, crouch = 0, feet = null, T = 0, vis = true, ant = 1, blink = 0, tail = 0, rear = 0, dead = 0, side = 1 } = {}) {
   o.root.visible = vis; if (!vis) return; o.root.position.copy(pos); o.root.rotation.set(0, yaw, 0); o.root.scale.setScalar(s);
   const G2 = GAITS[gait]; const breath = Math.sin(T * 2.4) * 0.003; const lk = ease(lie);
   const bob = stride > 0 ? G2.bob * Math.abs(Math.cos(walk * Math.PI * 2 * (gait === 'trot' ? 1 : 2))) : 0;
-  o.body.scale.set(1, lerp(1, 1.08, lk), lerp(1, 0.8, lk)); o.body.position.set(0, lerp(0.66, 0.19, lk) - crouch * 0.08 - bob + breath, 0); o.body.position.y += rear * 0.2; o.body.position.z -= rear * 0.22; if (dead > 0) { o.body.position.y = lerp(o.body.position.y, 0.25, dead); roll += 1.38 * dead; } o.body.rotation.set(pitch - rear * 0.95 + crouch * 0.12 + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0), 0, roll);
+  o.body.scale.set(1, lerp(1, 1.08, lk), lerp(1, 0.8, lk)); o.body.position.set(0, lerp(0.66, 0.19, lk) - crouch * 0.08 - bob + breath, 0); o.body.position.y += rear * 0.2; o.body.position.z -= rear * 0.22; if (dead > 0) { o.body.position.y = lerp(o.body.position.y, 0.25, dead); roll += 1.38 * dead * side; } o.body.rotation.set(pitch - rear * 0.95 + crouch * 0.12 + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0), 0, roll);
   o.neck.rotation.set(neck + (stride > 0 ? 0.04 * Math.sin(walk * Math.PI * 4) : 0), headY * 0.45, 0); o.head.rotation.set(head, headY * 0.55, headR);
   o.ears.forEach(g => { const sd = g.userData.s; g.rotation.set(-0.25 + 0.15 * ear, sd * 0.35, -sd * (0.55 + 0.35 * ear) + 0.06 * Math.sin(T * 1.7 + sd)); });
   o.eyes.forEach(e => e.scale.y = Math.max(0.1, 1 - blink)); if (o.ant) o.ant.scale.setScalar(Math.max(1e-3, ant)); o.tail.rotation.x = -tail;
@@ -714,8 +714,9 @@ function makeCarn(kind = 'amph') { const o = { root: new THREE.Group(), kind }; 
   o.jaw = new THREE.Group(); o.jaw.position.set(0, -0.04, -0.02); o.head.add(o.jaw);
   const jsA = A.jaw.map(r => [r[0] + 0.02, r[1] + 0.045, r[2], r[3], r[4]]), jsB = B && B.jaw.map(r => [r[0] + 0.02, r[1] + 0.045, r[2], r[3], r[4]]);
   mm(jsA, jsB, 30, 22, (c, x, y, z, nx, ny, nz) => { pat(c, x, y, z, nx, -0.4, nz); if (kind !== 'bear') c.multiplyScalar(1.15); }, o.jaw);
-  const mi = mesh(new THREE.SphereGeometry(1, 16, 10), cMouthM, o.head, false); mi.position.set(0, -0.055, 0.12); mi.scale.set(0.045, 0.018, 0.15); o.mouthIn = mi;
-  const tg = mesh(new THREE.SphereGeometry(1, 14, 8), cTongueM, o.jaw, false); tg.position.set(0, -0.018, 0.13); tg.scale.set(0.034, 0.01, 0.12);
+  const mi = mesh(new THREE.SphereGeometry(1, 16, 10), cMouthM, o.head, false); { const z0 = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27; mi.position.set(0, -0.055, z0 * 0.44); mi.scale.set(0.042, 0.016, z0 * 0.52); } o.mouthIn = mi;
+  const zt0 = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27; const tg = mesh(new THREE.SphereGeometry(1, 14, 8), cTongueM, o.jaw, false); tg.position.set(0, -0.022, zt0 * 0.45); tg.scale.set(0.028, 0.008, zt0 * 0.36);
+  { const cv = mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshStandardMaterial({ color: 0x2c0d0c, roughness: 0.9 }), o.head, false); cv.position.set(0, -0.06, zt0 * 0.42); cv.userData.z = zt0; o.cav = cv; }
   o.teeth = { up: [], lo: [], molUpS: [], molUpF: [], molLoS: [], molLoF: [] };
   const zt = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27;
   for (const s of [-1, 1]) { // Eckzähne
@@ -761,10 +762,10 @@ function poseCarn(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, g
   const G2 = GAITS[gait]; const breath = Math.sin(T * 2.2) * 0.004; const bob = stride > 0 ? G2.bob * Math.abs(Math.cos(walk * Math.PI * 2 * (gait === 'trot' ? 1 : 2))) : 0;
   o.body.position.set(0, H - crouch * H * 0.55 - bob + breath, 0); o.body.rotation.set(pitch + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0) - crouch * 0.04, 0, roll);
   o.neck.rotation.set(neck + crouch * 0.25 + (stride > 0 ? 0.04 * Math.sin(walk * Math.PI * 4) : 0), headY * 0.45, 0); o.head.rotation.set(head, headY * 0.55, headR); o.jaw.rotation.x = jaw * 0.55;
-  o.mouthIn.visible = jaw > 0.02;
+  o.mouthIn.visible = jaw > 0.02; { const op = Math.max(0, jaw) * 0.55, zt0 = o.cav.userData.z; o.cav.visible = op > 0.01; o.cav.scale.set(0.04, 0.008 + op * zt0 * 0.42, zt0 * 0.42); o.cav.position.set(0, -0.058 - op * zt0 * 0.2, zt0 * 0.38); }
   o.ears.forEach(g => { const sd = g.userData.s; const e = g.userData.e; if (bear) e.scale.set(0.034, 0.03, 0.014); else if (leo) e.scale.set(0.03, 0.026, 0.012); else e.scale.set(lerp(0.036, 0.032, m), lerp(0.05, 0.034, m), 0.012); g.rotation.set(-0.15 + 0.2 * ear, sd * 0.2, -sd * (0.25 + 0.4 * ear) + 0.05 * Math.sin(T * 1.5 + sd)); });
   o.eyes.forEach(e => e.scale.y = Math.max(0.1, 1 - blink));
-  const mol = bear ? 1 : molar; o.teeth.molUpS.forEach(t => t.scale.set(1 - mol, 1 - mol, (1 - mol) * 1.6)); o.teeth.molLoS.forEach(t => t.scale.set(1 - mol, 1 - mol, (1 - mol) * 1.6)); [...o.teeth.molUpF, ...o.teeth.molLoF].forEach(t => { t.visible = mol > 0.02; t.scale.set(lerp(0.4, 1, mol), mol, lerp(0.4, 1, mol)); });
+  const mol = bear ? 1 : molar; const ms = 0.55 * (1 - mol); o.teeth.molUpS.forEach(t => t.scale.set(ms, ms, ms * 1.6)); o.teeth.molLoS.forEach(t => t.scale.set(ms, ms, ms * 1.6)); [...o.teeth.molUpF, ...o.teeth.molLoF].forEach(t => { t.visible = mol > 0.02; t.scale.set(lerp(0.4, 1, mol), mol, lerp(0.4, 1, mol)); });
   // Schwanz (glatte, verjüngte Röhre)
   { const NR = o.tailNR, NS = o.tailNS; const Lt = bear ? 0.1 : leo ? (o.short ? 0.16 : 0.9) : lerp(0.4, 0.62, m) * lerp(0.72, 1, tail); const r0 = bear ? 0.06 : leo ? (o.short ? 0.05 : 0.062) : lerp(0.045, 0.07, m) * lerp(0.8, 1, tail), r1 = bear ? 0.03 : leo ? (o.short ? 0.035 : 0.058) : lerp(0.04, 0.022, m);
     let p = V(0, bear ? 0.08 : 0.07, -0.56), a = bear ? 0.3 : -0.6 + tailUp; const pts = [], dirs = [];
@@ -799,14 +800,17 @@ const carnPaw = (o, i) => { o.root.updateMatrixWorld(true); return o.legs[i].paw
 function makeWolf() { const o = makeCarn('amph'); o.teethBase = [...o.teeth.up, ...o.teeth.lo].map(t => t.scale.clone()); return o; }
 function poseWolf(o, p = {}) { poseCarn(o, Object.assign({ arm: 0.4, paw: 0.5, tail: 1, molar: 0 }, p)); if (!o.root.visible) return; const f = lerp(1, 1.7, p.fang || 0); [...o.teeth.up, ...o.teeth.lo].forEach((t, i) => t.scale.copy(o.teethBase[i]).multiplyScalar(f)); }
 // Säbelzahnkatze (Smilodon): Leopard-Basis, ohne Rosetten, Stummelschwanz, Säbelzähne
-const sabreM = new THREE.MeshStandardMaterial({ color: 0xf0e6cc, roughness: 0.35 });
+const sabreM = new THREE.MeshPhysicalMaterial({ color: 0xf2ead6, roughness: 0.3, clearcoat: 0.5 });
+// Säbelzahn: seitlich abgeflachter, nach hinten gekrümmter Dolch, der zur Spitze schmaler wird
+const sabreGeo = (() => { const g = new THREE.ConeGeometry(1, 1, 14, 12); const p = g.attributes.position, L = 0.16; for (let i = 0; i < p.count; i++) { const t = clamp(p.getY(i) + 0.5), f = 1 - t > 1e-4 ? 1 / (1 - t) : 0; const thick = 0.0075 * (1 - 0.6 * t), wide = 0.017 * (1 - 0.55 * t);
+  p.setXYZ(i, p.getX(i) * f * thick * (1 - t * t), -L * t, p.getZ(i) * f * wide * (1 - t * t) - 0.035 * t * t); } g.computeVertexNormals(); return g; })();
 function makeSmilo() { const o = makeCarn('leo'); o.short = true; o.mats.forEach(m => m.color.set(0xc09060)); if (o.segM) o.segM.color.set(0xc09060);
   o.body.children[0].scale.set(1.22, 1.15, 0.95); o.neck.children[0].scale.set(1.25, 1.2, 1);
   o.teeth.up.forEach(t => t.visible = false); o.sabres = [];
-  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.034, -0.05, 0.122); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.004, -0.09, -0.03, -0.17); sh.quadraticCurveTo(-0.012, -0.09, -0.02, 0); sh.lineTo(0, 0);
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 12 }); geo.translate(0, 0, -0.004); geo.rotateY(-Math.PI / 2); const m = new THREE.Mesh(geo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
+  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.037, -0.05, 0.118); o.head.add(g); const m = new THREE.Mesh(sabreGeo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
+  o.teeth.lo.forEach(t => t.scale.setScalar(0.55));
   return o; }
-function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1.7, 1.2 * tl, 1.3)); }
+function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1, tl, 1)); }
 // Bison (aus dem Reh-Grundmodell): Buckel, zotteliges Vorderteil, kurze Hörner
 const bisonFurM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, bumpMap: furTex, bumpScale: 3 });
 const shagCone = (() => { const g = new THREE.ConeGeometry(1, 1, 10, 3); g.rotateX(Math.PI); g.translate(0, -0.5, 0); return paintN(g, (c, x, y) => { c.set(0x3a2618).lerp(new THREE.Color(0x24160e), clamp(-y)); }); })();
@@ -975,6 +979,8 @@ function measureV(a, b, k, text, left = false) { if (k <= 0) return; const [x0, 
 const WP = (i, pre, n) => WT(i, pre, n);
 const kk = (T, i, w, d = 0.3, n) => clamp((T - WP(i, w, n)) / d);
 const cm = (pos, look, fov, T, up = 0.085) => { cam(pos, look.clone().add(V(0, pos.distanceTo(look) * up, 0)), fov, T, 0.004); sky.position.copy(camera.position); };
+// ruhige Kamera: keine automatische Kreisfahrt, kein Zoom-Ruck nach Schnitten, kein Wackeln
+cam = function (pos, look, fov = 40) { LOOK = look.clone(); camera.position.copy(pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld(true); };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 function windLines(p, k, T) { if (k <= 0) return; const [x, y] = proj(p); for (let i = 0; i < 6; i++) { const yy = y - 260 + i * 95, ph = ((T * 1.6 + i * 0.37) % 1); const x0 = x - 520 + ph * 300; svg.push(`<path d="M${x0} ${yy} q 120 -30 240 0 t 240 0" fill="none" stroke="rgba(255,255,255,${(0.8 * k * Math.sin(ph * Math.PI)).toFixed(2)})" stroke-width="9" stroke-linecap="round"/>`); } }
 function bar(label, v, k, col) { if (k <= 0) return; const s = back(k); svg.push(`<g transform="translate(540,1330) scale(${s}) translate(-540,-1330)"><text x="540" y="1300" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke">${label}</text><rect x="250" y="1320" width="580" height="60" rx="18" fill="#111c" stroke="#000" stroke-width="7"/><rect x="258" y="1328" width="${(564 * clamp(v)).toFixed(0)}" height="44" rx="12" fill="${col}"/></g>`); }
@@ -989,7 +995,7 @@ function stage(i, T, md = 'day') { mood(md); ground.visible = false; sky.visible
 const W_ = (o, opt) => poseWolf(o, Object.assign({ T: GT, m: DW, fang: 1, s: 1.08 }, opt));
 const C_ = (o, opt) => poseSmilo(o, Object.assign({ T: GT }, opt));
 const B0 = V(0, 0, 0);
-function deadBison(p, yaw = -1.45, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, dead: 1, neck: 0.35, head: 0.5, headY: 0.3, T: 0, vis }); }
+function deadBison(p, yaw = -1.57, side = 1, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, dead: 1, side, neck: 0.35, head: 0.5, headY: -0.3, T: 0, vis }); }
 function walkC(fn, o, a, b, k, opt = {}, stride = 0.3, gait = 'walk') { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || 1; fn(o, Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / s / stepDist(stride, gait), stride: k > 0 && k < 1 ? stride : 0, gait }, opt)); return p; }
 const shots = [
   // 0: Wolf an der Beute – Säbelzahnkatze kommt und klaut sie
@@ -1005,12 +1011,15 @@ const shots = [
     cm(V(-0.2, 1.6, 8), V(-0.4, 0.6, 0.3), 40, T, 0.02); measureV(carnBody(wolf, 0, 0.3).add(V(0, 0.2, 0)), carnBody(wolf, 0, -0.3).add(V(0, -0.2, 0)), kk(T, 1, 'breiter', 0.6), '');
     chip('💪 SCHWERER & BREITER', 540, 470, kk(T, 1, 'schwerer'), '#2fbf5b'); chip('⚖️ +25 % GEWICHT', 540, 560, kk(T, 1, 'viertel'), '#2fbf5b'); if (gv > 0) { label3('GRAUWOLF', carnHead(grey, 0.1, 0.35), gv, 0, -40); label3('DU', carnHead(wolf, 0.1, 0.4), gv, 0, -40); } },
   // 2: Dolch-Zähne – die Katze reißt den Bison weg
-  (T) => { stage(2, T); sunAt2(B0, 10); const tZ = WP(2, 'zähne'), tR = WP(2, 'reißt'); const drag = ease(clamp((T - tR + 0.2) / 2.5)); const dv = V(-3.5, 0, 0.6).multiplyScalar(drag); deadBison(B0.clone().add(dv));
-    const cp = V(-3.0, 0, 1.6).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
+  (T) => { stage(2, T); sunAt2(B0, 10); const tR = WP(2, 'reißt'); const bite = ease(clamp((T - tR + 0.3) / 0.35)), drag = ease(clamp((T - tR - 0.05) / 2.6));
+    const DV = V(-3.2, 0, 0.5), dv = DV.clone().multiplyScalar(drag); deadBison(B0.clone().add(dv), -1.57 + 0.2 * drag, -1); const nk = deerHead(bison, -0.02, 0.03); nk.y = 0; nk.x -= 0.12;
+    const cy = Math.atan2(-DV.x, -DV.z), BITE = { yaw: cy, neck: 0.1, head: 0.45, jaw: 0.35, crouch: 0.3, ear: -0.6, s: 1.45, T: 0 };
+    C_(cat, Object.assign({ pos: V(0, 0, 0) }, BITE)); const off = carnHead(cat, 0.14, -0.06); off.y = 0; const cp = nk.clone().sub(off), cpre = cp.clone().sub(V(Math.sin(cy), 0, Math.cos(cy)).multiplyScalar(0.75)), cpos = cpre.clone().lerp(cp, bite);
+    C_(cat, { pos: cpre, yaw: cy, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
+    C_(cat, { pos: cpos, yaw: cy, neck: lerp(-0.25, 0.1, bite), head: lerp(0.2, 0.45, bite), jaw: lerp(0.9 + 0.1 * Math.sin(T * 3), 0.35, bite), crouch: lerp(0.15, 0.3, bite), ear: -0.6, walk: -drag * 2.4, stride: drag > 0 && drag < 1 ? 0.16 : 0, s: 1.45 });
     W_(wolf, { pos: V(2.6, 0, 2.2), yaw: -2.2, neck: -0.2, head: 0.4, ear: -0.5, crouch: 0.3, tailUp: -0.4, jaw: 0.3, fang: 0 });
-    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
-    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.0, 2.6, 7.8).add(dv), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.6, 0.8, 0.6).add(dv), 1 - z), 40, T, 0.02);
-    if (z > 0.6) measureV(carnHead(cat, 0.135, -0.05), carnHead(cat, 0.135, -0.2), kk(T, 2, 'dolche', 0.5), '18 CM');
+    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.0, 2.6, 7.8).add(dv), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-2.3, 0.7, 0.6).add(dv), 1 - z), 40, T, 0.02);
+    if (z > 0.6 && bite <= 0) measureV(carnHead(cat, 0.12, -0.05), carnHead(cat, 0.12, -0.21), kk(T, 2, 'dolche', 0.5), '18 CM');
     chip('🗡️ ZÄHNE WIE DOLCHE', 540, 470, kk(T, 2, 'dolche'), '#e8483b'); chip('🦬 BISON WEG', 540, 560, kk(T, 2, 'bison'), '#e8483b'); },
   // 3: größere Zähne – Biss zerbeißt Knochen
   (T) => { stage(3, T); sunAt2(B0, 8); const tZ = WP(3, 'zähne'), tK = WP(3, 'knochen'); const f = ease(clamp((T - tZ + 0.2) / 1.3)); const bite = clamp((T - tK + 0.3) / 0.4); const P = V(0, 0, 0);

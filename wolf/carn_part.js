@@ -49,8 +49,9 @@ function makeCarn(kind = 'amph') { const o = { root: new THREE.Group(), kind }; 
   o.jaw = new THREE.Group(); o.jaw.position.set(0, -0.04, -0.02); o.head.add(o.jaw);
   const jsA = A.jaw.map(r => [r[0] + 0.02, r[1] + 0.045, r[2], r[3], r[4]]), jsB = B && B.jaw.map(r => [r[0] + 0.02, r[1] + 0.045, r[2], r[3], r[4]]);
   mm(jsA, jsB, 30, 22, (c, x, y, z, nx, ny, nz) => { pat(c, x, y, z, nx, -0.4, nz); if (kind !== 'bear') c.multiplyScalar(1.15); }, o.jaw);
-  const mi = mesh(new THREE.SphereGeometry(1, 16, 10), cMouthM, o.head, false); mi.position.set(0, -0.055, 0.12); mi.scale.set(0.045, 0.018, 0.15); o.mouthIn = mi;
-  const tg = mesh(new THREE.SphereGeometry(1, 14, 8), cTongueM, o.jaw, false); tg.position.set(0, -0.018, 0.13); tg.scale.set(0.034, 0.01, 0.12);
+  const mi = mesh(new THREE.SphereGeometry(1, 16, 10), cMouthM, o.head, false); { const z0 = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27; mi.position.set(0, -0.055, z0 * 0.44); mi.scale.set(0.042, 0.016, z0 * 0.52); } o.mouthIn = mi;
+  const zt0 = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27; const tg = mesh(new THREE.SphereGeometry(1, 14, 8), cTongueM, o.jaw, false); tg.position.set(0, -0.022, zt0 * 0.45); tg.scale.set(0.028, 0.008, zt0 * 0.36);
+  { const cv = mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshStandardMaterial({ color: 0x2c0d0c, roughness: 0.9 }), o.head, false); cv.position.set(0, -0.06, zt0 * 0.42); cv.userData.z = zt0; o.cav = cv; }
   o.teeth = { up: [], lo: [], molUpS: [], molUpF: [], molLoS: [], molLoF: [] };
   const zt = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27;
   for (const s of [-1, 1]) { // Eckzähne
@@ -96,10 +97,10 @@ function poseCarn(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, g
   const G2 = GAITS[gait]; const breath = Math.sin(T * 2.2) * 0.004; const bob = stride > 0 ? G2.bob * Math.abs(Math.cos(walk * Math.PI * 2 * (gait === 'trot' ? 1 : 2))) : 0;
   o.body.position.set(0, H - crouch * H * 0.55 - bob + breath, 0); o.body.rotation.set(pitch + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0) - crouch * 0.04, 0, roll);
   o.neck.rotation.set(neck + crouch * 0.25 + (stride > 0 ? 0.04 * Math.sin(walk * Math.PI * 4) : 0), headY * 0.45, 0); o.head.rotation.set(head, headY * 0.55, headR); o.jaw.rotation.x = jaw * 0.55;
-  o.mouthIn.visible = jaw > 0.02;
+  o.mouthIn.visible = jaw > 0.02; { const op = Math.max(0, jaw) * 0.55, zt0 = o.cav.userData.z; o.cav.visible = op > 0.01; o.cav.scale.set(0.04, 0.008 + op * zt0 * 0.42, zt0 * 0.42); o.cav.position.set(0, -0.058 - op * zt0 * 0.2, zt0 * 0.38); }
   o.ears.forEach(g => { const sd = g.userData.s; const e = g.userData.e; if (bear) e.scale.set(0.034, 0.03, 0.014); else if (leo) e.scale.set(0.03, 0.026, 0.012); else e.scale.set(lerp(0.036, 0.032, m), lerp(0.05, 0.034, m), 0.012); g.rotation.set(-0.15 + 0.2 * ear, sd * 0.2, -sd * (0.25 + 0.4 * ear) + 0.05 * Math.sin(T * 1.5 + sd)); });
   o.eyes.forEach(e => e.scale.y = Math.max(0.1, 1 - blink));
-  const mol = bear ? 1 : molar; o.teeth.molUpS.forEach(t => t.scale.set(1 - mol, 1 - mol, (1 - mol) * 1.6)); o.teeth.molLoS.forEach(t => t.scale.set(1 - mol, 1 - mol, (1 - mol) * 1.6)); [...o.teeth.molUpF, ...o.teeth.molLoF].forEach(t => { t.visible = mol > 0.02; t.scale.set(lerp(0.4, 1, mol), mol, lerp(0.4, 1, mol)); });
+  const mol = bear ? 1 : molar; const ms = 0.55 * (1 - mol); o.teeth.molUpS.forEach(t => t.scale.set(ms, ms, ms * 1.6)); o.teeth.molLoS.forEach(t => t.scale.set(ms, ms, ms * 1.6)); [...o.teeth.molUpF, ...o.teeth.molLoF].forEach(t => { t.visible = mol > 0.02; t.scale.set(lerp(0.4, 1, mol), mol, lerp(0.4, 1, mol)); });
   // Schwanz (glatte, verjüngte Röhre)
   { const NR = o.tailNR, NS = o.tailNS; const Lt = bear ? 0.1 : leo ? (o.short ? 0.16 : 0.9) : lerp(0.4, 0.62, m) * lerp(0.72, 1, tail); const r0 = bear ? 0.06 : leo ? (o.short ? 0.05 : 0.062) : lerp(0.045, 0.07, m) * lerp(0.8, 1, tail), r1 = bear ? 0.03 : leo ? (o.short ? 0.035 : 0.058) : lerp(0.04, 0.022, m);
     let p = V(0, bear ? 0.08 : 0.07, -0.56), a = bear ? 0.3 : -0.6 + tailUp; const pts = [], dirs = [];

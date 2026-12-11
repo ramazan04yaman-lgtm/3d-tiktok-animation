@@ -3,14 +3,17 @@
 function makeWolf() { const o = makeCarn('amph'); o.teethBase = [...o.teeth.up, ...o.teeth.lo].map(t => t.scale.clone()); return o; }
 function poseWolf(o, p = {}) { poseCarn(o, Object.assign({ arm: 0.4, paw: 0.5, tail: 1, molar: 0 }, p)); if (!o.root.visible) return; const f = lerp(1, 1.7, p.fang || 0); [...o.teeth.up, ...o.teeth.lo].forEach((t, i) => t.scale.copy(o.teethBase[i]).multiplyScalar(f)); }
 // Säbelzahnkatze (Smilodon): Leopard-Basis, ohne Rosetten, Stummelschwanz, Säbelzähne
-const sabreM = new THREE.MeshStandardMaterial({ color: 0xf0e6cc, roughness: 0.35 });
+const sabreM = new THREE.MeshPhysicalMaterial({ color: 0xf2ead6, roughness: 0.3, clearcoat: 0.5 });
+// Säbelzahn: seitlich abgeflachter, nach hinten gekrümmter Dolch, der zur Spitze schmaler wird
+const sabreGeo = (() => { const g = new THREE.ConeGeometry(1, 1, 14, 12); const p = g.attributes.position, L = 0.16; for (let i = 0; i < p.count; i++) { const t = clamp(p.getY(i) + 0.5), f = 1 - t > 1e-4 ? 1 / (1 - t) : 0; const thick = 0.0075 * (1 - 0.6 * t), wide = 0.017 * (1 - 0.55 * t);
+  p.setXYZ(i, p.getX(i) * f * thick * (1 - t * t), -L * t, p.getZ(i) * f * wide * (1 - t * t) - 0.035 * t * t); } g.computeVertexNormals(); return g; })();
 function makeSmilo() { const o = makeCarn('leo'); o.short = true; o.mats.forEach(m => m.color.set(0xc09060)); if (o.segM) o.segM.color.set(0xc09060);
   o.body.children[0].scale.set(1.22, 1.15, 0.95); o.neck.children[0].scale.set(1.25, 1.2, 1);
   o.teeth.up.forEach(t => t.visible = false); o.sabres = [];
-  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.034, -0.05, 0.122); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.004, -0.09, -0.03, -0.17); sh.quadraticCurveTo(-0.012, -0.09, -0.02, 0); sh.lineTo(0, 0);
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 12 }); geo.translate(0, 0, -0.004); geo.rotateY(-Math.PI / 2); const m = new THREE.Mesh(geo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
+  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.037, -0.05, 0.118); o.head.add(g); const m = new THREE.Mesh(sabreGeo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
+  o.teeth.lo.forEach(t => t.scale.setScalar(0.55));
   return o; }
-function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1.7, 1.2 * tl, 1.3)); }
+function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1, tl, 1)); }
 // Bison (aus dem Reh-Grundmodell): Buckel, zotteliges Vorderteil, kurze Hörner
 const bisonFurM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, bumpMap: furTex, bumpScale: 3 });
 const shagCone = (() => { const g = new THREE.ConeGeometry(1, 1, 10, 3); g.rotateX(Math.PI); g.translate(0, -0.5, 0); return paintN(g, (c, x, y) => { c.set(0x3a2618).lerp(new THREE.Color(0x24160e), clamp(-y)); }); })();

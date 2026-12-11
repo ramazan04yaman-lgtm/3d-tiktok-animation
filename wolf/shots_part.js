@@ -15,6 +15,8 @@ function measureV(a, b, k, text, left = false) { if (k <= 0) return; const [x0, 
 const WP = (i, pre, n) => WT(i, pre, n);
 const kk = (T, i, w, d = 0.3, n) => clamp((T - WP(i, w, n)) / d);
 const cm = (pos, look, fov, T, up = 0.085) => { cam(pos, look.clone().add(V(0, pos.distanceTo(look) * up, 0)), fov, T, 0.004); sky.position.copy(camera.position); };
+// ruhige Kamera: keine automatische Kreisfahrt, kein Zoom-Ruck nach Schnitten, kein Wackeln
+cam = function (pos, look, fov = 40) { LOOK = look.clone(); camera.position.copy(pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld(true); };
 const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 function windLines(p, k, T) { if (k <= 0) return; const [x, y] = proj(p); for (let i = 0; i < 6; i++) { const yy = y - 260 + i * 95, ph = ((T * 1.6 + i * 0.37) % 1); const x0 = x - 520 + ph * 300; svg.push(`<path d="M${x0} ${yy} q 120 -30 240 0 t 240 0" fill="none" stroke="rgba(255,255,255,${(0.8 * k * Math.sin(ph * Math.PI)).toFixed(2)})" stroke-width="9" stroke-linecap="round"/>`); } }
 function bar(label, v, k, col) { if (k <= 0) return; const s = back(k); svg.push(`<g transform="translate(540,1330) scale(${s}) translate(-540,-1330)"><text x="540" y="1300" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke">${label}</text><rect x="250" y="1320" width="580" height="60" rx="18" fill="#111c" stroke="#000" stroke-width="7"/><rect x="258" y="1328" width="${(564 * clamp(v)).toFixed(0)}" height="44" rx="12" fill="${col}"/></g>`); }
@@ -29,7 +31,7 @@ function stage(i, T, md = 'day') { mood(md); ground.visible = false; sky.visible
 const W_ = (o, opt) => poseWolf(o, Object.assign({ T: GT, m: DW, fang: 1, s: 1.08 }, opt));
 const C_ = (o, opt) => poseSmilo(o, Object.assign({ T: GT }, opt));
 const B0 = V(0, 0, 0);
-function deadBison(p, yaw = -1.45, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, dead: 1, neck: 0.35, head: 0.5, headY: 0.3, T: 0, vis }); }
+function deadBison(p, yaw = -1.57, side = 1, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, dead: 1, side, neck: 0.35, head: 0.5, headY: -0.3, T: 0, vis }); }
 function walkC(fn, o, a, b, k, opt = {}, stride = 0.3, gait = 'walk') { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || 1; fn(o, Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / s / stepDist(stride, gait), stride: k > 0 && k < 1 ? stride : 0, gait }, opt)); return p; }
 const shots = [
   // 0: Wolf an der Beute – Säbelzahnkatze kommt und klaut sie
@@ -45,12 +47,15 @@ const shots = [
     cm(V(-0.2, 1.6, 8), V(-0.4, 0.6, 0.3), 40, T, 0.02); measureV(carnBody(wolf, 0, 0.3).add(V(0, 0.2, 0)), carnBody(wolf, 0, -0.3).add(V(0, -0.2, 0)), kk(T, 1, 'breiter', 0.6), '');
     chip('💪 SCHWERER & BREITER', 540, 470, kk(T, 1, 'schwerer'), '#2fbf5b'); chip('⚖️ +25 % GEWICHT', 540, 560, kk(T, 1, 'viertel'), '#2fbf5b'); if (gv > 0) { label3('GRAUWOLF', carnHead(grey, 0.1, 0.35), gv, 0, -40); label3('DU', carnHead(wolf, 0.1, 0.4), gv, 0, -40); } },
   // 2: Dolch-Zähne – die Katze reißt den Bison weg
-  (T) => { stage(2, T); sunAt2(B0, 10); const tZ = WP(2, 'zähne'), tR = WP(2, 'reißt'); const drag = ease(clamp((T - tR + 0.2) / 2.5)); const dv = V(-3.5, 0, 0.6).multiplyScalar(drag); deadBison(B0.clone().add(dv));
-    const cp = V(-3.0, 0, 1.6).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
+  (T) => { stage(2, T); sunAt2(B0, 10); const tR = WP(2, 'reißt'); const bite = ease(clamp((T - tR + 0.3) / 0.35)), drag = ease(clamp((T - tR - 0.05) / 2.6));
+    const DV = V(-3.2, 0, 0.5), dv = DV.clone().multiplyScalar(drag); deadBison(B0.clone().add(dv), -1.57 + 0.2 * drag, -1); const nk = deerHead(bison, -0.02, 0.03); nk.y = 0; nk.x -= 0.12;
+    const cy = Math.atan2(-DV.x, -DV.z), BITE = { yaw: cy, neck: 0.1, head: 0.45, jaw: 0.35, crouch: 0.3, ear: -0.6, s: 1.45, T: 0 };
+    C_(cat, Object.assign({ pos: V(0, 0, 0) }, BITE)); const off = carnHead(cat, 0.14, -0.06); off.y = 0; const cp = nk.clone().sub(off), cpre = cp.clone().sub(V(Math.sin(cy), 0, Math.cos(cy)).multiplyScalar(0.75)), cpos = cpre.clone().lerp(cp, bite);
+    C_(cat, { pos: cpre, yaw: cy, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
+    C_(cat, { pos: cpos, yaw: cy, neck: lerp(-0.25, 0.1, bite), head: lerp(0.2, 0.45, bite), jaw: lerp(0.9 + 0.1 * Math.sin(T * 3), 0.35, bite), crouch: lerp(0.15, 0.3, bite), ear: -0.6, walk: -drag * 2.4, stride: drag > 0 && drag < 1 ? 0.16 : 0, s: 1.45 });
     W_(wolf, { pos: V(2.6, 0, 2.2), yaw: -2.2, neck: -0.2, head: 0.4, ear: -0.5, crouch: 0.3, tailUp: -0.4, jaw: 0.3, fang: 0 });
-    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
-    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.0, 2.6, 7.8).add(dv), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.6, 0.8, 0.6).add(dv), 1 - z), 40, T, 0.02);
-    if (z > 0.6) measureV(carnHead(cat, 0.135, -0.05), carnHead(cat, 0.135, -0.2), kk(T, 2, 'dolche', 0.5), '18 CM');
+    const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.0, 2.6, 7.8).add(dv), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-2.3, 0.7, 0.6).add(dv), 1 - z), 40, T, 0.02);
+    if (z > 0.6 && bite <= 0) measureV(carnHead(cat, 0.12, -0.05), carnHead(cat, 0.12, -0.21), kk(T, 2, 'dolche', 0.5), '18 CM');
     chip('🗡️ ZÄHNE WIE DOLCHE', 540, 470, kk(T, 2, 'dolche'), '#e8483b'); chip('🦬 BISON WEG', 540, 560, kk(T, 2, 'bison'), '#e8483b'); },
   // 3: größere Zähne – Biss zerbeißt Knochen
   (T) => { stage(3, T); sunAt2(B0, 8); const tZ = WP(3, 'zähne'), tK = WP(3, 'knochen'); const f = ease(clamp((T - tZ + 0.2) / 1.3)); const bite = clamp((T - tK + 0.3) / 0.4); const P = V(0, 0, 0);
