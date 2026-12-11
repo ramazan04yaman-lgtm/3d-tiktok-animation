@@ -640,11 +640,11 @@ function ik(J, Wp, a, b, sgn) { const d0 = Wp.clone().sub(J); const d = clamp(d0
 const GAITS = { walk: { duty: 0.66, ph: [0.25, 0.75, 0, 0.5], lift: 0.1, bob: 0.012 }, trot: { duty: 0.45, ph: [0, 0.5, 0.5, 0], lift: 0.14, bob: 0.03 } };
 const stepDist = (stride, gait = 'walk') => stride / GAITS[gait].duty;
 // o: pos, yaw, s, walk (Zyklen), stride, gait, neck (Halsneigung: - = hoch), head (Kopfneigung: + = Nase runter), headY, ear, lie 0..1, jump {u 0..1 Flugphase}, pitch, roll, crouch, feet, T, vis
-function poseDeer(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, gait = 'walk', neck = -0.9, head = 1.15, headY = 0, headR = 0, ear = 0, lie = 0, jump = 0, pitch = 0, roll = 0, crouch = 0, feet = null, T = 0, vis = true, ant = 1, blink = 0, tail = 0, rear = 0 } = {}) {
+function poseDeer(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, gait = 'walk', neck = -0.9, head = 1.15, headY = 0, headR = 0, ear = 0, lie = 0, jump = 0, pitch = 0, roll = 0, crouch = 0, feet = null, T = 0, vis = true, ant = 1, blink = 0, tail = 0, rear = 0, dead = 0 } = {}) {
   o.root.visible = vis; if (!vis) return; o.root.position.copy(pos); o.root.rotation.set(0, yaw, 0); o.root.scale.setScalar(s);
   const G2 = GAITS[gait]; const breath = Math.sin(T * 2.4) * 0.003; const lk = ease(lie);
   const bob = stride > 0 ? G2.bob * Math.abs(Math.cos(walk * Math.PI * 2 * (gait === 'trot' ? 1 : 2))) : 0;
-  o.body.scale.set(1, lerp(1, 1.08, lk), lerp(1, 0.8, lk)); o.body.position.set(0, lerp(0.66, 0.19, lk) - crouch * 0.08 - bob + breath, 0); o.body.position.y += rear * 0.2; o.body.position.z -= rear * 0.22; o.body.rotation.set(pitch - rear * 0.95 + crouch * 0.12 + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0), 0, roll);
+  o.body.scale.set(1, lerp(1, 1.08, lk), lerp(1, 0.8, lk)); o.body.position.set(0, lerp(0.66, 0.19, lk) - crouch * 0.08 - bob + breath, 0); o.body.position.y += rear * 0.2; o.body.position.z -= rear * 0.22; if (dead > 0) { o.body.position.y = lerp(o.body.position.y, 0.25, dead); roll += 1.38 * dead; } o.body.rotation.set(pitch - rear * 0.95 + crouch * 0.12 + (stride > 0 ? 0.012 * Math.sin(walk * Math.PI * 4) : 0), 0, roll);
   o.neck.rotation.set(neck + (stride > 0 ? 0.04 * Math.sin(walk * Math.PI * 4) : 0), headY * 0.45, 0); o.head.rotation.set(head, headY * 0.55, headR);
   o.ears.forEach(g => { const sd = g.userData.s; g.rotation.set(-0.25 + 0.15 * ear, sd * 0.35, -sd * (0.55 + 0.35 * ear) + 0.06 * Math.sin(T * 1.7 + sd)); });
   o.eyes.forEach(e => e.scale.y = Math.max(0.1, 1 - blink)); if (o.ant) o.ant.scale.setScalar(Math.max(1e-3, ant)); o.tail.rotation.x = -tail;
@@ -654,6 +654,7 @@ function poseDeer(o, { pos = V(0, 0, 0), yaw = 0, s = 1, walk = 0, stride = 0, g
     if (lk > 0) { const Fl = L.front ? V(L.s * 0.07, 0.0, 0.16) : V(L.s * 0.1, 0.0, -0.1); F.lerp(Fl, lk); c = lerp(c, L.front ? -1.5 : 1.45, lk); }
     if (jump > 0) { const Jt = L.front ? V(L.s * 0.08, 0.3 + crouch * 0, 0.36) : V(L.s * 0.08, 0.25, -0.62); const Jw = Jt.clone().add(off).applyMatrix4(bm); const k = Math.sin(Math.PI * clamp(jump)); F.lerp(Jw, k); c = lerp(c, L.front ? -1.6 : 0.6, k); }
     if (rear > 0 && L.front) { const Jt = V(L.s * 0.08, 0.32, 0.4); const Jw = Jt.clone().add(off).applyMatrix4(bm); F.lerp(Jw, ease(rear)); c = lerp(c, -1.2, ease(rear)); }
+    if (dead > 0) { const Fd = L.J.clone().add(off).add(V(0, -0.6, L.front ? 0.1 : -0.06)).applyMatrix4(bm); Fd.y = Math.max(0.05, Fd.y); F.lerp(Fd, dead); c = lerp(c, L.front ? 1.25 : -1.1, dead); }
     if (feet && feet[i]) F.add(feet[i]); if (crouch) F.z += (L.front ? 0.06 : -0.04) * crouch;
     c += (L.front ? 1.0 : 0.6) * lift; const P = F.clone().add(V(0, 0.035, 0)); const Wp = P.clone().add(V(0, Math.cos(c) * L.c, Math.sin(c) * L.c));
     const K = ik(J, Wp, L.a, L.b, L.front ? 1 : -1); setBone(L.u, J, K); setBone(L.l, K, Wp); setBone(L.k, Wp, P); L.hoof.position.copy(F); L.hoof.rotation.set(-0.9 * lift + (lk > 0 ? (L.front ? -1.3 : 1.2) * lk : 0), 0, 0); });
@@ -681,7 +682,7 @@ const CS = {
     head: [[-0.12, 0.02, 0.001, 0.001, 0.001], [-0.095, 0.035, 0.095, 0.095, 0.07], [-0.04, 0.04, 0.125, 0.12, 0.08], [0.03, 0.025, 0.11, 0.09, 0.065], [0.09, 0.0, 0.075, 0.062, 0.05], [0.15, -0.01, 0.058, 0.05, 0.04], [0.2, -0.014, 0.05, 0.044, 0.034], [0.232, -0.016, 0.042, 0.036, 0.028], [0.245, -0.018, 0.001, 0.001, 0.001]],
     jaw: [[-0.03, -0.072, 0.001, 0.001, 0.001], [-0.01, -0.072, 0.08, 0.018, 0.042], [0.06, -0.07, 0.068, 0.018, 0.036], [0.14, -0.066, 0.05, 0.016, 0.028], [0.2, -0.062, 0.04, 0.014, 0.022], [0.232, -0.06, 0.03, 0.012, 0.016], [0.242, -0.06, 0.001, 0.001, 0.001]] } };
 // Fellfarbe: Vertexfarbe = Helligkeitsmuster, Materialfarbe = Tönung (lässt sich morphen)
-CS.leo = { body: CS.wolf.body.map(r => [r[0], r[1], r[2] * 1.05, r[3] * 0.95, r[4] * 0.9]), neck: CS.wolf.neck.map(r => [r[0] * 0.8, r[1], r[2] * 1.12, r[3] * 1.05, r[4] * 1.05]), head: CS.wolf.head.map(r => [r[0] * 0.62, r[1], r[2] * 1.15, r[3] * 1.05, r[4] * 1.1]), jaw: CS.wolf.jaw.map(r => [r[0] * 0.62, r[1], r[2] * 1.1, r[3], r[4]]) };
+CS.leo = { body: CS.wolf.body.map(r => [r[0], r[1], r[2] * 1.05, r[3] * 0.95, r[4] * 0.9]), neck: CS.wolf.neck.map(r => [r[0] * 0.8, r[1], r[2] * 1.12, r[3] * 1.05, r[4] * 1.05]), head: CS.wolf.head.map(r => [r[0] * 0.56, r[1], r[2] * 1.22, r[3] * 1.14, r[4] * 1.15]), jaw: CS.wolf.jaw.map(r => [r[0] * 0.56, r[1], r[2] * 1.1, r[3], r[4]]) };
 const TINT = { leo: new THREE.Color(0xccbfa4), wolf: new THREE.Color(0x9c968c), amph: new THREE.Color(0xa47a52), bear: new THREE.Color(0x8a5a34) };
 const PAT = { leo: { back: 0.78, side: 0.88, belly: 1.0 }, wolf: { back: 0.42, side: 0.72, belly: 1.0 }, amph: { back: 0.48, side: 0.74, belly: 0.98 }, bear: { back: 0.78, side: 0.72, belly: 0.55 } };
 function morphLoft(a, b, R, SD) { const g = loft(a, R, SD); if (b) { const g2 = loft(b, R, SD); const pa = g.attributes.position.array, pb = g2.attributes.position.array, na = g.attributes.normal.array, nb = g2.attributes.normal.array;
@@ -689,7 +690,7 @@ function morphLoft(a, b, R, SD) { const g = loft(a, R, SD); if (b) { const g2 = 
 const carnEyeM = new THREE.MeshPhysicalMaterial({ color: 0x2a1606, roughness: 0.05, clearcoat: 1 }), carnNoseM = new THREE.MeshPhysicalMaterial({ color: 0x121010, roughness: 0.35, clearcoat: 0.6 }), cClawM = M(0x2a241e, { roughness: 0.4 }), cToothM = M(0xf2ead6, { roughness: 0.35 }), cGumM = M(0x7a2a2a, { roughness: 0.6 }), cMouthM = M(0x4a1414, { roughness: 0.8 }), cTongueM = M(0xb85060, { roughness: 0.5 });
 // kind: 'amph' (morpht Wolf → Bärenhund) oder 'bear'
 function makeCarn(kind = 'amph') { const o = { root: new THREE.Group(), kind }; scene.add(o.root); const LEO = kind === 'leo'; const A = kind === 'amph' ? CS.wolf : LEO ? CS.leo : CS.bear, B = kind === 'amph' ? CS.amph : null; const P = PAT[kind === 'amph' ? 'wolf' : kind];
-  const pat = (col, x, y, z, nx, ny, nz, faceK = 0) => { const n = fbm(x * 7 + 3, y * 7, z * 7, 3); let v = lerp(P.side, P.back, clamp(ny * 1.4 + 0.2 + (n - 0.5) * 0.6)); v = lerp(v, P.belly, clamp(-ny * 1.6 - 0.3)); v *= 0.88 + 0.24 * n; if (LEO) { const q = fbm(x * 30 + 7, y * 30, z * 30, 2); if (ny > -0.55) { if (q > 0.5 && q < 0.57) v *= 0.2; else if (q >= 0.57) v *= 0.78; } } col.setRGB(v, v, v); };
+  const pat = (col, x, y, z, nx, ny, nz, faceK = 0) => { const n = fbm(x * 7 + 3, y * 7, z * 7, 3); let v = lerp(P.side, P.back, clamp(ny * 1.4 + 0.2 + (n - 0.5) * 0.6)); v = lerp(v, P.belly, clamp(-ny * 1.6 - 0.3)); v *= 0.88 + 0.24 * n; if (LEO) { const q = fbm(x * 30 + 7, y * 30, z * 30, 2); if (ny > -0.55) { if (q > 0.5 && q < 0.57) v *= 0.84; else if (q >= 0.57) v *= 0.93; } } col.setRGB(v, v, v); };
   const tint = TINT[kind === 'amph' ? 'wolf' : kind].clone(); o.tint = tint;
   const hm = new THREE.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: 0.92, bumpMap: furTex, bumpScale: 1.2 }); o.hm = hm;
   const legM = new THREE.MeshStandardMaterial({ color: tint.clone().multiplyScalar(kind === 'bear' ? 0.62 : 0.66), roughness: 0.92, bumpMap: furTex, bumpScale: 1.2 }), lowM = new THREE.MeshStandardMaterial({ color: tint.clone().multiplyScalar(kind === 'bear' ? 0.5 : 0.6), roughness: 0.92, bumpMap: furTex, bumpScale: 1 }); o.legM = legM; o.lowM = lowM;
@@ -703,7 +704,7 @@ function makeCarn(kind = 'amph') { const o = { root: new THREE.Group(), kind }; 
   mm(A.neck, B && B.neck, 30, 26, (c, x, y, z, nx, ny, nz) => { pat(c, x, y, z, nx, ny, nz); if (kind !== 'bear') c.multiplyScalar(lerp(1, 1.15, clamp(-ny * 2 - 0.4))); }, o.neck);
   o.head = new THREE.Group(); o.head.position.set(0, 0.01, 0.25); o.neck.add(o.head);
   mm(A.head, B && B.head, 44, 30, (c, x, y, z, nx, ny, nz) => { pat(c, x, y, z, nx, ny * 0.6 + 0.25, nz); if (kind !== 'bear') { c.multiplyScalar(lerp(1, 1.25, clamp(-ny * 2.5 - 0.2) * clamp((z - 0.05) * 6))); c.multiplyScalar(lerp(1, 0.7, clamp((z - 0.2) * 12) * clamp(ny + 0.3))); } else c.multiplyScalar(lerp(1, 1.18, clamp((z - 0.12) * 8))); }, o.head);
-  { const n = mesh(new THREE.SphereGeometry(0.03, 14, 10), carnNoseM, o.head); const zt = kind === 'bear' ? 0.24 : LEO ? 0.18 : 0.288; n.position.set(0, -0.012, zt - 0.004); n.scale.set(1.15, 0.75, 0.7); o.nose = n; for (const s of [-1, 1]) { const h = mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshBasicMaterial({ color: 0x000000 }), n, false); h.position.set(s * 0.012, -0.006, 0.022); } }
+  { const n = mesh(new THREE.SphereGeometry(0.03, 14, 10), carnNoseM, o.head); const zt = kind === 'bear' ? 0.24 : LEO ? 0.163 : 0.288; n.position.set(0, -0.012, zt - 0.004); n.scale.set(1.15, 0.75, 0.7); o.nose = n; for (const s of [-1, 1]) { const h = mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshBasicMaterial({ color: 0x000000 }), n, false); h.position.set(s * 0.012, -0.006, 0.022); } }
   o.eyes = []; for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.016, 14, 10), carnEyeM, o.head, false); e.position.set(s * 0.066, 0.05, 0.05); o.eyes.push(e); const gl = mesh(new THREE.SphereGeometry(0.0032, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), e, false); gl.position.set(s * 0.006, 0.007, 0.011);
     const lid = mesh(new THREE.TorusGeometry(0.0165, 0.004, 6, 18), new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.8 }), o.head, false); lid.position.copy(e.position); lid.rotation.y = s * 1.2; }
   // Ohren
@@ -716,7 +717,7 @@ function makeCarn(kind = 'amph') { const o = { root: new THREE.Group(), kind }; 
   const mi = mesh(new THREE.SphereGeometry(1, 16, 10), cMouthM, o.head, false); mi.position.set(0, -0.055, 0.12); mi.scale.set(0.045, 0.018, 0.15); o.mouthIn = mi;
   const tg = mesh(new THREE.SphereGeometry(1, 14, 8), cTongueM, o.jaw, false); tg.position.set(0, -0.018, 0.13); tg.scale.set(0.034, 0.01, 0.12);
   o.teeth = { up: [], lo: [], molUpS: [], molUpF: [], molLoS: [], molLoF: [] };
-  const zt = kind === 'bear' ? 0.23 : LEO ? 0.168 : 0.27;
+  const zt = kind === 'bear' ? 0.23 : LEO ? 0.152 : 0.27;
   for (const s of [-1, 1]) { // Eckzähne
     const cu = mesh(new THREE.ConeGeometry(0.0085, 0.05, 8), cToothM, o.head, false); cu.position.set(s * secW(A.head, zt - 0.03)[2] * 0.6, -0.055, zt - 0.03); cu.rotation.x = Math.PI; o.teeth.up.push(cu);
     const cl = mesh(new THREE.ConeGeometry(0.0075, 0.042, 8), cToothM, o.jaw, false); cl.position.set(s * 0.026, 0.0, zt - 0.025 + 0.02); o.teeth.lo.push(cl);
@@ -802,7 +803,7 @@ const sabreM = new THREE.MeshStandardMaterial({ color: 0xf0e6cc, roughness: 0.35
 function makeSmilo() { const o = makeCarn('leo'); o.short = true; o.mats.forEach(m => m.color.set(0xc09060)); if (o.segM) o.segM.color.set(0xc09060);
   o.body.children[0].scale.set(1.22, 1.15, 0.95); o.neck.children[0].scale.set(1.25, 1.2, 1);
   o.teeth.up.forEach(t => t.visible = false); o.sabres = [];
-  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.032, -0.05, 0.135); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.004, -0.09, -0.03, -0.17); sh.quadraticCurveTo(-0.012, -0.09, -0.02, 0); sh.lineTo(0, 0);
+  for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(s * 0.034, -0.05, 0.122); o.head.add(g); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.004, -0.09, -0.03, -0.17); sh.quadraticCurveTo(-0.012, -0.09, -0.02, 0); sh.lineTo(0, 0);
     const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 12 }); geo.translate(0, 0, -0.004); geo.rotateY(-Math.PI / 2); const m = new THREE.Mesh(geo, sabreM); m.castShadow = true; g.add(m); o.sabres.push(g); }
   return o; }
 function poseSmilo(o, p = {}) { poseCarn(o, Object.assign({ s: 1.45 }, p)); if (!o.root.visible) return; o.mats.forEach(m => m.color.set(0xc09060)); const tl = p.sabre || 1; o.sabres.forEach(g => g.scale.set(1.7, 1.2 * tl, 1.3)); }
@@ -811,8 +812,8 @@ const bisonFurM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness
 const shagCone = (() => { const g = new THREE.ConeGeometry(1, 1, 10, 3); g.rotateX(Math.PI); g.translate(0, -0.5, 0); return paintN(g, (c, x, y) => { c.set(0x3a2618).lerp(new THREE.Color(0x24160e), clamp(-y)); }); })();
 const shagM2 = new THREE.MeshStandardMaterial({ color: 0x5a3c24, roughness: 1, bumpMap: furTex, bumpScale: 3 });
 const bHornM = new THREE.MeshStandardMaterial({ color: 0x1c1814, roughness: 0.45 });
-function makeBison() { const o = makeDeer('bison'); o.body.children[0].scale.set(1.5, 1.45, 1.15); o.neck.children[0].scale.set(1.9, 1.9, 0.8); o.neck.position.set(0, 0.06, 0.36); o.head.children[0].scale.set(2.1, 2.0, 1.15); o.head.position.y -= 0.03; o.ears.forEach(g => g.scale.setScalar(0.6));
-  o.legs.forEach(L => { L.u.scale.set(1.6, 1, 1.6); L.l.scale.set(1.6, 1, 1.6); L.k.scale.set(1.8, 1, 1.8); L.hoof.scale.set(1.5, 1.3, 1.4); });
+function makeBison() { const o = makeDeer('bison'); o.body.children[0].scale.set(1.6, 1.75, 1.02); o.neck.children[0].scale.set(1.9, 1.9, 0.8); o.neck.position.set(0, 0.06, 0.36); o.head.children[0].scale.set(2.1, 2.0, 1.15); o.head.position.y -= 0.03; o.ears.forEach(g => g.scale.setScalar(0.6));
+  o.legs.forEach(L => { L.u.scale.set(2.1, 1, 2.1); L.l.scale.set(1.75, 1, 1.75); L.k.scale.set(1.55, 1, 1.55); L.hoof.scale.set(1.4, 1.2, 1.3); });
   const hump = new THREE.Mesh(paintN(new THREE.SphereGeometry(1, 24, 16), (c, x, y) => c.set(0x4a3020).lerp(new THREE.Color(0x2a1a10), clamp(-y))), bisonFurM); hump.position.set(0, 0.15, 0.26); hump.scale.set(0.24, 0.27, 0.34);
   const cape = new THREE.Mesh(paintN(new THREE.SphereGeometry(1, 24, 16), (c, x, y) => c.set(0x5a3c24).lerp(new THREE.Color(0x2e1d12), clamp(-y * 1.3))), bisonFurM); cape.position.set(0, 0.02, 0.3); cape.scale.set(0.26, 0.3, 0.26); cape.castShadow = true; o.body.add(cape); hump.castShadow = true; o.body.add(hump);
   const r = rng(81); for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(shagCone, bisonFurM); m.castShadow = true; const on = i < 26 ? o.neck : o.body; m.material = shagM2; if (i < 26) m.position.set((r() - 0.5) * 0.18, -0.02 + r() * 0.12, r() * 0.28); else m.position.set((r() - 0.5) * 0.3, 0.05 + r() * 0.15, 0.15 + r() * 0.25); m.scale.set(0.06 + r() * 0.03, 0.14 + r() * 0.12, 0.06 + r() * 0.03); m.rotation.set((r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4); on.add(m); }
@@ -821,22 +822,69 @@ function makeBison() { const o = makeDeer('bison'); o.body.children[0].scale.set
   o.tail.scale.set(0.6, 2.5, 0.6); return o; }
 // Knochen (Oberschenkel) und Schädel für die Teergrube
 const fossilM = new THREE.MeshStandardMaterial({ color: 0x9a7a56, roughness: 0.6 }), fossilM2 = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 });
-function makeBone(parent, m = fossilM) { const g = new THREE.Group(); parent.add(g); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 10), m); c.rotation.z = Math.PI / 2; g.add(c); for (const x of [-0.26, 0.26]) for (const z of [-0.03, 0.03]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), m); k.position.set(x, 0, z); g.add(k); } g.traverse(q => { if (q.isMesh) q.castShadow = true; }); return g; }
-const skullGeo = (() => { const g = new THREE.SphereGeometry(1, 16, 12); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setZ(i, z * (z > 0 ? 2.2 : 1)); p.setY(i, p.getY(i) * (z > 0.3 ? 0.6 : 1)); } g.computeVertexNormals(); g.scale(0.09, 0.08, 0.09); return g; })();
+// Oberschenkelknochen: taillierter Schaft, verdickte Gelenkenden mit Doppelknauf
+const femurGeo = (() => { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, x = (t - 0.5) * 0.5; const end = Math.pow(Math.abs(t - 0.5) * 2, 6); pts.push(new THREE.Vector2(0.026 + 0.018 * end + 0.004 * Math.sin(t * Math.PI), x)); } const g = new THREE.LatheGeometry(pts, 14); g.rotateZ(Math.PI / 2); return g; })();
+const knobGeo = new THREE.SphereGeometry(0.05, 14, 10);
+function makeBone(parent, m = fossilM) { const g = new THREE.Group(); parent.add(g); mk(femurGeo, m, g); for (const x of [-0.25, 0.25]) for (const z of [-0.026, 0.026]) { const k = mk(knobGeo, m, g); k.position.set(x + Math.sign(x) * 0.012, (z > 0 ? 0.004 : -0.004), z); k.scale.set(0.9, 0.85, 0.8 + (x > 0 ? 0 : 0.15)); } g.traverse(q => { if (q.isMesh) q.castShadow = true; }); return g; }
+// Schädel: lange Schnauze, Augenhöhlen, Jochbögen, Unterkiefer
+const skullGeo = (() => { const g = new THREE.SphereGeometry(1, 20, 14); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), y = p.getY(i); const sn = clamp(z); p.setZ(i, z * (z > 0 ? 2.3 : 1)); p.setY(i, y * lerp(1, 0.55, sn)); p.setX(i, p.getX(i) * lerp(1, 0.5, sn)); } g.computeVertexNormals(); g.scale(0.085, 0.07, 0.085); return g; })();
+const socketM = new THREE.MeshStandardMaterial({ color: 0x140d08, roughness: 1 });
+function makeSkull(parent, m) { const g = new THREE.Group(); parent.add(g); const c = mk(skullGeo, m, g); for (const s of [-1, 1]) { const e = mk(new THREE.SphereGeometry(0.024, 10, 8), socketM, g, false); e.position.set(s * 0.05, 0.028, 0.045); const zy = mk(new THREE.CapsuleGeometry(0.012, 0.07, 4, 8), m, g); zy.rotation.x = Math.PI / 2; zy.position.set(s * 0.07, 0.0, 0.03); }
+  const jaw = mk(new THREE.BoxGeometry(0.07, 0.02, 0.17), m, g); jaw.position.set(0, -0.055, 0.09); jaw.rotation.x = 0.12; for (const s of [-1, 1]) { const f = mk(new THREE.ConeGeometry(0.008, 0.045, 6), m, g); f.rotation.x = Math.PI; f.position.set(s * 0.02, -0.04, 0.17); } return g; }
 // ---------- Eiszeit-Steppe bei La Brea: Grasland, Eichen, Hügel, Teergrube ----------
-const TP = V(16, 0, -2), TPR = 5.2;
+const TP = V(16, 0, -2), TPR = 5.2, TARY = -0.08;
+const smooth = x => x * x * (3 - 2 * x);
+const noise2 = (x, z) => 0.5 * Math.sin(x * 0.19 + Math.sin(z * 0.11) * 2.1) + 0.3 * Math.sin(z * 0.23 + x * 0.07 + 1.3) + 0.2 * Math.sin((x + z) * 0.41 + Math.sin(x * 0.3));
+// unregelmäßiger Grubenrand (Radiusfaktor je Winkel)
+const pitK = a => 1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7) + 0.03 * Math.sin(a * 13 + 2);
+const pitRho = (x, z) => { const dx = x - TP.x, dz = z - TP.z; return Math.hypot(dx, dz) / (TPR * pitK(Math.atan2(dz, dx))); };
 const stepTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#9a8a50'; g.fillRect(0, 0, w, h); const r = rng(91);
   for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * h, rr = 6 + r() * 40; const c = r(); g.fillStyle = c < 0.4 ? 'rgba(110,120,50,0.28)' : c < 0.7 ? 'rgba(180,160,90,0.25)' : 'rgba(120,95,60,0.22)'; g.beginPath(); g.ellipse(x, y, rr, rr * 0.7, r() * 3, 0, 7); g.fill(); }
   for (let i = 0; i < 30000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,60,30' : '210,195,140'},0.35)`; g.fillRect(r() * w, r() * h, 2, 3); } }, 70);
-const steppe = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0xffffff, map: stepTex, roughness: 1 })); steppe.rotation.x = -Math.PI / 2; steppe.receiveShadow = true; garden.add(steppe);
-// Grasbüschel (gold-grün), nicht in der Teergrube
-const SGR = (() => { const blade = new THREE.BufferGeometry(); blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.02, 0, 0, 0.02, 0, 0, -0.014, 0.22, 0.03, 0.014, 0.22, 0.03, 0.0, 0.45, 0.08], 3)); blade.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blade.computeVertexNormals();
-  const N = 60000, im = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 0.9 }), N); const r = rng(92), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let i = 0;
-  while (i < N) { const x = (r() - 0.5) * 160, z = (r() - 0.5) * 160; if (Math.hypot(x - TP.x, z - TP.z) < TPR + 0.8) continue; q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.6, r() * 6.3, (r() - 0.5) * 0.6)); const s = 0.6 + r() * 1.1; m4.compose(V(x, 0, z), q, V(s, s * (0.6 + r() * 0.8), s)); im.setMatrixAt(i, m4); c.setHSL(0.13 + r() * 0.07, 0.4, 0.36 + r() * 0.18); im.setColorAt(i, c); i++; }
-  im.receiveShadow = true; garden.add(im); return im; })();
+// Boden als Fläche mit Loch für die Teergrube (UVs in Weltkoordinaten -> nahtloser Übergang zur Uferböschung)
+const GH = 2000, PITN = 120, RIM_OUT = 1.3;
+const groundUV = g => { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + GH) / (2 * GH); uv[i * 2 + 1] = (p.getZ(i) + GH) / (2 * GH); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); };
+const steppe = (() => { const sh = new THREE.Shape([V(-GH, -GH), V(GH, -GH), V(GH, GH), V(-GH, GH)].map(v => new THREE.Vector2(v.x, v.y))); const hole = new THREE.Path();
+  for (let i = 0; i < PITN; i++) { const a = -i / PITN * Math.PI * 2, rr = TPR * pitK(a) * RIM_OUT; const v = new THREE.Vector2(TP.x + Math.cos(a) * rr, -(TP.z + Math.sin(a) * rr)); i ? hole.lineTo(v.x, v.y) : hole.moveTo(v.x, v.y); } sh.holes.push(hole);
+  const g = new THREE.ShapeGeometry(sh, 1); g.rotateX(-Math.PI / 2); groundUV(g); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, map: stepTex, roughness: 1 })); m.receiveShadow = true; garden.add(m); return m; })();
+stepTex.repeat.set(70, 70);
+// Uferböschung: Rand wölbt sich leicht auf, fällt dann zur Teeroberfläche ab; dunkler, nasser Übergang
+const pitBank = (() => { const RS = [0.55, 0.8, 0.9, 0.95, 0.98, 1.0, 1.03, 1.07, 1.11, 1.16, 1.22, RIM_OUT]; const pos = [], col = [], idx = [];
+  const prof = q => q <= 0.85 ? -0.4 : q <= 1.0 ? lerp(-0.4, -0.05, smooth((q - 0.85) / 0.15)) : q <= 1.08 ? lerp(-0.05, 0.07, smooth((q - 1.0) / 0.08)) : lerp(0.07, 0, smooth((q - 1.08) / (RIM_OUT - 1.08)));
+  const shade = q => q < 0.99 ? [0.1, 0.08, 0.06] : q < 1.03 ? [0.2, 0.16, 0.12] : q < 1.1 ? [lerp(0.35, 0.7, (q - 1.03) / 0.07), lerp(0.3, 0.64, (q - 1.03) / 0.07), lerp(0.24, 0.55, (q - 1.03) / 0.07)] : (() => { const t = clamp((q - 1.1) / (RIM_OUT - 1.1)); return [lerp(0.7, 1, t), lerp(0.64, 1, t), lerp(0.55, 1, t)]; })();
+  for (let j = 0; j < RS.length; j++) for (let i = 0; i < PITN; i++) { const a = -i / PITN * Math.PI * 2, q = RS[j], rr = TPR * pitK(a) * q; const x = TP.x + Math.cos(a) * rr, z = TP.z + Math.sin(a) * rr;
+    const bump = q > 1.0 && q < RIM_OUT ? 0.035 * Math.sin(a * 17 + q * 9) * Math.sin(Math.PI * (q - 1) / (RIM_OUT - 1)) : 0; pos.push(x, j === RS.length - 1 ? 0 : prof(q) + bump, z); col.push(...shade(q)); }
+  for (let j = 0; j < RS.length - 1; j++) for (let i = 0; i < PITN; i++) { const a = j * PITN + i, b = j * PITN + (i + 1) % PITN, c = a + PITN, d = b + PITN; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); groundUV(g);
+  { const n = g.attributes.normal; for (let i = (RS.length - 1) * PITN; i < n.count; i++) n.setXYZ(i, 0, 1, 0); }
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, map: stepTex, vertexColors: true, roughness: 0.95 })); m.receiveShadow = true; garden.add(m); return m; })();
+// Teeroberfläche: zähe Fließfalten (Normal-Map), glänzende Pfützen neben matter Kruste, Himmel spiegelt sich
+const tarNrm = (() => { const t = canvasTex(512, 512, (g, w, h) => { const im = g.createImageData(w, h), r = rng(97); const H = (x, y) => 0.6 * Math.sin(x * 0.045 + Math.sin(y * 0.03) * 3) + 0.3 * Math.sin(y * 0.07 + x * 0.02) + 0.15 * Math.sin((x - y) * 0.13 + Math.sin(x * 0.05) * 2);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = H(x + 1, y) - H(x - 1, y), dy = H(x, y + 1) - H(x, y - 1); const n = new THREE.Vector3(-dx * 1.6, -dy * 1.6, 1).normalize(); const o = (y * w + x) * 4; im.data[o] = (n.x * 0.5 + 0.5) * 255; im.data[o + 1] = (n.y * 0.5 + 0.5) * 255; im.data[o + 2] = (n.z * 0.5 + 0.5) * 255; im.data[o + 3] = 255; }
+  g.putImageData(im, 0, 0); }, 3); t.colorSpace = THREE.NoColorSpace; return t; })();
+const tarRough = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, w, h); const r = rng(98); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, rr = 20 + r() * 70; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(150,150,150,0.55)'); gr.addColorStop(1, 'rgba(150,150,150,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } }, 3);
+tarRough.colorSpace = THREE.NoColorSpace;
+const tarEnv = (() => { const t = canvasTex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6f9ccc'); gr.addColorStop(0.47, '#e6e4d4'); gr.addColorStop(0.53, '#6a6040'); gr.addColorStop(1, '#2a2418'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); t.mapping = THREE.EquirectangularReflectionMapping; return t; })();
+const tarM = new THREE.MeshPhysicalMaterial({ color: 0x050403, roughness: 0.45, roughnessMap: tarRough, metalness: 0.0, normalMap: tarNrm, normalScale: new THREE.Vector2(0.25, 0.25), clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: tarEnv, envMapIntensity: 0.12 });
+const tar = (() => { const g = new THREE.CircleGeometry(1, PITN, 0); const p = g.attributes.position, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const a = Math.atan2(y, x), k = pitK(a) * 0.985; if (i) p.setXY(i, x * k, y * k); const e = i ? 1 : 0; col.push(lerp(0.35, 1.0, 1 - e * 0.5), lerp(0.3, 0.9, 1 - e * 0.5), lerp(0.25, 0.8, 1 - e * 0.5)); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.rotateX(-Math.PI / 2); g.scale(TPR, 1, TPR); { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.3, uv.getY(i) * 1.3); }
+  const m = new THREE.Mesh(g, tarM); m.position.copy(TP).add(V(0, TARY, 0)); m.receiveShadow = true; garden.add(m); return m; })();
+// Blasen steigen auf und platzen (Halbkugeln auf dem Teer)
+const bubbles = [...Array(10)].map((_, i) => { const m = mk(new THREE.SphereGeometry(1, 16, 10, 0, 6.283, 0, Math.PI / 2), tarM, garden, false); const r = rng(95 + i); const a = r() * 6.283, d = Math.sqrt(r()) * 0.8; m.userData = { x: TP.x + Math.cos(a) * d * TPR, z: TP.z + Math.sin(a) * d * TPR, ph: r(), sz: 0.06 + r() * 0.12 }; return m; });
+function tarBubbles(T) { bubbles.forEach(b => { const u = ((T * 0.35 + b.userData.ph) % 1); b.position.set(b.userData.x, TARY - 0.005, b.userData.z); const s = Math.max(0.001, b.userData.sz * Math.sin(Math.PI * Math.min(1, u * 1.15))); b.scale.set(s, s * 0.8, s); }); }
+// Knochenfeld: halb im Teer versunken, dunkel verfärbt; Rippenbögen ragen heraus
+const boneTints = [0x5e432a, 0x6e5034, 0x7d5d3c, 0x8a6a46, 0x4a3420].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, bumpMap: wrinkTex, bumpScale: 0.6 }));
+const ribGeo = new THREE.TorusGeometry(0.42, 0.017, 6, 18, Math.PI * 0.8);
+const tarBones = (() => { const g = grp(garden, TP.x, 0, TP.z); const r = rng(96); const ok = (x, z) => pitRho(TP.x + x, TP.z + z) < 0.86;
+  for (let i = 0; i < 70; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * TPR * 0.9, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!ok(x, z)) continue; const mt = boneTints[Math.floor(r() * boneTints.length)], t = r();
+    if (t < 0.55) { const b = makeBone(g, mt); const s = 0.8 + r() * 0.9; b.scale.setScalar(s); b.rotation.set(r() * 6.3 * 0, r() * 6.3, (r() - 0.5) * 0.12); b.children.forEach(c => c.rotation.x += 0); b.position.set(x, TARY + 0.01 * s, z); }
+    else if (t < 0.8) { const sk = makeSkull(g, mt); const s = 0.9 + r() * 0.6; sk.scale.setScalar(s); sk.rotation.set((r() - 0.5) * 0.3, r() * 6.3, (r() - 0.5) * 0.3); sk.position.set(x, TARY + 0.015 * s, z); }
+    else if (t > 0.9) { const rc = grp(g, x, TARY - 0.14, z); rc.rotation.y = r() * 6.3; const n = 3 + Math.floor(r() * 3), s = 0.7 + r() * 0.5; for (let k = 0; k < n; k++) { const rib = mk(ribGeo, mt, rc); rib.position.set(0, 0, (k - n / 2) * 0.12 * s); rib.rotation.set(0, 0, 0.05 + (r() - 0.5) * 0.25); rib.scale.setScalar(s * (1 - Math.abs(k - n / 2) / n * 0.5)); } } }
+  g.visible = false; return g; })();
 // Eichen
 const oakLeaf = new THREE.MeshStandardMaterial({ color: 0x4a5e2a, roughness: 0.9, flatShading: true }), barkM = new THREE.MeshStandardMaterial({ color: 0x4e3e30, roughness: 1, bumpMap: wrinkTex, bumpScale: 2 });
-function oak(x, z, s, r) { const g = grp(garden, x, 0, z); g.scale.setScalar(s); g.rotation.y = r() * 6.3; const top = V((r() - 0.5) * 0.8, 3.6, 0);
+const OAKS = []; function oak(x, z, s, r) { OAKS.push([x, z, s]); const g = grp(garden, x, 0, z); g.scale.setScalar(s); g.rotation.y = r() * 6.3; const top = V((r() - 0.5) * 0.8, 3.6, 0);
   mk(sweep([V(0, 0, 0), V(top.x * 0.3, 1.2, 0.05), V(top.x * 0.7, 2.6, -0.05), top], u => [0.3 * (1 - 0.45 * u), 0.28 * (1 - 0.45 * u)], 12, 8), barkM, g);
   for (const [bx, bz, by] of [[1, 0.4, 1], [-0.9, -0.3, 1.2], [0.2, 1, 0.9]]) mk(sweep([top, top.clone().add(V(bx * 0.6, by * 0.6, bz * 0.6)), top.clone().add(V(bx * 1.3, by * 1.0, bz * 1.3))], u => [0.13 * (1 - 0.6 * u), 0.13 * (1 - 0.6 * u)], 8, 6), barkM, g);
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + r(), d = 0.8 + r() * 1.5; const c = mk(new THREE.IcosahedronGeometry(1, 1), oakLeaf, g); c.position.copy(top).add(V(Math.cos(a) * d, 0.8 + r() * 0.9, Math.sin(a) * d)); c.scale.setScalar(1 + r() * 0.6); }
@@ -844,18 +892,38 @@ function oak(x, z, s, r) { const g = grp(garden, x, 0, z); g.scale.setScalar(s);
 { const r = rng(93); for (let i = 0; i < 60; i++) { const a = r() * 6.283, d = 26 + Math.pow(r(), 0.7) * 240; oak(Math.cos(a) * d, Math.sin(a) * d, 1 + r() * 0.7, r); } for (const [x, z] of [[-14, -16], [30, -14], [-22, 8]]) oak(x, z, 1.4, r); }
 // Hügel in der Ferne
 { const r = rng(94); const hm = new THREE.MeshStandardMaterial({ color: 0x8a8458, roughness: 1, flatShading: true }); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + r() * 0.2, d = 420 + r() * 250, h = 40 + r() * 90; const g = new THREE.ConeGeometry(h * 2.2, h, 9, 3); const p = g.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) < h / 2 - 1) { p.setX(k, p.getX(k) * (0.8 + r() * 0.4)); p.setZ(k, p.getZ(k) * (0.8 + r() * 0.4)); } g.computeVertexNormals(); const c = mk(g, hm, garden, false); c.position.set(Math.cos(a) * d, h / 2 - 4, Math.sin(a) * d); } }
-// Teergrube: glänzend schwarz, unregelmäßiger Rand, Blasen, Knochen
-const tarM = new THREE.MeshPhysicalMaterial({ color: 0x050403, roughness: 0.12, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08 });
-const tar = (() => { const g = new THREE.CircleGeometry(1, 96, 0); const p = g.attributes.position; for (let i = 1; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const a = Math.atan2(y, x); const k = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7); p.setXY(i, x * k, y * k); } g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, tarM); m.position.copy(TP).add(V(0, 0.03, 0)); m.scale.setScalar(TPR); m.receiveShadow = true; garden.add(m);
-  const rim = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.18, 96), new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1, bumpMap: wrinkTex, bumpScale: 3 })); rim.rotation.x = -Math.PI / 2; rim.position.copy(TP).add(V(0, 0.025, 0)); rim.scale.setScalar(TPR); garden.add(rim); return m; })();
-const bubbles = [...Array(8)].map((_, i) => { const m = mk(new THREE.SphereGeometry(1, 16, 10, 0, 6.283, 0, Math.PI / 2), tarM, garden, false); const r = rng(95 + i); m.userData = { x: TP.x + (r() - 0.5) * TPR * 1.2, z: TP.z + (r() - 0.5) * TPR * 1.2, ph: r(), sz: 0.08 + r() * 0.12 }; return m; });
-function tarBubbles(T) { bubbles.forEach(b => { const u = ((T * 0.35 + b.userData.ph) % 1); b.position.set(b.userData.x, 0.03, b.userData.z); b.scale.setScalar(Math.max(0.001, b.userData.sz * Math.sin(Math.PI * u))); }); }
-// Knochenfeld in der Grube (für die Fakten)
-const tarBones = (() => { const g = grp(garden, TP.x, 0.02, TP.z); const r = rng(96); for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * TPR * 0.9; if (r() < 0.6) { const b = makeBone(g); b.position.set(Math.cos(a) * d, 0.02, Math.sin(a) * d); b.rotation.set(0, r() * 6.3, (r() - 0.5) * 0.4); b.scale.setScalar(1 + r()); }
-    else { const s = mk(skullGeo, fossilM, g); s.position.set(Math.cos(a) * d, 0.04, Math.sin(a) * d); s.rotation.set((r() - 0.5) * 0.6, r() * 6.3, 0); s.scale.setScalar(1 + r() * 0.6); } } g.visible = false; return g; })();
+// Grasland: Büschel in drei Höhenklassen, fleckige Verteilung (Rauschfeld), farblich von grün bis strohgelb
+function tuftGeo(nBl, h, spread, seed, segs = 3) { const r = rng(seed), pos = [], col = [], nrm = [], idx = [];
+  for (let b = 0; b < nBl; b++) { const a = r() * 6.283, off = r() * spread, bx = Math.cos(a) * off, bz = Math.sin(a) * off; const la = a + (r() - 0.5) * 1.2, lean = (0.15 + r() * 0.45) * h, hh = h * (0.55 + r() * 0.55), w0 = 0.01 + r() * 0.009;
+    const dx = Math.cos(la), dz = Math.sin(la), px = -dz, pz = dx; const base = pos.length / 3;
+    for (let s = 0; s <= segs; s++) { const t = s / segs, w = s === segs ? 0 : w0 * Math.pow(1 - t, 0.7), x = bx + dx * lean * t * t, y = hh * t * (1 - 0.15 * t), z = bz + dz * lean * t * t; const c = 0.62 + 0.38 * t;
+      pos.push(x - px * w, y, z - pz * w, x + px * w, y, z + pz * w); col.push(c, c, c, c, c, c); nrm.push(dx * 0.3, 0.95, dz * 0.3, dx * 0.3, 0.95, dz * 0.3); }
+    for (let s = 0; s < segs; s++) { const i0 = base + s * 2; idx.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setIndex(idx); return g; }
+const grassM = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, roughness: 0.92 });
+grassM.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize( vNormal );'); }; // Rückseiten nicht abdunkeln
+// Freihalten: Teergrube + Ufer, Stämme, Liegeplätze der Kadaver (sonst stechen Halme durch Körper)
+const NOGRASS = [[-1.5, 0, 4.8], [0.2, -1.3, 2.6]];
+function grassAllowed(x, z, cls) { const q = pitRho(x, z); if (q < RIM_OUT + 0.05) return false; if (cls > 0 && q < 1.75) return false;
+  for (const [ox, oz, s] of OAKS) if (Math.hypot(x - ox, z - oz) < 0.55 * s) return false;
+  if (cls > 0) for (const [cx, cz, rr] of NOGRASS) if (Math.hypot(x - cx, z - cz) < rr) return false; return true; }
+const SGR = [];
+{ const F = [[0, 0], [TP.x, TP.z]]; const classes = [{ n: 15000, h: 0.17, bl: 5, sp: 0.06 }, { n: 8500, h: 0.38, bl: 6, sp: 0.09 }, { n: 2600, h: 0.72, bl: 7, sp: 0.12 }];
+  classes.forEach((C, cls) => { const geos = [0, 1, 2].map(v => tuftGeo(C.bl, C.h, C.sp, 300 + cls * 10 + v)); const per = Math.ceil(C.n / 3); const r = rng(400 + cls), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    geos.forEach(geo => { const im = new THREE.InstancedMesh(geo, grassM, per); im.userData.base = []; let i = 0, guard = 0;
+      while (i < per && guard++ < per * 60) { const a = r() * 6.283, d = Math.pow(r(), 0.75) * 75, x = 6 + Math.cos(a) * d, z = Math.sin(a) * d; const near = Math.min(...F.map(([fx, fz]) => Math.hypot(x - fx, z - fz)));
+        const n = noise2(x, z), dens = (near < 25 ? 1 : Math.max(0.12, 1 - (near - 25) / 50)) * (cls === 2 ? clamp((n - 0.05) * 2.5) : cls === 1 ? clamp(0.55 + n * 0.8) : clamp(0.8 + n * 0.4)); if (r() > dens || !grassAllowed(x, z, cls)) continue;
+        q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.18, r() * 6.3, (r() - 0.5) * 0.18)); const s = 0.75 + r() * 0.5; m4.compose(V(x, 0, z), q, V(s, s * (0.8 + r() * 0.4), s)); im.setMatrixAt(i, m4); im.userData.base.push(m4.clone());
+        const dry = clamp(0.5 + noise2(x * 1.7 + 40, z * 1.7) * 0.6 + (r() - 0.5) * 0.3); c.setHSL(lerp(0.2, 0.12, dry), lerp(0.38, 0.45, dry), lerp(0.36, 0.55, dry) * (0.85 + r() * 0.25)); im.setColorAt(i, c); i++; }
+      im.count = i; im.receiveShadow = true; im.frustumCulled = false; garden.add(im); SGR.push(im); }); }); }
+// Halme direkt vor der Linse ausblenden (sonst riesige Stacheln im Bild)
+{ const _h = hideNearGrass, Z = new THREE.Matrix4().makeScale(0, 0, 0); hideNearGrass = function () { _h(); const c = camera.position;
+  SGR.forEach(im => { const hid = im.userData.hid || (im.userData.hid = new Set()), now = new Set(); if (c.y < 3) im.userData.base.forEach((m, i) => { const e = m.elements, dx = e[12] - c.x, dz = e[14] - c.z; if (dx * dx + dz * dz < 1.4) now.add(i); });
+    let ch = false; for (const i of hid) if (!now.has(i)) { im.setMatrixAt(i, im.userData.base[i]); ch = true; } for (const i of now) if (!hid.has(i)) { im.setMatrixAt(i, Z); ch = true; } im.userData.hid = now; if (ch) im.instanceMatrix.needsUpdate = true; }); }; }
 // Stimmung
 const _mood = mood; mood = function (m) { if (m === 'grey') { skyU.top.value.set(0x8a9ab0); skyU.hor.value.set(0xdcd8cc); sun.color.set(0xfff0dc); sun.intensity = 2.6; hemi.intensity = 1.4; scene.fog.color.set(0xd8d4c8); return; } _mood(m); };
+// weichere, feinere Schatten
+sun.shadow.mapSize.set(4096, 4096); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.radius = 3;
 // ---------- UI ----------
 const $ = id => document.getElementById(id);
 const capEl = $('cap'), labEl = $('labels'), svgEl = $('svg'), badge = $('badge'), cta = $('cta');
@@ -921,13 +989,13 @@ function stage(i, T, md = 'day') { mood(md); ground.visible = false; sky.visible
 const W_ = (o, opt) => poseWolf(o, Object.assign({ T: GT, m: DW, fang: 1, s: 1.08 }, opt));
 const C_ = (o, opt) => poseSmilo(o, Object.assign({ T: GT }, opt));
 const B0 = V(0, 0, 0);
-function deadBison(p, yaw = 0.3, vis = true) { poseDeer(bison, { pos: p.clone().add(V(0, -1.15, 0)), yaw, s: BS, roll: -1.5, neck: 0.1, head: 0.9, T: 0, vis }); }
+function deadBison(p, yaw = -1.45, vis = true) { poseDeer(bison, { pos: p, yaw, s: BS, dead: 1, neck: 0.35, head: 0.5, headY: 0.3, T: 0, vis }); }
 function walkC(fn, o, a, b, k, opt = {}, stride = 0.3, gait = 'walk') { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || 1; fn(o, Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / s / stepDist(stride, gait), stride: k > 0 && k < 1 ? stride : 0, gait }, opt)); return p; }
 const shots = [
   // 0: Wolf an der Beute – Säbelzahnkatze kommt und klaut sie
   (T) => { stage(0, T); badge.style.display = T < 2.6 ? 'block' : 'none'; sunAt2(B0, 10); deadBison(B0); const tK = WP(0, 'säbelzahnkatze'), tW = WP(0, 'weg'); const run = clamp((T - tW + 0.6) / 1.2);
     const WP0 = V(1.6, 0, 1.6); if (run <= 0) W_(wolf, { m: 0, fang: 0, s: 1, pos: WP0, yaw: -2.4, neck: 0.4, head: 0.7, jaw: 0.3 + 0.2 * Math.sin(T * 6), T }); else walkC(W_, wolf, WP0, V(7, 0, 5), run, { m: 0, fang: 0, s: 1, neck: -0.1, head: 0.3, ear: -0.5, tailUp: -0.5 }, 0.45, 'trot');
-    const ck = clamp((T - tK + 0.6) / 1.4); const CA = V(-9, 0, 4), CB = V(-2.2, 0, 1.2); walkC(C_, cat, CA, CB, ck, { neck: ck >= 1 ? -0.3 : -0.1, head: 0.35, jaw: ck >= 1 ? 0.9 : 0.1, ear: -0.6, crouch: ck >= 1 ? 0.15 : 0.35, s: 1.45 }, 0.42, 'trot');
+    const ck = clamp((T - tK + 0.6) / 1.4); const CA = V(-9, 0, 4), CB = V(-3.1, 0, 1.7); walkC(C_, cat, CA, CB, ck, { neck: ck >= 1 ? -0.3 : -0.1, head: 0.35, jaw: ck >= 1 ? 0.9 : 0.1, ear: -0.6, crouch: ck >= 1 ? 0.15 : 0.35, s: 1.45 }, 0.42, 'trot');
     const k = ease(clamp((T - S[0].start) / 4)); cm(V(lerp(3, 1.5, k), lerp(2.2, 3.2, k), lerp(8, 10, k)), V(-0.3, 0.8, 0), 44, T);
     chip('🐺 WOLF', 540, 470, kk(T, 0, 'wolf'), '#9aa4b0'); chip('🐯 SÄBELZAHNKATZE', 540, 560, kk(T, 0, 'säbelzahnkatze'), '#e8483b'); icon(false, 540, 1340, kk(T, 0, 'weg')); },
   // 1: schwerer und breiter – ein Viertel mehr als jeder Wolf
@@ -938,10 +1006,10 @@ const shots = [
     chip('💪 SCHWERER & BREITER', 540, 470, kk(T, 1, 'schwerer'), '#2fbf5b'); chip('⚖️ +25 % GEWICHT', 540, 560, kk(T, 1, 'viertel'), '#2fbf5b'); if (gv > 0) { label3('GRAUWOLF', carnHead(grey, 0.1, 0.35), gv, 0, -40); label3('DU', carnHead(wolf, 0.1, 0.4), gv, 0, -40); } },
   // 2: Dolch-Zähne – die Katze reißt den Bison weg
   (T) => { stage(2, T); sunAt2(B0, 10); const tZ = WP(2, 'zähne'), tR = WP(2, 'reißt'); const drag = ease(clamp((T - tR + 0.2) / 2.5)); const dv = V(-3.5, 0, 0.6).multiplyScalar(drag); deadBison(B0.clone().add(dv));
-    const cp = V(-2.0, 0, 0.9).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
+    const cp = V(-3.0, 0, 1.6).add(dv); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 });
     W_(wolf, { pos: V(2.6, 0, 2.2), yaw: -2.2, neck: -0.2, head: 0.4, ear: -0.5, crouch: 0.3, tailUp: -0.4, jaw: 0.3, fang: 0 });
     const z = 1 - ease(clamp((T - tR + 0.4) / 1.0)); C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: -0.25, head: 0.2, jaw: 0, s: 1.45, T: 0 }); const hp = carnHead(cat, 0.12, -0.05);
-    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.5, 2.6, 7.5), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.2, 0.8, 0.4), 1 - z), 40, T, 0.02);
+    C_(cat, { pos: cp, yaw: Math.PI / 2 + 0.5 - 0.3 * drag, neck: drag > 0 ? 0.3 : -0.25, head: drag > 0 ? 0.6 : 0.2, jaw: drag > 0 ? 0.5 : 0.9 + 0.1 * Math.sin(T * 3), ear: -0.6, crouch: 0.2, walk: drag * 2, stride: drag > 0 && drag < 1 ? 0.2 : 0, s: 1.45 }); cm(hp.clone().add(V(0.9, 0.3, 2.7)).lerp(V(1.0, 2.6, 7.8).add(dv), 1 - z), hp.clone().add(V(-0.25 * z, 0, 0)).lerp(V(-1.6, 0.8, 0.6).add(dv), 1 - z), 40, T, 0.02);
     if (z > 0.6) measureV(carnHead(cat, 0.135, -0.05), carnHead(cat, 0.135, -0.2), kk(T, 2, 'dolche', 0.5), '18 CM');
     chip('🗡️ ZÄHNE WIE DOLCHE', 540, 470, kk(T, 2, 'dolche'), '#e8483b'); chip('🦬 BISON WEG', 540, 560, kk(T, 2, 'bison'), '#e8483b'); },
   // 3: größere Zähne – Biss zerbeißt Knochen
@@ -952,14 +1020,14 @@ const shots = [
     W_(wolf, { pos: P, yaw: Math.PI / 2, fang: f, neck: lerp(-0.3, 0.25, bite), head: lerp(0.3, 0.6, bite), jaw: bite > 0 ? (bite < 1 ? 0.9 * (1 - bite) : 0.05) : 0.75, ear: 0.1, T }); burst(hp.clone().add(V(0, 0.1, 0)), clamp((T - tK) / 0.7), 'KNACK!');
     chip('🦷 GRÖSSERE ZÄHNE', 540, 470, kk(T, 3, 'zähne'), '#2fbf5b'); chip('💥 STARKER BISS', 540, 560, kk(T, 3, 'biss'), '#2fbf5b'); chip('🦴 KNOCHEN ZERBEISSEN', 540, 650, kk(T, 3, 'knochen'), '#2fbf5b'); },
   // 4: allein keine Chance
-  (T) => { stage(4, T); sunAt2(B0, 8); const sw = Math.max(0, Math.sin((T - S[4].start) * 4)); deadBison(V(-3.2, 0, 0.8));
+  (T) => { stage(4, T); sunAt2(B0, 8); const sw = Math.max(0, Math.sin((T - S[4].start) * 4)); deadBison(V(-4.2, 0, 0.4));
     C_(cat, { pos: V(-0.9, 0, 0.3), yaw: Math.PI / 2, neck: -0.2, head: 0.3, jaw: 0.8, ear: -0.7, s: 1.5, feet: [V(0, 0.25 * sw, 0.3 * sw), null, null, null] });
     const bk = ease(clamp((T - WP(4, 'chance') + 0.3) / 0.8)); W_(wolf, { pos: V(1.5 + 0.8 * bk, 0, 0.3), yaw: -Math.PI / 2, neck: -0.1, head: 0.4, jaw: 0.6, ear: -0.4, crouch: 0.35, tailUp: -0.5 });
     cm(V(0.4, 1.6, 6.5), V(0.2, 0.7, 0.3), 42, T); chip('🐺 1 GEGEN 1 🐯', 540, 470, kk(T, 4, 'allein'), '#e8483b'); icon(false, 540, 1340, kk(T, 4, 'chance')); },
   // 5: Rudel – zehn Wölfe vertreiben die Katze
-  (T) => { stage(5, T); sunAt2(B0, 12); deadBison(V(-0.5, 0, -1.2)); const tR = WP(5, 'rudel'), tZ = WP(5, 'zurück'); const come = clamp((T - tR + 0.4) / 2.2); const leave = clamp((T - tZ + 0.3) / 2.5);
-    const C0 = V(0, 0, 1.0); const away = V(-12, 0, 7); if (leave <= 0) C_(cat, { pos: C0, yaw: 0.3 * Math.sin(T * 1.5), neck: -0.2, head: 0.3, jaw: 0.6 + 0.3 * Math.sin(T * 4), ear: -0.7, crouch: 0.25, s: 1.5 }); else walkC(C_, cat, C0, away, leave, { s: 1.5, neck: -0.1, head: 0.35, ear: -0.5, tailUp: -0.3 }, 0.45, 'trot');
-    const all = [wolf, ...pack]; all.forEach((w, i) => { const a = i / all.length * 6.283 + 0.3; const E = C0.clone().add(V(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.1)); const St = C0.clone().add(V(Math.cos(a) * 12, 0, Math.sin(a) * 10)); const kk2 = clamp(come * 1.2 - i * 0.03);
+  (T) => { stage(5, T); sunAt2(B0, 12); deadBison(V(0.2, 0, -1.3)); const tR = WP(5, 'rudel'), tZ = WP(5, 'zurück'); const come = clamp((T - tR + 0.4) / 2.2); const leave = clamp((T - tZ + 0.3) / 2.5);
+    const C0 = V(0, 0, 1.5), RC = V(0, 0, 0.4); const away = V(-12, 0, 7); if (leave <= 0) C_(cat, { pos: C0, yaw: 0.3 * Math.sin(T * 1.5), neck: -0.2, head: 0.3, jaw: 0.6 + 0.3 * Math.sin(T * 4), ear: -0.7, crouch: 0.25, s: 1.5 }); else walkC(C_, cat, C0, away, leave, { s: 1.5, neck: -0.1, head: 0.35, ear: -0.5, tailUp: -0.3 }, 0.45, 'trot');
+    const all = [wolf, ...pack]; all.forEach((w, i) => { const a = i / all.length * 6.283 + 0.3; const E = RC.clone().add(V(Math.cos(a) * 3.9, 0, Math.sin(a) * 3.3)); const St = RC.clone().add(V(Math.cos(a) * 12, 0, Math.sin(a) * 10)); const kk2 = clamp(come * 1.2 - i * 0.03);
       if (kk2 < 1) walkC(W_, w, St, E, kk2, { neck: -0.15, head: 0.4, ear: 0.3, s: 1.05 }, 0.45, 'trot'); else W_(w, { pos: E, yaw: yawTo(E, leave > 0 ? cat.root.position : C0), neck: -0.05, head: 0.45, jaw: 0.4 + 0.2 * Math.sin(T * 5 + i), crouch: 0.2, s: 1.05 }); });
     const k = ease(clamp((T - S[5].start) / 3)); cm(V(lerp(2, 4, k), lerp(4, 7.5, k), lerp(8, 11, k)), C0.clone().add(V(0, 0.4, 0)), 46, T);
     counter(`${Math.min(10, Math.max(1, Math.round(1 + 9 * come)))} WÖLFE`, kk(T, 5, 'rudel')); chip('🐺 RUDEL', 540, 470, kk(T, 5, 'rudel'), '#2fbf5b'); chip('🐯 ZIEHT SICH ZURÜCK', 540, 560, kk(T, 5, 'zurück'), '#2fbf5b'); },
