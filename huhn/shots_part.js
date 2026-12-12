@@ -74,7 +74,7 @@ const shots = [
     chip('🌡️ VIEL ZU HEISS', 540, 470, kk(T, 2, 'heiß'), '#e8483b'); chip('🥚 HART GEKOCHT', 540, 560, kk(T, 2, 'hart'), '#e8483b'); icon(false, 760, 1340, kk(T, 2, 'gekocht')); },
   // 3: mit dem Schnabel den Boden prüfen – bis 35 Grad
   (T) => { stage(3, T); sunAt2(NEST, 5); const t0 = S[3].start, tG = WP(3, 'fünfunddreißig'); const SP = [V(0.75, 0, 0.1), V(0.25, 0, -0.1), V(-0.25, 0, 0.1), V(-0.75, 0, -0.05)]; const TEMP = [52, 45, 39, 35];
-    const n = SP.length, seg = (tG + 0.2 - t0) / n; const i = Math.min(n - 1, Math.floor((T - t0) / seg)), u = clamp((T - t0 - i * seg) / seg);
+    const n = SP.length, seg = (tG + 0.2 - t0) / n; const i = Math.max(0, Math.min(n - 1, Math.floor((T - t0) / seg))), u = clamp((T - t0 - i * seg) / seg);
     const a = SP[Math.max(0, i - 1)].clone().add(V(0.12, 0, 0)), b = SP[i].clone().add(V(0.12, 0, 0)); const mv = clamp(u / 0.35); const pk = i === 0 ? Math.max(0, Math.sin(clamp((u) / 0.6) * Math.PI)) : (u > 0.35 ? Math.max(0, Math.sin(clamp((u - 0.35) / 0.5) * Math.PI)) : 0);
     if (i === 0 || mv >= 1) B_(bird, { pos: b, yaw: -Math.PI / 2, peck: pk, beak: 0.2 * pk }); else walkB(bird, a, b, mv, { yaw: -Math.PI / 2 });
     const done = T > tG; if (done) { B_(bird, { pos: SP[3].clone().add(V(0.12, 0, 0)), yaw: -Math.PI / 2 + 0.6 * clamp((T - tG) / 0.5), peck: Math.max(0, 1 - (T - tG) / 0.4) * 0.6, look: -0.1 }); glowAt(SP[3], 0.3, 0.6); }
