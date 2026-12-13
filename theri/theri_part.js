@@ -44,7 +44,11 @@ function poseTheri(o, opt = {}) { const { neck = 1, belly = 1, claw = 1, beak = 
 const clawTip = (o, side = 1, f = 1) => { o.root.updateMatrixWorld(true); const A = o.tArms[side > 0 ? 1 : 0]; return A.claws[f].m.localToWorld(V(0, -0.85, 0.45)); };
 const thHead = o => headW(o);
 // ---------- Tarbosaurus = T-Rex-Modell der Basis ----------
-function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.82, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = vis; if (!vis) return; rex.root.position.copy(pos); rex.root.rotation.set(0, yaw, roll); rex.root.scale.setScalar(s); poseRex(rex, { t: T, phase, amp, head, jaw }); }
+function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.82, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = vis; if (!vis) return; rex.root.position.copy(pos); rex.root.rotation.set(0, yaw, roll); rex.root.scale.setScalar(s); poseRex(rex, { t: T, phase, amp, head, jaw }); rexGround(); }
+// Füße exakt auf den Boden setzen (tiefster Fußpunkt = y 0)
+const _rb = new THREE.Box3(); let _rexFeet = null;
+function rexGround() { if (!_rexFeet) { _rexFeet = []; rex.legs.forEach(l => l.ankle.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _rexFeet.push(o); } })); }
+  rex.root.position.y = 0; rex.root.updateMatrixWorld(true); let mn = 1e9; for (const o of _rexFeet) { _rb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); mn = Math.min(mn, _rb.min.y); } rex.root.position.y = rex.root.position.y - mn + 0.02; rex.root.updateMatrixWorld(true); }
 // ---------- Laubbaum mit absenkbarem Ast ----------
 const barkM = M(0x5a4636, { roughness: 1, bumpMap: scaleTex, bumpScale: 2 }), leafA = M(0x3e6a2a, { roughness: 0.8, flatShading: true }), leafB = M(0x5a8a32, { roughness: 0.8, flatShading: true });
 function leafBlob(parent, p, s, r) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), r() < 0.5 ? leafA : leafB); m.position.copy(p); m.scale.set(s * (1 + r() * 0.4), s * (0.7 + r() * 0.3), s * (1 + r() * 0.4)); m.castShadow = true; parent.add(m); return m; }
