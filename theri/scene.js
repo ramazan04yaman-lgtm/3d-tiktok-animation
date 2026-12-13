@@ -658,15 +658,19 @@ const clawGeo = (() => { const R = 18, SD = 8, pos = [], idx = []; const A = 1.1
     for (let j = 0; j < SD; j++) { const b = j / SD * Math.PI * 2; const q = c.clone().addScaledVector(V(1, 0, 0), Math.cos(b) * r * 0.5).addScaledVector(n, Math.sin(b) * r); pos.push(q.x, q.y, q.z); } }
   for (let i = 0; i < R - 1; i++) for (let j = 0; j < SD; j++) { const a = i * SD + j, b = i * SD + (j + 1) % SD, c = a + SD, d = b + SD; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
-const thClawM = M(0x2e2620, { roughness: 0.3, metalness: 0.1 }), thBeakM = M(0x3a332c, { roughness: 0.35 }), thFeatherM = M(0x5a4836, { roughness: 0.9, side: THREE.DoubleSide });
+const thClawM = M(0x3a3028, { roughness: 0.28, metalness: 0.05 }), thBeakM = M(0x3a332c, { roughness: 0.35 }), thFeatherM = M(0x6a5640, { roughness: 0.9, side: THREE.DoubleSide });
 { const o = theri, mat = o.mat;
   const cap = (r, l, parent, y0 = 0) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), mat); m.geometry.translate(0, -l / 2, 0); paintGeo(m.geometry, o.d, 0.2); m.castShadow = true; m.position.y = y0; parent.add(m); return m; };
-  o.tArms = [-1, 1].map(s => { const sh = new THREE.Group(); o.torso.add(sh); cap(0.18, 1.0, sh); const el = new THREE.Group(); el.position.y = -1.0; sh.add(el); cap(0.13, 0.9, el);
-    // Federsaum am Unterarm
-    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.55, 4), thFeatherM); f.geometry.translate(0, -0.27, 0); f.scale.z = 0.25; f.position.set(0, -0.15 - k * 0.13, -0.09); f.rotation.x = 0.6; f.castShadow = true; el.add(f); }
-    const wr = new THREE.Group(); wr.position.y = -0.9; el.add(wr); const claws = [];
-    for (let f = 0; f < 3; f++) { const fg = new THREE.Group(); fg.position.set((f - 1) * 0.07 * s, 0, 0.02); fg.rotation.z = (f - 1) * 0.12 * s; wr.add(fg); cap(0.05, 0.2, fg);
-      const c = new THREE.Mesh(clawGeo, thClawM); c.position.y = -0.22; c.castShadow = true; fg.add(c); claws.push({ m: c, L: [0.62, 0.72, 0.55][f] }); }
+  const limb = (r0, r1, l, parent) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, l, 12, 3), mat); m.geometry.translate(0, -l / 2, 0); paintGeo(m.geometry, o.d, 0.25); m.castShadow = true; parent.add(m); return m; };
+  const joint = (r, parent, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); m.geometry = new THREE.SphereGeometry(r, 14, 10); paintGeo(m.geometry, o.d, 0.25); m.position.y = y; m.castShadow = true; parent.add(m); return m; };
+  const featherG = (() => { const g = new THREE.PlaneGeometry(0.13, 1, 1, 4); g.translate(0, -0.5, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = -p.getY(i); p.setX(i, p.getX(i) * (1 - 0.6 * y)); p.setZ(i, -0.08 * y * y); } g.computeVertexNormals(); return g; })();
+  o.tArms = [-1, 1].map(s => { const sh = new THREE.Group(); o.torso.add(sh); joint(0.22, sh, 0); limb(0.2, 0.13, 1.0, sh); const el = new THREE.Group(); el.position.y = -1.0; sh.add(el); joint(0.14, el, 0); limb(0.13, 0.085, 0.9, el);
+    // Federsaum an Ober- und Unterarm (hängt nach hinten)
+    for (let k = 0; k < 8; k++) { const f = new THREE.Mesh(featherG, thFeatherM); const L = 0.62 - k * 0.04; f.scale.set(1, L, 1); f.position.set(0, -0.08 - k * 0.1, -0.08); f.rotation.set(0.35 + k * 0.03, 0, 0); f.castShadow = true; el.add(f); }
+    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(featherG, thFeatherM); f.scale.set(1.1, 0.45, 1); f.position.set(0, -0.2 - k * 0.14, -0.12); f.rotation.set(0.25, 0, 0); f.castShadow = true; sh.add(f); }
+    const wr = new THREE.Group(); wr.position.y = -0.9; el.add(wr); joint(0.095, wr, 0); const claws = [];
+    for (let f = 0; f < 3; f++) { const fg = new THREE.Group(); fg.position.set((f - 1) * 0.065 * s, -0.04, 0.03); fg.rotation.z = (f - 1) * 0.14 * s; wr.add(fg); limb(0.05, 0.04, 0.2, fg);
+      const c = new THREE.Mesh(clawGeo, thClawM); c.position.y = -0.2; c.castShadow = true; fg.add(c); claws.push({ m: c, L: [0.62, 0.72, 0.55][f] }); }
     return { sh, el, wr, claws, s }; });
   // Schnabel (oben + unten)
   const bg = new THREE.ConeGeometry(0.06, 0.24, 10); bg.rotateX(Math.PI / 2); bg.translate(0, 0, 0.12);
@@ -678,7 +682,7 @@ const lerpA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 // Pose: neck/belly/claw/beak 0..1 (Wachstum), arms: { up, spread, swipe, elbow } 0..1
 function poseTheri(o, opt = {}) { const { neck = 1, belly = 1, claw = 1, beak = 1, arms = {}, T = 0, vis = true } = opt; if (!vis) { poseDino(o, { vis: false }); return; }
   o.d.keys = TH_SMALL.map((k, i) => lerpA(k, TH_FULL[i], i >= 7 ? neck : belly));
-  poseDino(o, Object.assign({ T }, opt)); const nk = o.d.keys[o.d.keys.length - 1]; o.headG.position.set(0, nk[1], nk[0] - 0.1 * o.d.head.L);
+  poseDino(o, Object.assign({ T }, opt)); o.body.scale.set(1 + 0.012 * Math.sin(T * 1.6), 1 + 0.018 * Math.sin(T * 1.6), 1); const nk = o.d.keys[o.d.keys.length - 1]; o.headG.position.set(0, nk[1], nk[0] - 0.1 * o.d.head.L);
   const k6 = o.d.keys[6], k7 = o.d.keys[7]; const sy = lerp(k6[1], k7[1], 0.5) - 0.05, sz = lerp(k6[0], k7[0], 0.4), sw = lerp(k6[2], k7[2], 0.5) * 0.9;
   const { up = 0, spread = 0, swipe = 0, elbow = 0 } = arms; const br = Math.sin(T * 1.3) * 0.04;
   o.tArms.forEach(A => { A.sh.position.set(A.s * sw, sy, sz); let px = lerp(-0.35, -2.5, up), pz = A.s * (0.12 + spread * 1.25), el = lerp(-0.75, -0.25, Math.max(up, spread * 0.9)) + elbow;
@@ -700,12 +704,90 @@ function bigTree(x, z, h, seed, withBranch = false) { const g = new THREE.Group(
     for (let i = 0; i < 6; i++) leafBlob(g.branch, V(-1.2 - i * 0.38, 0.1 + r() * 0.3, (r() - 0.5) * 0.5), 0.42 + r() * 0.2, r); g.branch.rotation.z = -0.25; }
   return g; }
 const TREE = bigTree(0, 9, 8.5, 41, true);
-{ const r = rng(42); for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 90, z = 20 + r() * 50; if (Math.abs(x) < 12 && z < 48) continue; bigTree(x, z, 6 + r() * 5, 50 + i); } }
+// (Hintergrund-Vegetation: siehe world_part.js)
 // Mongolei-Karte (SVG)
 function mongolia(k, dot) { if (k <= 0) return; const s = back(k); const P = [[40, 120], [80, 80], [140, 70], [190, 40], [250, 55], [300, 35], [360, 60], [420, 70], [470, 110], [440, 140], [470, 170], [420, 190], [360, 200], [300, 230], [230, 225], [170, 200], [110, 190], [60, 165]];
   const d = 'M' + P.map(([x, y]) => `${x} ${y}`).join(' L') + ' Z';
-  svg.push(`<g transform="translate(540,1300) scale(${(1.25 * s).toFixed(3)}) translate(-255,-150)"><rect x="0" y="0" width="510" height="300" rx="30" fill="#e8d8a8" stroke="#000" stroke-width="7"/><path d="${d}" fill="#c89a5a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>` +
+  svg.push(`<g transform="translate(540,250) scale(${(0.78 * s).toFixed(3)}) translate(-255,-150)"><rect x="8" y="10" width="510" height="300" rx="30" fill="rgba(0,0,0,0.35)"/><rect x="0" y="0" width="510" height="300" rx="30" fill="#e9dcb4" stroke="#2a2218" stroke-width="7"/><path d="${d}" fill="#c89a5a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>` +
     (dot > 0 ? `<circle cx="250" cy="185" r="${(16 * back(dot)).toFixed(1)}" fill="#e8323c" stroke="#fff" stroke-width="5"/>` : '') + `<text x="255" y="285" text-anchor="middle" font-family="M" font-weight="900" font-size="34" fill="#fff" stroke="#000" stroke-width="7" paint-order="stroke">MONGOLEI</text></g>`); }
+// ---------- Nemegt-Flussaue (Kreidezeit, Mongolei): abwechslungsreiche Vegetation, Waldboden, Licht ----------
+// Waldboden: Moos, Erde, Laubstreu – feine Kachel + großflächige Variation (keine sichtbare Wiederholung)
+const floorTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#5a6e32'; g.fillRect(0, 0, w, h); const r = rng(301);
+  for (let i = 0; i < 1400; i++) { const x = r() * w, y = r() * h, rr = 10 + r() * 60, c = r(); g.fillStyle = c < 0.35 ? 'rgba(96,78,48,0.22)' : c < 0.7 ? 'rgba(110,138,58,0.22)' : 'rgba(64,84,36,0.25)'; g.beginPath(); g.ellipse(x, y, rr, rr * (0.4 + r() * 0.6), r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 9000; i++) { const x = r() * w, y = r() * h, c = r(); g.strokeStyle = c < 0.5 ? 'rgba(130,160,70,0.5)' : c < 0.8 ? 'rgba(60,80,34,0.55)' : 'rgba(120,96,60,0.5)'; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 5, y - 3 - r() * 6); g.stroke(); }
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(${130 + r() * 40 | 0},${100 + r() * 30 | 0},${50 + r() * 20 | 0},0.6)`; g.beginPath(); g.ellipse(r() * w, r() * h, 2 + r() * 3, 1 + r() * 2, r() * 3, 0, 7); g.fill(); } }, 1);
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(140, 140);
+const macroTex = canvasTex(512, 512, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = fbm(x / 70, y / 70, 3.1, 4), m = fbm(x / 23 + 9, y / 23, 1.7, 3); const i = (y * w + x) * 4;
+  const dirt = clamp((n - 0.5) * 4); im.data[i] = lerp(70, 120, dirt); im.data[i + 1] = lerp(96, 92, dirt); im.data[i + 2] = lerp(40, 58, dirt); im.data[i + 3] = 255 * clamp(Math.abs(n - 0.48) * 1.6 + (m - 0.5) * 0.4, 0, 0.55); } g.putImageData(im, 0, 0); });
+const macro = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: macroTex, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+macro.rotation.x = -Math.PI / 2; macro.position.set(0, 0.01, 60); macro.receiveShadow = true; scene.add(macro);
+// Vegetationsgruppe + Liste für das Ausblenden vor der Linse
+const NEM = new THREE.Group(); scene.add(NEM); const VEG = [];
+const CLEAR = (x, z) => (x > -9 && x < 14 && z > 5 && z < 30) || z < 3; // Drehort + Fluss frei halten
+const greens = [0x3e6a2a, 0x4f7a30, 0x5a8a36, 0x35602a, 0x6a8a3a, 0x48702c].map(c => M(c, { roughness: 0.85, flatShading: true }));
+const barks = [0x5a4636, 0x4a3a2e, 0x6a5440, 0x54483a].map(c => M(c, { roughness: 1, bumpMap: scaleTex, bumpScale: 2 }));
+function addVeg(o, x, z, r, h) { o.position.set(x, 0, z); NEM.add(o); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); VEG.push({ o, x, z, r, h }); return o; }
+// Laubbaum, drei Kronenformen
+function leafTree(x, z, s, r) { const g = new THREE.Group(), type = Math.floor(r() * 3), h = (6 + r() * 5) * s, bk = barks[Math.floor(r() * barks.length)], lean = (r() - 0.5) * 0.12;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * s, 0.45 * s, h, 9), bk); tr.position.y = h / 2; tr.rotation.z = lean; g.add(tr); const top = V(-Math.sin(lean) * h, h, 0);
+  for (let b = 0; b < 3; b++) { const a = r() * 6.28, L = (1.2 + r()) * s; const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * s, 0.13 * s, L, 6), bk); br.position.copy(top).add(V(Math.cos(a) * L * 0.35, -h * (0.1 + r() * 0.15), Math.sin(a) * L * 0.35)); br.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); g.add(br); }
+  const gm = () => greens[Math.floor(r() * greens.length)]; const blob = (p, sc) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), gm()); m.position.copy(p); m.scale.copy(sc); m.rotation.y = r() * 6; g.add(m); };
+  if (type === 0) for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 2 * s; blob(top.clone().add(V(Math.cos(a) * d, (r() * 1.6 - 0.2) * s, Math.sin(a) * d)), V(1, 0.8, 1).multiplyScalar((1.2 + r() * 0.8) * s)); }
+  else if (type === 1) for (let i = 0; i < 6; i++) blob(top.clone().add(V((r() - 0.5) * 0.8 * s, (i * 0.7 - 1.2) * s, (r() - 0.5) * 0.8 * s)), V(1.3 - i * 0.12, 0.9, 1.3 - i * 0.12).multiplyScalar((1.1 + r() * 0.3) * s));
+  else for (let l = 0; l < 2; l++) for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + r(), d = (1.4 - l * 0.6) * s; blob(top.clone().add(V(Math.cos(a) * d, l * 0.8 * s - 0.3 * s, Math.sin(a) * d)), V(1.6, 0.45, 1.6).multiplyScalar((0.9 + r() * 0.4) * s)); }
+  g.rotation.y = r() * 6.28; return addVeg(g, x, z, 3 * s, h + 2 * s); }
+// Nadelbaum (Araukarie / Zypresse)
+function conifer(x, z, s, r) { const g = new THREE.Group(), h = (9 + r() * 9) * s, lm = greens[3 + Math.floor(r() * 3)];
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.4 * s, h, 8), barks[1]); tr.position.y = h / 2; g.add(tr);
+  if (r() < 0.5) for (let k = 0; k < 6; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry((2.4 - k * 0.32) * s * (0.85 + r() * 0.3), h * 0.22, 8), lm); c.position.y = h * (0.38 + k * 0.11); c.rotation.y = r() * 3; g.add(c); }
+  else for (let k = 0; k < 5; k++) { const y = h * (0.45 + k * 0.12); for (let j = 0; j < 4; j++) { const a = j / 4 * 6.28 + k, L = (2.2 - k * 0.35) * s; const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), lm); c.position.set(Math.cos(a) * L * 0.6, y, Math.sin(a) * L * 0.6); c.scale.set(L * 0.6, 0.5 * s, L * 0.6); g.add(c); } }
+  return addVeg(g, x, z, 2.5 * s, h); }
+// Baumfarn
+const frondG = (() => { const g = new THREE.PlaneGeometry(0.5, 2.4, 2, 8); g.translate(0, 1.2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * Math.sin(Math.PI * y / 2.4) * 1.6); p.setZ(i, -y * y * 0.18); } g.computeVertexNormals(); return g; })();
+const frondM = M(0x4e7a2c, { side: THREE.DoubleSide, roughness: 0.7 });
+function treeFern(x, z, s, r) { const g = new THREE.Group(), h = (2.5 + r() * 3) * s; const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.22 * s, h, 7), barks[2]); tr.position.y = h / 2; g.add(tr);
+  for (let k = 0; k < 11; k++) { const f = new THREE.Mesh(frondG, frondM); f.position.y = h; f.scale.setScalar(s * (0.8 + r() * 0.4)); f.rotation.set(-0.6 - r() * 0.5, k / 11 * 6.28 + r() * 0.3, 0, 'YXZ'); g.add(f); } return addVeg(g, x, z, 2 * s, h + 1); }
+// Palmfarn (Cycas)
+function cycad(x, z, s, r) { const g = new THREE.Group(), h = (0.6 + r() * 1.4) * s; const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * s, 0.4 * s, h, 9), barks[0]); tr.position.y = h / 2; g.add(tr);
+  for (let k = 0; k < 14; k++) { const f = new THREE.Mesh(frondG, frondM); f.position.y = h; f.scale.setScalar(0.6 * s * (0.8 + r() * 0.4)); f.rotation.set(-0.9 - r() * 0.5, k / 14 * 6.28, 0, 'YXZ'); g.add(f); } return addVeg(g, x, z, 1.4 * s, h + 1); }
+// Busch
+function bush(x, z, s, r) { const g = new THREE.Group(); const n = 3 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), greens[Math.floor(r() * greens.length)]); m.position.set((r() - 0.5) * 1.6 * s, (0.4 + r() * 0.4) * s, (r() - 0.5) * 1.6 * s); m.scale.set(1, 0.75, 1).multiplyScalar((0.6 + r() * 0.5) * s); g.add(m); } return addVeg(g, x, z, 1.4 * s, 1.2 * s); }
+// Felsen + Totholz
+const rockMs = [0x7a7468, 0x6a645a, 0x8a8274].map(c => M(c, { roughness: 0.95, flatShading: true }));
+function rock(x, z, s, r) { const geo = new THREE.IcosahedronGeometry(1, 1); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const f = 0.75 + r() * 0.45; p.setXYZ(i, p.getX(i) * f, p.getY(i) * f * 0.6, p.getZ(i) * f); } geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, rockMs[Math.floor(r() * 3)]); m.scale.setScalar(s); m.position.y = s * 0.2; m.rotation.y = r() * 6; const g = new THREE.Group(); g.add(m); return addVeg(g, x, z, s, s); }
+function log(x, z, s, r) { const g = new THREE.Group(); const L = (3 + r() * 3) * s; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.32 * s, L, 9), barks[Math.floor(r() * 4)]); m.rotation.z = Math.PI / 2; m.position.y = 0.26 * s; g.add(m); g.rotation.y = r() * 6; return addVeg(g, x, z, L / 2, 0.6 * s); }
+// Verteilung: dichter am Waldrand, lichter am Drehort, Ufer frei
+{ const r = rng(310); const place = (n, fn, xr, z0, z1, smin, smax) => { let k = 0, guard = 0; while (k < n && guard++ < n * 30) { const x = (r() - 0.5) * xr, z = z0 + r() * (z1 - z0); if (CLEAR(x, z)) continue; fn(x, z, smin + r() * (smax - smin), r); k++; } };
+  place(70, leafTree, 220, 30, 160, 0.8, 1.3); place(30, leafTree, 120, 5, 30, 0.8, 1.2); place(45, conifer, 260, 45, 200, 0.8, 1.3); place(30, treeFern, 120, 4, 70, 0.8, 1.3); place(45, cycad, 120, 4, 60, 0.8, 1.4);
+  place(90, bush, 140, 4, 80, 0.7, 1.4); place(40, rock, 120, 3, 80, 0.3, 1.1); place(14, log, 100, 4, 60, 0.8, 1.2);
+  // gegenüberliegendes Ufer: geschlossener Waldsaum
+  for (let i = 0; i < 70; i++) { const x = (r() - 0.5) * 420, z = -95 - r() * 70; (r() < 0.5 ? conifer : leafTree)(x, z, 1 + r() * 0.6, r); } }
+// Bodenfarne (instanziert) mit Ausblenden vor der Linse
+const FERNS = (() => { const r = rng(320); const N = 2600; const im = new THREE.InstancedMesh(fernG, M(0x557f2e, { side: THREE.DoubleSide, roughness: 0.65 }), N); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let k = 0; im.userData.base = [];
+  for (let i = 0; i < 300 && k < N - 9; i++) { const x = (r() - 0.5) * 150, z = 3 + r() * 90; if (x > -7 && x < 12 && z > 7 && z < 27) continue; const s = 0.4 + r() * 0.8; c.setHSL(0.22 + r() * 0.06, 0.45, 0.3 + r() * 0.12);
+    for (let j = 0; j < 9; j++) { m4.compose(V(x, 0, z), q.setFromEuler(new THREE.Euler(-0.5 - r() * 0.4, j / 9 * 6.28 + r(), 0, 'YXZ')), V(s, s, s)); im.setMatrixAt(k, m4); im.setColorAt(k, c); im.userData.base.push(m4.clone()); k++; } }
+  im.count = k; im.castShadow = true; im.receiveShadow = true; NEM.add(im); return im; })();
+// Kontaktschatten unter den Füßen (weicher dunkler Fleck)
+const blobTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+function blob() { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.rotation.x = -Math.PI / 2; m.position.y = 0.02; scene.add(m); return m; }
+const blobs = [blob(), blob(), blob(), blob()];
+// Licht: Sonne mit scharfer, großer Schattenkarte; Gegenlicht für klare Silhouetten
+sun.shadow.mapSize.set(4096, 4096); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.radius = 2.5; sun.shadow.normalBias = 0.04;
+function sunAt3(p, ext = 22) { sun.position.copy(p).add(V(-30, 34, 26)); sun.target.position.copy(p); const c = sun.shadow.camera; c.left = c.bottom = -ext; c.right = c.top = ext; c.near = 1; c.far = 160; c.updateProjectionMatrix(); }
+const rim = new THREE.DirectionalLight(0xfff0d8, 1.1); scene.add(rim, rim.target);
+// pro Bild: Gegenlicht ausrichten, Vegetation zwischen Kamera und Motiv ausblenden
+{ const _h = hideNearGrass, Z = new THREE.Matrix4().makeScale(0, 0, 0), seg = new THREE.Line3(), cp = V(0, 0, 0);
+  hideNearGrass = function () { _h(); const c = camera.position, L = LOOK; const back = L.clone().sub(c).setY(0).normalize(); rim.position.copy(L).add(back.multiplyScalar(30)).add(V(0, 14, 0)); rim.target.position.copy(L);
+    const tg = (window.SUBJ && SUBJ.length ? SUBJ : [L]).filter((_, i, a) => a.length <= 10 || i % Math.ceil(a.length / 10) === 0); const q = V(0, 0, 0);
+    for (const v of VEG) { const dc = Math.hypot(v.x - c.x, v.z - c.z); const DL = Math.hypot(L.x - c.x, L.z - c.z); let block = dc < Math.max(v.r + 2.5, 0.3 * DL) || (v.h < 7 && dc < 0.62 * DL && dc > 0 && V(v.x - c.x, 0, v.z - c.z).normalize().dot(V(L.x - c.x, 0, L.z - c.z).normalize()) > 0.8);
+      for (let j = 0; j < tg.length && !block; j++) { const p = tg[j], D = c.distanceTo(p); for (let t = 0.02; t < 0.97; t += 0.6 / Math.max(D, 1)) { q.copy(c).lerp(p, t); if (q.y < v.h + 0.4 && Math.hypot(q.x - v.x, q.z - v.z) < v.r + 0.35) { block = true; break; } } }
+      v.o.visible = !block; }
+    const FR2 = Math.max(22, (0.3 * Math.hypot(L.x - c.x, L.z - c.z)) ** 2); const hid = FERNS.userData.hid || (FERNS.userData.hid = new Set()), now = new Set(); FERNS.userData.base.forEach((m, i) => { const e = m.elements, dx = e[12] - c.x, dz = e[14] - c.z; if (dx * dx + dz * dz < FR2) now.add(i); });
+    let ch = false; for (const i of hid) if (!now.has(i)) { FERNS.setMatrixAt(i, FERNS.userData.base[i]); ch = true; } for (const i of now) if (!hid.has(i)) { FERNS.setMatrixAt(i, Z); ch = true; } FERNS.userData.hid = now; if (ch) FERNS.instanceMatrix.needsUpdate = true; }; }
+// einheitliche Tagesstimmung; Abendlicht nur am Schluss (gleiche Grundhelligkeit)
+mood = function (m) { const P = { day: [0x6f9fd2, 0xdfe6d8, 0xfff0d6, 3.2, 1.35, 0xcdd8d4], sunset: [0x5c6aa4, 0xf0b07a, 0xffc088, 3.0, 1.25, 0xd8b498] }[m] || [0x6f9fd2, 0xdfe6d8, 0xfff0d6, 3.2, 1.35, 0xcdd8d4];
+  skyU.top.value.set(P[0]); skyU.hor.value.set(P[1]); sun.color.set(P[2]); sun.intensity = P[3]; hemi.intensity = P[4]; scene.fog.color.set(P[5]); rim.color.set(m === 'sunset' ? 0xffc890 : 0xfff0d8); };
 // ---------- UI ----------
 const $ = id => document.getElementById(id);
 const capEl = $('cap'), labEl = $('labels'), svgEl = $('svg'), badge = $('badge'), cta = $('cta');
@@ -764,81 +846,104 @@ function windLines(p, k, T) { if (k <= 0) return; const [x, y] = proj(p); for (l
 function bar(label, v, k, col) { if (k <= 0) return; const s = back(k); svg.push(`<g transform="translate(540,1330) scale(${s}) translate(-540,-1330)"><text x="540" y="1300" text-anchor="middle" font-family="M" font-weight="900" font-size="46" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke">${label}</text><rect x="250" y="1320" width="580" height="60" rx="18" fill="#111c" stroke="#000" stroke-width="7"/><rect x="258" y="1328" width="${(564 * clamp(v)).toFixed(0)}" height="44" rx="12" fill="${col}"/></g>`); }
 function counter(txt, k) { if (k <= 0) return; svg.push(`<text x="540" y="1330" text-anchor="middle" font-family="M" font-weight="900" font-size="78" fill="#ffe14a" stroke="#000" stroke-width="13" paint-order="stroke">${txt}</text>`); }
 let FILT = 'none', BOK = 1;
-const C0 = V(5, 0, 16);
+// ---------- Layout: Chips oben (470/560/650), Untertitel 860, Motiv immer im Band darunter ----------
+const BAND = { x0: 90, x1: 990, y0: 1000, y1: 1730 };
+const C0 = V(5, 0, 16), PF = V(-2.0, 0, 13.6), YF = Math.PI - 0.15; // Drehort, Fressplatz am Baum
 function grow(T) { return { s: lerp(0.32, 1, ease((T - S[1].start - 0.2) / 3.2)), claw: ease((T - WP(3, 'krallen')) / 1.6), neck: ease((T - WP(5, 'hals')) / 1.6), belly: ease((T - WP(7, 'bauch')) / 1.6), beak: ease((T - WP(7, 'schnabel')) / 1.0) }; }
-const TH_ = opt => poseTheri(theri, Object.assign({ T: GT }, grow(GT), opt));
+const TH_ = opt => { poseTheri(theri, Object.assign({ T: GT }, grow(GT), opt)); const p = theri.root.position, s = (opt.s ?? grow(GT).s); blobs[0].visible = true; blobs[0].position.set(p.x, 0.02, p.z); blobs[0].scale.set(4.2 * s, 6.5 * s, 1); blobs[0].rotation.z = -theri.root.rotation.y; };
 function walkTh(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || grow(GT).s; TH_(Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / (2.6 * s) * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0 }, opt)); return p; }
-function walkTb(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); tarbo(Object.assign({ pos: p, yaw: yawTo(a, b), phase: a.distanceTo(p) / 3.2 * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0, T: GT }, opt)); return p; }
-function hideAll() { poseDino(theri, { vis: false }); rex.root.visible = false; TREE.branch.rotation.z = -0.25; }
+function tarbo2(opt) { tarbo(opt); if (!rex.root.visible) return; const p = rex.root.position; blobs[1].visible = true; blobs[1].position.set(p.x, 0.02, p.z); blobs[1].scale.set(4, 8, 1); blobs[1].rotation.z = -rex.root.rotation.y; }
+function walkTb(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); tarbo2(Object.assign({ pos: p, yaw: yawTo(a, b), phase: a.distanceTo(p) / 3.2 * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0, T: GT }, opt)); return p; }
+// Eckpunkte der Tiere (für den Bildausschnitt)
+function thPts() { const o = theri; o.root.updateMatrixWorld(true); const k = o.d.keys; const P = [o.torso.localToWorld(V(0, k[0][1], k[0][0])), headW(o), snoutW(o), o.torso.localToWorld(V(0, k[5][1] + k[5][3], k[5][0])), o.torso.localToWorld(V(0, k[5][1] - k[5][3], k[5][0])), clawTip(o, 1, 1), clawTip(o, -1, 1)];
+  o.legs.forEach(l => P.push(l.ft.getWorldPosition(V(0, 0, 0)).setY(0))); return P; }
+const _bx = new THREE.Box3();
+function tbPts() { rex.root.updateMatrixWorld(true); _bx.makeEmpty(); const _t = new THREE.Box3();
+  const walk = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bx.union(_t); } o.children.forEach(walk); }; walk(rex.root);
+  const a = _bx.min, b = _bx.max; const P = []; for (const x of [a.x, b.x]) for (const y of [Math.max(0, a.y), b.y]) for (const z of [a.z, b.z]) P.push(V(x, y, z)); return P; }
+// Kamera so weit zurücksetzen, dass alle Punkte ins Motiv-Band passen; dir = Richtung vom Motiv zur Kamera
+window.SUBJ = []; function frame(pts, dir, fov = 40, pad = 1.08, band = BAND) { SUBJ = pts; dir = dir.clone().normalize(); const c = new THREE.Box3().setFromPoints(pts).getCenter(V(0, 0, 0)); camera.fov = fov; camera.updateProjectionMatrix();
+  const bb = () => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const [x, y] = proj(p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0, x1, y0, y1]; };
+  const place = d => { camera.position.copy(c).addScaledVector(dir, d); if (camera.position.y < 0.5) camera.position.y = 0.5; camera.lookAt(c); camera.updateMatrixWorld(true); };
+  let lo = 1, hi = 250; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; place(m); const [x0, x1, y0, y1] = bb(); if ((x1 - x0) * pad <= band.x1 - band.x0 && (y1 - y0) * pad <= band.y1 - band.y0) hi = m; else lo = m; }
+  place(hi); const [x0, x1, y0, y1] = bb(); const d = camera.position.distanceTo(c), u = Math.tan(fov * Math.PI / 360) * d / (H / 2);
+  const up = V(0, 1, 0).applyQuaternion(camera.quaternion), rt = V(1, 0, 0).applyQuaternion(camera.quaternion);
+  const look = c.clone().addScaledVector(up, ((band.y0 + band.y1) / 2 - (y0 + y1) / 2) * u).addScaledVector(rt, ((x0 + x1) / 2 - (band.x0 + band.x1) / 2) * u);
+  return { pos: camera.position.clone(), look }; }
+function headPts() { const o = theri; const k = o.d.keys, n = k[k.length - 3]; return [headW(o), snoutW(o), o.torso.localToWorld(V(0, n[1], n[0])), o.torso.localToWorld(V(0, n[1] - 0.6, n[0]))]; }
+const shoot = (f, fov = 40) => { cam(f.pos, f.look, fov); sky.position.copy(camera.position); };
+const dirA = (yaw, pitch) => V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+const ICON_Y = 760;
+function hideAll() { poseDino(theri, { vis: false }); rex.root.visible = false; TREE.branch.rotation.z = -0.25; blobs.forEach(b => b.visible = false); }
 function resetWorld() { rex.root.visible = false; ui = []; svg = []; badge.style.display = 'none'; cta.style.display = 'none'; FILT = 'none'; BOK = 1; }
-function stage(i, T, md = 'eu') { era('eu'); mood(md); sunAt(C0); ground.visible = sky.visible = true; world.visible = false; GRASS.visible = false; scene.background = null; scene.fog.near = 40; scene.fog.far = 700; hideAll(); }
+function stage(i, T, md = 'day') { era('eu'); G.eu.visible = false; ground.material.map = floorTex; mood(md); sunAt3(C0.clone().lerp(PF, 0.5), 24); ground.visible = sky.visible = true; world.visible = false; GRASS.visible = false; scene.background = null; scene.fog.near = 35; scene.fog.far = 420; hideAll(); SUBJ = []; }
+const sh = (i, T, d) => ease(clamp((T - S[i].start) / (d || (S[i].end - S[i].start + 0.4)))); // Fortschritt im Satz (für ruhige Kamerafahrten)
 const shots = [
-  // 0: kleiner Pflanzenfresser – Tarbosaurus jagt ihn
+  // 0: kleiner Pflanzenfresser – der Tarbosaurus kommt
   (T) => { stage(0, T); badge.style.display = T < 2.6 ? 'block' : 'none'; const tT = WP(0, 'tarbosaurus'); TH_({ pos: C0, yaw: 0.9, head: 0.5 + 0.15 * Math.sin(T * 2), jaw: 0.1 * Math.max(0, Math.sin(T * 5)) });
-    const k = ease(clamp((T - tT + 0.8) / 2.2)); walkTb(C0.clone().add(V(-20, 0, -12)), C0.clone().add(V(-6.5, 0, -5)), k, { jaw: k >= 1 ? 0.5 : 0.1 });
-    cm(C0.clone().add(V(2, 3.2, 17)), C0.clone().add(V(-3.2, 2.4, -2)), 42, T, 0.02);
-    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); label3('COUSIN VOM T-REX', C0.clone().add(V(-6.5, 6, -5)), kk(T, 0, 'cousin')); },
-  // 1: wächst auf 10 Meter, schwer wie ein Elefant
-  (T) => { stage(1, T); const g = grow(T); TH_({ pos: C0, yaw: 1.2, head: 0.1 }); const u = ease(clamp((T - S[1].start) / 3.5)); cm(C0.clone().add(V(lerp(5, 9, u), lerp(3, 4.5, u), lerp(8, 17, u))), C0.clone().add(V(0, lerp(2, 3.4, u), -3)), 42, T, 0.02);
+    const k = ease(clamp((T - tT + 0.8) / 2.2)); walkTb(C0.clone().add(V(-17, 0, -11)), C0.clone().add(V(-8, 0, -5)), k, { jaw: k >= 1 ? 0.5 : 0.1 });
+    shoot(frame([...thPts(), ...(T > tT - 1 ? tbPts() : [])], dirA(0.25 + 0.1 * sh(0, T), 0.16)));
+    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); if (rex.root.visible) label3('COUSIN VOM T-REX', rex.root.position.clone().add(V(0, 5, 0)), kk(T, 0, 'cousin'), 0, -90); },
+  // 1: wächst auf 10 Meter, schwer wie ein Elefant – Kamera tief, seitlich
+  (T) => { stage(1, T); TH_({ pos: C0, yaw: 1.25, head: 0.1 }); shoot(frame(thPts(), dirA(0.55 - 0.15 * sh(1, T), 0.08), 40, 1.1));
+    const g = grow(T); measureV(C0.clone().add(V(-4.2 * g.s, 0.15, 1.4)), C0.clone().add(V(4.2 * g.s, 0.15, -0.6)), 0, '');
     chip('📏 10 METER LANG', 540, 470, kk(T, 1, 'zehn'), '#f3c63f'); chip('🐘 SO SCHWER WIE EIN ELEFANT', 540, 560, kk(T, 1, 'elefant'), '#f3c63f'); },
-  // 2: zu schwer zum Weglaufen
-  (T) => { stage(2, T); const k = clamp((T - S[2].start) / 3.8); walkTh(C0, C0.clone().add(V(2.5, 0, 3.5)), k, { head: 0.15 }); walkTb(C0.clone().add(V(-16, 0, -4)), C0.clone().add(V(-3.5, 0, 0)), ease(k), { jaw: 0.35 + 0.2 * Math.sin(T * 4) });
-    cm(C0.clone().add(V(1, 4.5, 14.5)), C0.clone().add(V(-0.8, 2.8, 0)), 54, T, 0.02);
-    chip('🐢 ZU LANGSAM', 540, 470, kk(T, 2, 'weglaufen'), '#e8483b'); icon(false, 540, 1340, kk(T, 2, 'weglaufen')); },
-  // 3: drei Krallen pro Hand, fast ein halber Meter
-  (T) => { stage(3, T); TH_({ pos: C0, yaw: 1.5, head: 0.2, arms: { spread: 0.1 } }); const tip = clawTip(theri, 1, 1); const hand = theri.tArms[1].wr.getWorldPosition(V(0, 0, 0));
-    cm(hand.clone().add(V(1.5, 0.6, 7.5)), hand.clone().add(V(0, -0.2, 0)), 40, T, 0); BOK = 0.6;
-    measureV(hand.clone().add(V(0.1, -0.25, 0.2)), tip.clone().add(V(0.1, 0, 0.2)), kk(T, 3, 'halben', 0.5), 'FAST 50 CM');
+  // 2: zu schwer zum Weglaufen – Verfolgung, leicht erhöht von vorn
+  (T) => { stage(2, T); const k = clamp((T - S[2].start) / 3.8); walkTh(C0, C0.clone().add(V(2.5, 0, 3.5)), k, { head: 0.15 }); walkTb(C0.clone().add(V(-15, 0, -6)), C0.clone().add(V(-5, 0, -1)), ease(k), { jaw: 0.35 + 0.2 * Math.sin(T * 4) });
+    shoot(frame([...thPts(), ...tbPts()], dirA(0.15, 0.22)));
+    chip('🐢 ZU LANGSAM', 540, 470, kk(T, 2, 'weglaufen'), '#e8483b'); icon(false, 540, ICON_Y, kk(T, 2, 'weglaufen')); },
+  // 3: drei Krallen pro Hand (gezielte Nahaufnahme)
+  (T) => { stage(3, T); const u = sh(3, T); TH_({ pos: C0, yaw: 1.5, head: 0.25, arms: { spread: 0.35, up: 0.3 + 0.1 * Math.sin(T * 1.3) } }); const tip = clawTip(theri, 1, 1); const hand = theri.tArms[1].wr.getWorldPosition(V(0, 0, 0));
+    const P = [hand, tip, clawTip(theri, 1, 0), clawTip(theri, 1, 2), theri.tArms[1].wr.parent.getWorldPosition(V(0, 0, 0)), headW(theri)]; shoot(frame(P, dirA(1.5 + 0.55 - 0.15 * u, 0.12), 34, 1.25)); BOK = 0.6;
+    measureV(hand.clone().add(V(0.12, -0.22, 0.25)), tip.clone().add(V(0.12, 0, 0.25)), kk(T, 3, 'halben', 0.5), 'FAST 50 CM');
     chip('🗡️ 3 KRALLEN PRO HAND', 540, 470, kk(T, 3, 'krallen'), '#f3c63f'); },
-  // 4: Berge von Blättern – die besten ganz oben
-  (T) => { stage(4, T); const P = V(-2.0, 0, 13.6); TH_({ pos: P, yaw: Math.PI - 0.15, head: -0.25 - 0.1 * Math.sin(T * 1.5), headY: 0.1 * Math.sin(T) });
-    cm(V(5, 2.5, 26), V(-1.5, 4.5, 10), 44, T, 0.02); const leaf = V(-2.2, 6.4, 9); ring(leaf, kk(T, 4, 'oben'), '#2fbf5b', 90); measureV(V(-4.6, 0, 11.5), V(-4.6, 6.4, 11.5), kk(T, 4, 'oben', 0.6), '6 M', true);
+  // 4: Blätter ganz oben – Froschperspektive mit Baumkrone
+  (T) => { stage(4, T); TH_({ pos: PF, yaw: YF, head: -0.25 - 0.1 * Math.sin(T * 1.5), headY: 0.1 * Math.sin(T) }); const leaf = V(-2.2, 6.6, 9);
+    shoot(frame([...thPts(), leaf, V(0, 9.8, 9)], dirA(0.75 - 0.12 * sh(4, T), 0.05), 42)); ring(leaf, kk(T, 4, 'oben'), '#2fbf5b', 90); measureV(V(-4.8, 0, 9), V(-4.8, 6.4, 9), kk(T, 4, 'oben', 0.6), '6 M', true);
     chip('🍃 BERGE VON BLÄTTERN', 540, 470, kk(T, 4, 'berge'), '#2fbf5b'); chip('⬆️ DIE BESTEN GANZ OBEN', 540, 560, kk(T, 4, 'oben'), '#f3c63f'); },
   // 5: langer Hals – Äste mit den Krallen herunterziehen
-  (T) => { stage(5, T); const P = V(-2.0, 0, 13.6), tK = WP(5, 'krallen'); const pull = ease(clamp((T - tK - 0.3) / 1.4)); const reach = ease(clamp((T - tK + 0.6) / 0.8));
-    TREE.branch.rotation.z = lerp(-0.25, 0.45, pull); TH_({ pos: P, yaw: Math.PI - 0.15, head: lerp(-0.3, 0.1, pull), jaw: pull > 0.9 ? 0.15 * Math.max(0, Math.sin(T * 6)) : 0, arms: { up: reach * (1 - 0.45 * pull) } });
-    cm(V(6, 3, 27), V(-1.5, 4.5, 10), 44, T, 0.02);
+  (T) => { stage(5, T); const tK = WP(5, 'krallen'); const pull = ease(clamp((T - tK - 0.3) / 1.4)), reach = ease(clamp((T - tK + 0.6) / 0.8));
+    TREE.branch.rotation.z = lerp(-0.25, 0.45, pull); TH_({ pos: PF, yaw: YF, head: lerp(-0.3, 0.1, pull), jaw: pull > 0.9 ? 0.15 * Math.max(0, Math.sin(T * 6)) : 0, arms: { up: reach * (1 - 0.45 * pull) } });
+    shoot(frame([...thPts(), V(-3.4, 6.4, 9), V(0, 9.8, 9)], dirA(1.15 + 0.1 * sh(5, T), 0.12), 42));
     chip('🦒 LANGER HALS', 540, 470, kk(T, 5, 'hals'), '#f3c63f'); chip('🪝 ÄSTE RUNTERZIEHEN', 540, 560, kk(T, 5, 'krallen'), '#2fbf5b'); },
-  // 6: kleine Zähne – kaum zerkauen
-  (T) => { stage(6, T); const P = V(-2.0, 0, 13.6); TREE.branch.rotation.z = 0.45; TH_({ pos: P, yaw: Math.PI - 0.15, head: 0.1, jaw: 0.25 + 0.2 * Math.sin(T * 7), arms: { up: 0.55 } });
-    const h = thHead(theri); cm(h.clone().add(V(3.6, 0.2, 0.6)), h.clone().add(V(0, -0.2, 0)), 40, T, 0); BOK = 0.6;
-    chip('🦷 ZU KLEINE ZÄHNE', 540, 470, kk(T, 6, 'kleinen'), '#e8483b'); icon(false, 540, 1340, kk(T, 6, 'kaum')); },
-  // 7: Schnabel + Fass-Bauch, verdaut tagelang
-  (T) => { stage(7, T); const P = V(-2.0, 0, 13.6), tB = WP(7, 'bauch'); TREE.branch.rotation.z = 0.45; TH_({ pos: P, yaw: Math.PI - 0.15, head: 0.1, jaw: 0.12 * Math.max(0, Math.sin(T * 5)), arms: { up: 0.55 } });
-    if (T < tB - 0.3) { const h = thHead(theri); cm(h.clone().add(V(3.6, 0.2, 0.6)), h.clone().add(V(0, -0.2, 0)), 40, T, 0); BOK = 0.6; } else { cm(V(9, 3.5, 22), V(-2, 3.2, 12.5), 42, T, 0.02); }
+  // 6: kleine Zähne (gezielte Nahaufnahme des Kopfes)
+  (T) => { stage(6, T); TREE.branch.rotation.z = 0.45; TH_({ pos: PF, yaw: YF, head: 0.1, jaw: 0.25 + 0.2 * Math.sin(T * 7), arms: { up: 0.55 } });
+    const u = sh(6, T); shoot(frame(headPts(), dirA(-1.65 - 0.15 * u, 0.06), 34, 1.5)); BOK = 0.6;
+    chip('🦷 ZU KLEINE ZÄHNE', 540, 470, kk(T, 6, 'kleinen'), '#e8483b'); icon(false, 540, ICON_Y, kk(T, 6, 'kaum')); },
+  // 7: Schnabel, dann ruhige Rückfahrt auf den Fass-Bauch
+  (T) => { stage(7, T); const tB = WP(7, 'bauch'); TREE.branch.rotation.z = 0.45; TH_({ pos: PF, yaw: YF, head: 0.1, jaw: 0.12 * Math.max(0, Math.sin(T * 5)), arms: { up: 0.55 } });
+    const close = frame(headPts(), dirA(-1.65, 0.06), 34, 1.5), wide = frame(thPts(), dirA(-1.35, 0.1), 40, 1.12); const k = ease(clamp((T - tB + 0.8) / 1.8));
+    shoot({ pos: close.pos.lerp(wide.pos, k), look: close.look.lerp(wide.look, k) }); BOK = lerp(0.6, 1, k);
     chip('🦜 SCHNABEL', 540, 470, kk(T, 7, 'schnabel'), '#f3c63f'); chip('🛢️ BAUCH WIE EIN FASS', 540, 560, kk(T, 7, 'fass'), '#f3c63f'); chip('⏳ TAGELANG VERDAUEN', 540, 650, kk(T, 7, 'tagelang'), '#2fbf5b'); },
-  // 8: beim Fressen schleicht sich der Tarbosaurus von hinten an
-  (T) => { stage(8, T); const P = V(-2.0, 0, 13.6); TREE.branch.rotation.z = 0.45; TH_({ pos: P, yaw: Math.PI - 0.15, head: 0.1, jaw: 0.12 * Math.max(0, Math.sin(T * 5)), arms: { up: 0.55 } });
-    const k = clamp((T - S[8].start) / 3.6); walkTb(V(10, 0, 32), V(4.5, 0, 22), k, { head: 0.25 });
-    cm(V(-7, 5.5, 4), V(1.5, 3.2, 20), 46, T, 0.02);
+  // 8: der Tarbosaurus schleicht sich von hinten an – Blick vom Baum aus
+  (T) => { stage(8, T); TREE.branch.rotation.z = 0.45; TH_({ pos: PF, yaw: YF, head: 0.1, jaw: 0.12 * Math.max(0, Math.sin(T * 5)), arms: { up: 0.55 } });
+    const k = clamp((T - S[8].start) / 3.6); walkTb(V(13, 0, 32), V(5, 0, 22.5), k, { head: 0.25 });
+    shoot(frame([...thPts(), ...tbPts()], dirA(1.65 - 0.1 * sh(8, T), 0.2), 42));
     chip('⚠️ VON HINTEN', 540, 470, kk(T, 8, 'hinten'), '#e8483b'); },
-  // 9: aufrichten, Arme ausbreiten, Krallen zeigen
-  (T) => { stage(9, T); const P = V(-2.0, 0, 13.6), tA = WP(9, 'richtest'), tS = WP(9, 'breitest'); const turn = ease(clamp((T - tA + 0.3) / 1.0)), sp = ease(clamp((T - tS) / 0.8));
-    TH_({ pos: P, yaw: lerp(Math.PI - 0.15, 0.55, turn), head: -0.1, rear: 0.12 * turn, jaw: 0.3 * sp, arms: { spread: sp, up: 0.25 * sp } });
-    tarbo({ pos: V(4.5, 0, 22), yaw: yawTo(V(4.5, 0, 22), P), T, head: 0.1, jaw: 0.15 });
-    cm(V(-9, 3.5, 28), V(0.5, 3.2, 17), 46, T, 0.02);
+  // 9: aufrichten, Arme ausbreiten – seitliche Totale
+  (T) => { stage(9, T); const tA = WP(9, 'richtest'), tS = WP(9, 'breitest'); const turn = ease(clamp((T - tA + 0.3) / 1.0)), sp = ease(clamp((T - tS) / 0.8));
+    TH_({ pos: PF, yaw: lerp(YF, 0.55, turn), head: -0.1, rear: 0.12 * turn, jaw: 0.3 * sp, arms: { spread: sp, up: 0.25 * sp } }); tarbo2({ pos: V(5, 0, 22.5), yaw: yawTo(V(5, 0, 22.5), PF), T, head: 0.1, jaw: 0.15 });
+    shoot(frame([...thPts(), ...tbPts()], dirA(1.1 + 0.1 * sh(9, T), 0.12), 40));
     chip('😤 AUFRICHTEN', 540, 470, kk(T, 9, 'richtest'), '#f3c63f'); chip('🗡️ KRALLEN ZEIGEN', 540, 560, kk(T, 9, 'krallen'), '#f3c63f'); },
-  // 10: Tarbosaurus gibt nicht auf – Biss zerbricht Knochen
-  (T) => { stage(10, T); const P = V(-2.0, 0, 13.6), tB = WP(10, 'biss'); const lunge = ease(clamp((T - tB + 0.4) / 0.7));
-    TH_({ pos: P, yaw: 0.55, head: -0.1, rear: 0.12, jaw: 0.3, arms: { spread: 1, up: 0.25 } });
-    const TP = V(4.5, 0, 22).lerp(V(2.6, 0, 19.5), lunge); tarbo({ pos: TP, yaw: yawTo(TP, P), T, head: -0.15 * lunge, jaw: 0.15 + 0.6 * lunge });
-    cm(V(-14, 4, 29), V(0.3, 3.5, 16.5), 44, T, 0.02); flash(clamp(1 - Math.abs(T - tB - 0.2) / 0.35) * 0.6);
+  // 10: Tarbosaurus greift an – tiefe, dramatische Perspektive
+  (T) => { stage(10, T); const tB = WP(10, 'biss'); const lunge = ease(clamp((T - tB + 0.4) / 0.7));
+    TH_({ pos: PF, yaw: 0.55, head: -0.1, rear: 0.12, jaw: 0.3, arms: { spread: 1, up: 0.25 } });
+    const TP = V(5, 0, 22.5).lerp(V(3, 0, 19.8), lunge); tarbo2({ pos: TP, yaw: yawTo(TP, PF), T, head: -0.15 * lunge, jaw: 0.15 + 0.6 * lunge });
+    shoot(frame([...thPts(), ...tbPts()], dirA(1.35, 0.03), 40)); flash(clamp(1 - Math.abs(T - tB - 0.2) / 0.35) * 0.6);
     chip('🦖 GIBT NICHT AUF', 540, 470, kk(T, 10, 'gibt'), '#e8483b'); chip('🦴 BISS ZERBRICHT KNOCHEN', 540, 560, kk(T, 10, 'knochen'), '#e8483b'); },
   // 11: Krallenschlag – der Jäger bekommt Angst
-  (T) => { stage(11, T); const P = V(-2.0, 0, 13.6), tS = WP(11, 'schlägst'), tA = WP(11, 'angst'); const sw = clamp((T - tS) / 0.6); const ret = ease(clamp((T - tA + 0.6) / 2.4));
-    TH_({ pos: P, yaw: 0.55, head: -0.1, rear: 0.12, jaw: 0.3, arms: { spread: 1, up: 0.25, swipe: sw } });
-    const hit = clamp((T - tS - 0.25) / 0.4); const TP = V(2.6, 0, 19.5).add(V(0.6, 0, 0.9).multiplyScalar(ease(hit))); const away = TP.clone().add(V(14, 0, 14));
-    if (ret <= 0) tarbo({ pos: TP, yaw: yawTo(TP, P), T, head: -0.3 * Math.sin(Math.PI * hit), jaw: 0.6 * (1 - hit) + 0.1, roll: 0.08 * Math.sin(Math.PI * hit) });
-    else walkTb(TP, away, ret, { head: 0.2 });
-    cm(V(-14, 4, 29), V(0.6, 3.5, 16.8), 44, T, 0.02); flash(clamp(1 - Math.abs(T - tS - 0.3) / 0.3) * 0.5, '255,255,255');
+  (T) => { stage(11, T); const tS = WP(11, 'schlägst'), tA = WP(11, 'angst'); const sw = clamp((T - tS) / 0.6), ret = ease(clamp((T - tA + 0.6) / 2.4));
+    TH_({ pos: PF, yaw: 0.55, head: -0.1, rear: 0.12, jaw: 0.3, arms: { spread: 1, up: 0.25, swipe: sw } });
+    const hit = clamp((T - tS - 0.25) / 0.4); const TP = V(3, 0, 19.8).add(V(0.6, 0, 0.9).multiplyScalar(ease(hit))), away = TP.clone().add(V(10, 0, 9));
+    if (ret <= 0) tarbo2({ pos: TP, yaw: yawTo(TP, PF), T, head: -0.3 * Math.sin(Math.PI * hit), jaw: 0.6 * (1 - hit) + 0.1, roll: 0.08 * Math.sin(Math.PI * hit) }); else walkTb(TP, away, ret, { head: 0.2 });
+    const P0 = [...thPts(), ...tbPts().map(p => p.clone().lerp(TP, 0.0))]; shoot(frame(ret > 0 ? [...thPts(), V(3, 0, 19.8), V(3, 5, 19.8)] : P0, dirA(0.25, 0.1), 40)); flash(clamp(1 - Math.abs(T - tS - 0.3) / 0.3) * 0.5, '255,255,255');
     chip('💥 ZUSCHLAGEN', 540, 470, kk(T, 11, 'schlägst'), '#f3c63f'); chip('😱 JÄGER HAT ANGST', 540, 560, kk(T, 11, 'angst'), '#2fbf5b'); },
-  // 12: gab es wirklich – vor 70 Mio. Jahren in der Mongolei, längste Krallen
-  (T) => { stage(12, T); TH_({ pos: C0, yaw: 1.1 + 0.1 * Math.sin(T * 0.5), head: 0.15 + 0.08 * Math.sin(T), arms: { up: 0.1 } });
-    cm(C0.clone().add(V(8, 3, 12)), C0.clone().add(V(0, 3.2, 0)), 44, T, 0.02);
-    chip('✅ GAB ES WIRKLICH', 540, 470, kk(T, 12, 'wirklich'), '#2fbf5b'); chip('⏳ VOR 70 MIO. JAHREN', 540, 560, kk(T, 12, 'siebzig'), '#f3c63f'); mongolia(kk(T, 12, 'mongolei', 0.4), kk(T, 12, 'mongolei', 0.3) * (T > WP(12, 'mongolei') + 0.4 ? 1 : 0)); chip('🏆 LÄNGSTE KRALLEN', 540, 650, kk(T, 12, 'längsten'), '#f3c63f'); },
-  // 13: Glückwunsch – Therizinosaurus
-  (T) => { stage(13, T, 'sunset'); const u = ease(clamp((T - S[13].start) / 2.5)); TH_({ pos: C0, yaw: 0.7, head: -0.05, rear: 0.08, jaw: 0.2, arms: { spread: 0.55, elbow: -0.5 } });
-    cm(C0.clone().add(V(lerp(6, 5, u), 1.2, lerp(11, 9, u))), C0.clone().add(V(0, lerp(4.2, 4.0, u), 0)), 44, T, 0.02);
+  // 12: gab es wirklich – langsame Kreisfahrt
+  (T) => { stage(12, T); TH_({ pos: C0, yaw: 1.1 + 0.1 * Math.sin(T * 0.5), head: 0.15 + 0.08 * Math.sin(T), arms: { up: 0.1 } }); shoot(frame(thPts(), dirA(-0.35 + 0.4 * sh(12, T), 0.14), 40, 1.12));
+    chip('✅ GAB ES WIRKLICH', 540, 470, kk(T, 12, 'wirklich'), '#2fbf5b'); chip('⏳ VOR 70 MIO. JAHREN', 540, 560, kk(T, 12, 'siebzig'), '#f3c63f'); chip('🏆 LÄNGSTE KRALLEN', 540, 650, kk(T, 12, 'längsten'), '#f3c63f');
+    mongolia(kk(T, 12, 'mongolei', 0.4), T > WP(12, 'mongolei') + 0.4 ? clamp((T - WP(12, 'mongolei') - 0.4) / 0.3) : 0); },
+  // 13: Glückwunsch – Heldenpose, Untersicht im Abendlicht
+  (T) => { stage(13, T, 'sunset'); TH_({ pos: C0, yaw: 1.05, head: -0.05, rear: 0.08, jaw: 0.2, arms: { spread: 0.55, elbow: -0.5 } }); shoot(frame(thPts(), dirA(1.35 - 0.1 * sh(13, T), 0.02), 42, 1.1));
     chip('🗡️ SICHELKRALLEN', 540, 470, clamp((T - S[13].start - 0.1) / 0.3)); chip('🦒 LANGER HALS', 540, 560, clamp((T - S[13].start - 0.4) / 0.3)); chip('🛢️ FASS-BAUCH', 540, 650, clamp((T - S[13].start - 0.7) / 0.3));
     title('THERIZINOSAURUS', 380, kk(T, 13, 'therizinosaurus'), 82); cta.style.display = T > WP(13, 'gebaut') + 0.4 ? 'block' : 'none'; },
 ];
@@ -860,4 +965,4 @@ window.renderAt = (T) => {
 await document.fonts.load('900 50px M'); await document.fonts.load('50px "Noto Color Emoji"');
 window.renderAt(0.5); window.READY = true;
 window.STATS = () => { let tris = 0, verts = 0, meshes = 0; const seen = new Set(); rex.root.traverse(o => { if (o.isMesh && !(o.material && o.material.side === THREE.BackSide)) { meshes++; const g = o.geometry; const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n * (o.isInstancedMesh ? o.count : 1); if (!seen.has(g)) { seen.add(g); verts += g.attributes.position.count * (o.isInstancedMesh ? o.count : 1); } } }); return { meshes, tris: Math.round(tris), verts }; };
-window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, tarbo, TREE, mood, stage };
+window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, tarbo, TREE, mood, stage, tbPts, thPts, VEG, hng: () => hideNearGrass(), LOOK: () => LOOK };

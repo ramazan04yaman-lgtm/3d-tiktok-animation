@@ -9,15 +9,19 @@ const clawGeo = (() => { const R = 18, SD = 8, pos = [], idx = []; const A = 1.1
     for (let j = 0; j < SD; j++) { const b = j / SD * Math.PI * 2; const q = c.clone().addScaledVector(V(1, 0, 0), Math.cos(b) * r * 0.5).addScaledVector(n, Math.sin(b) * r); pos.push(q.x, q.y, q.z); } }
   for (let i = 0; i < R - 1; i++) for (let j = 0; j < SD; j++) { const a = i * SD + j, b = i * SD + (j + 1) % SD, c = a + SD, d = b + SD; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
-const thClawM = M(0x2e2620, { roughness: 0.3, metalness: 0.1 }), thBeakM = M(0x3a332c, { roughness: 0.35 }), thFeatherM = M(0x5a4836, { roughness: 0.9, side: THREE.DoubleSide });
+const thClawM = M(0x3a3028, { roughness: 0.28, metalness: 0.05 }), thBeakM = M(0x3a332c, { roughness: 0.35 }), thFeatherM = M(0x6a5640, { roughness: 0.9, side: THREE.DoubleSide });
 { const o = theri, mat = o.mat;
   const cap = (r, l, parent, y0 = 0) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), mat); m.geometry.translate(0, -l / 2, 0); paintGeo(m.geometry, o.d, 0.2); m.castShadow = true; m.position.y = y0; parent.add(m); return m; };
-  o.tArms = [-1, 1].map(s => { const sh = new THREE.Group(); o.torso.add(sh); cap(0.18, 1.0, sh); const el = new THREE.Group(); el.position.y = -1.0; sh.add(el); cap(0.13, 0.9, el);
-    // Federsaum am Unterarm
-    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.55, 4), thFeatherM); f.geometry.translate(0, -0.27, 0); f.scale.z = 0.25; f.position.set(0, -0.15 - k * 0.13, -0.09); f.rotation.x = 0.6; f.castShadow = true; el.add(f); }
-    const wr = new THREE.Group(); wr.position.y = -0.9; el.add(wr); const claws = [];
-    for (let f = 0; f < 3; f++) { const fg = new THREE.Group(); fg.position.set((f - 1) * 0.07 * s, 0, 0.02); fg.rotation.z = (f - 1) * 0.12 * s; wr.add(fg); cap(0.05, 0.2, fg);
-      const c = new THREE.Mesh(clawGeo, thClawM); c.position.y = -0.22; c.castShadow = true; fg.add(c); claws.push({ m: c, L: [0.62, 0.72, 0.55][f] }); }
+  const limb = (r0, r1, l, parent) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, l, 12, 3), mat); m.geometry.translate(0, -l / 2, 0); paintGeo(m.geometry, o.d, 0.25); m.castShadow = true; parent.add(m); return m; };
+  const joint = (r, parent, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); m.geometry = new THREE.SphereGeometry(r, 14, 10); paintGeo(m.geometry, o.d, 0.25); m.position.y = y; m.castShadow = true; parent.add(m); return m; };
+  const featherG = (() => { const g = new THREE.PlaneGeometry(0.13, 1, 1, 4); g.translate(0, -0.5, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = -p.getY(i); p.setX(i, p.getX(i) * (1 - 0.6 * y)); p.setZ(i, -0.08 * y * y); } g.computeVertexNormals(); return g; })();
+  o.tArms = [-1, 1].map(s => { const sh = new THREE.Group(); o.torso.add(sh); joint(0.22, sh, 0); limb(0.2, 0.13, 1.0, sh); const el = new THREE.Group(); el.position.y = -1.0; sh.add(el); joint(0.14, el, 0); limb(0.13, 0.085, 0.9, el);
+    // Federsaum an Ober- und Unterarm (hängt nach hinten)
+    for (let k = 0; k < 8; k++) { const f = new THREE.Mesh(featherG, thFeatherM); const L = 0.62 - k * 0.04; f.scale.set(1, L, 1); f.position.set(0, -0.08 - k * 0.1, -0.08); f.rotation.set(0.35 + k * 0.03, 0, 0); f.castShadow = true; el.add(f); }
+    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(featherG, thFeatherM); f.scale.set(1.1, 0.45, 1); f.position.set(0, -0.2 - k * 0.14, -0.12); f.rotation.set(0.25, 0, 0); f.castShadow = true; sh.add(f); }
+    const wr = new THREE.Group(); wr.position.y = -0.9; el.add(wr); joint(0.095, wr, 0); const claws = [];
+    for (let f = 0; f < 3; f++) { const fg = new THREE.Group(); fg.position.set((f - 1) * 0.065 * s, -0.04, 0.03); fg.rotation.z = (f - 1) * 0.14 * s; wr.add(fg); limb(0.05, 0.04, 0.2, fg);
+      const c = new THREE.Mesh(clawGeo, thClawM); c.position.y = -0.2; c.castShadow = true; fg.add(c); claws.push({ m: c, L: [0.62, 0.72, 0.55][f] }); }
     return { sh, el, wr, claws, s }; });
   // Schnabel (oben + unten)
   const bg = new THREE.ConeGeometry(0.06, 0.24, 10); bg.rotateX(Math.PI / 2); bg.translate(0, 0, 0.12);
@@ -29,7 +33,7 @@ const lerpA = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 // Pose: neck/belly/claw/beak 0..1 (Wachstum), arms: { up, spread, swipe, elbow } 0..1
 function poseTheri(o, opt = {}) { const { neck = 1, belly = 1, claw = 1, beak = 1, arms = {}, T = 0, vis = true } = opt; if (!vis) { poseDino(o, { vis: false }); return; }
   o.d.keys = TH_SMALL.map((k, i) => lerpA(k, TH_FULL[i], i >= 7 ? neck : belly));
-  poseDino(o, Object.assign({ T }, opt)); const nk = o.d.keys[o.d.keys.length - 1]; o.headG.position.set(0, nk[1], nk[0] - 0.1 * o.d.head.L);
+  poseDino(o, Object.assign({ T }, opt)); o.body.scale.set(1 + 0.012 * Math.sin(T * 1.6), 1 + 0.018 * Math.sin(T * 1.6), 1); const nk = o.d.keys[o.d.keys.length - 1]; o.headG.position.set(0, nk[1], nk[0] - 0.1 * o.d.head.L);
   const k6 = o.d.keys[6], k7 = o.d.keys[7]; const sy = lerp(k6[1], k7[1], 0.5) - 0.05, sz = lerp(k6[0], k7[0], 0.4), sw = lerp(k6[2], k7[2], 0.5) * 0.9;
   const { up = 0, spread = 0, swipe = 0, elbow = 0 } = arms; const br = Math.sin(T * 1.3) * 0.04;
   o.tArms.forEach(A => { A.sh.position.set(A.s * sw, sy, sz); let px = lerp(-0.35, -2.5, up), pz = A.s * (0.12 + spread * 1.25), el = lerp(-0.75, -0.25, Math.max(up, spread * 0.9)) + elbow;
@@ -51,9 +55,9 @@ function bigTree(x, z, h, seed, withBranch = false) { const g = new THREE.Group(
     for (let i = 0; i < 6; i++) leafBlob(g.branch, V(-1.2 - i * 0.38, 0.1 + r() * 0.3, (r() - 0.5) * 0.5), 0.42 + r() * 0.2, r); g.branch.rotation.z = -0.25; }
   return g; }
 const TREE = bigTree(0, 9, 8.5, 41, true);
-{ const r = rng(42); for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 90, z = 20 + r() * 50; if (Math.abs(x) < 12 && z < 48) continue; bigTree(x, z, 6 + r() * 5, 50 + i); } }
+// (Hintergrund-Vegetation: siehe world_part.js)
 // Mongolei-Karte (SVG)
 function mongolia(k, dot) { if (k <= 0) return; const s = back(k); const P = [[40, 120], [80, 80], [140, 70], [190, 40], [250, 55], [300, 35], [360, 60], [420, 70], [470, 110], [440, 140], [470, 170], [420, 190], [360, 200], [300, 230], [230, 225], [170, 200], [110, 190], [60, 165]];
   const d = 'M' + P.map(([x, y]) => `${x} ${y}`).join(' L') + ' Z';
-  svg.push(`<g transform="translate(540,1300) scale(${(1.25 * s).toFixed(3)}) translate(-255,-150)"><rect x="0" y="0" width="510" height="300" rx="30" fill="#e8d8a8" stroke="#000" stroke-width="7"/><path d="${d}" fill="#c89a5a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>` +
+  svg.push(`<g transform="translate(540,250) scale(${(0.78 * s).toFixed(3)}) translate(-255,-150)"><rect x="8" y="10" width="510" height="300" rx="30" fill="rgba(0,0,0,0.35)"/><rect x="0" y="0" width="510" height="300" rx="30" fill="#e9dcb4" stroke="#2a2218" stroke-width="7"/><path d="${d}" fill="#c89a5a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>` +
     (dot > 0 ? `<circle cx="250" cy="185" r="${(16 * back(dot)).toFixed(1)}" fill="#e8323c" stroke="#fff" stroke-width="5"/>` : '') + `<text x="255" y="285" text-anchor="middle" font-family="M" font-weight="900" font-size="34" fill="#fff" stroke="#000" stroke-width="7" paint-order="stroke">MONGOLEI</text></g>`); }
