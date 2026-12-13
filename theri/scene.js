@@ -700,7 +700,7 @@ const thHead = o => headW(o);
 const TB_KEYS = [[-6.9, -0.6, 0.04, 0.05], [-5.7, -0.38, 0.12, 0.16], [-4.4, -0.14, 0.23, 0.31], [-3.1, 0.06, 0.36, 0.48], [-1.8, 0.22, 0.52, 0.68], [-0.6, 0.32, 0.68, 0.88],
   [0.5, 0.28, 0.8, 1.06], [1.5, 0.22, 0.78, 1.02], [2.3, 0.38, 0.62, 0.78], [2.9, 0.78, 0.5, 0.58], [3.25, 1.12, 0.46, 0.52]];
 { const _p0 = paint, _r = new THREE.Color(0x7a3a2c); paint = function (c, sa, z, d) { _p0(c, sa, z, d); if (d.neckRed !== undefined && z > d.neckRed) c.lerp(_r, sm(d.neckRed, d.neckRed + 0.8, z) * sm(-0.5, 0.2, sa) * 0.85); }; }
-const TB = makeDino({ neckRed: 2.2, col: 0x76683f, col2: 0xddd0ae, col3: 0x4a3e2c, stripe: 1.7, bump: 2.2, keys: TB_KEYS,
+const TB = makeDino({ col: 0x7a3a2c, col2: 0xddd0ae, col3: 0x4e2219, stripe: 1.7, bump: 2.2, keys: TB_KEYS,
   head: { L: 1.95, W: 0.56, H: 0.84, sn: 0.04, jw: 0.56, pitch: 0.32, teeth: 12 }, leg: { l1: 1.5, l2: 1.38, l3: 0.78, foot: 0.21, r: 0.52 }, hipW: 0.66,
   arm: { x: 0.5, y: -0.45, z: 2.2, r: 0.07, l1: 0.24, l2: 0.19, thumb: 0.5 } });
 { // Kopf rotbraun mit hellem Unterkiefer, Brauenwülste, dicke Oberschenkel-Muskeln
