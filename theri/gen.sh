@@ -4,4 +4,4 @@ cd "$(dirname "$0")"; T=../trex/scene.js
 sed -i 's/bokeh.uniforms.aperture.value = 0.00022 \* clamp((11 - fd) \/ 5);/bokeh.uniforms.aperture.value = 0.00022 * clamp((11 - fd) \/ 5) * clamp(fd \/ 6) * BOK;/' scene.js
 sed -i 's/shots\[i\](T); scene.updateMatrixWorld(true);/shots[i](T); if (window.DBG) window.DBG(); scene.updateMatrixWorld(true);/' scene.js
 sed -i "s/u < 0.12 ? \`blur(\${((1 - u \/ 0.12) \* 7).toFixed(1)}px)\` : 'none'/u < 0.12 ? \`blur(\${((1 - u \/ 0.12) * 7).toFixed(1)}px) \${FILT}\` : FILT/" scene.js
-echo 'window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, tarbo, TREE, mood, stage, tbPts, thPts, VEG, hng: () => hideNearGrass(), LOOK: () => LOOK };' >> scene.js
+echo 'window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, TB, tarbo, TREE, mood, stage, tbPts, thPts, VEG, hng: () => hideNearGrass(), LOOK: () => LOOK };' >> scene.js

@@ -28,14 +28,14 @@ const C0 = V(5, 0, 16), PF = V(-2.0, 0, 13.6), YF = Math.PI - 0.15; // Drehort, 
 function grow(T) { return { s: lerp(0.32, 1, ease((T - S[1].start - 0.2) / 3.2)), claw: ease((T - WP(3, 'krallen')) / 1.6), neck: ease((T - WP(5, 'hals')) / 1.6), belly: ease((T - WP(7, 'bauch')) / 1.6), beak: ease((T - WP(7, 'schnabel')) / 1.0) }; }
 const TH_ = opt => { poseTheri(theri, Object.assign({ T: GT }, grow(GT), opt)); const p = theri.root.position, s = (opt.s ?? grow(GT).s); blobs[0].visible = true; blobs[0].position.set(p.x, 0.02, p.z); blobs[0].scale.set(4.2 * s, 6.5 * s, 1); blobs[0].rotation.z = -theri.root.rotation.y; };
 function walkTh(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || grow(GT).s; TH_(Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / (2.6 * s) * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0 }, opt)); return p; }
-function tarbo2(opt) { tarbo(opt); if (!rex.root.visible) return; const p = rex.root.position; blobs[1].visible = true; blobs[1].position.set(p.x, 0.02, p.z); blobs[1].scale.set(4, 8, 1); blobs[1].rotation.z = -rex.root.rotation.y; }
+function tarbo2(opt) { tarbo(opt); if (!TB.root.visible) return; const p = TB.root.position; blobs[1].visible = true; blobs[1].position.set(p.x, 0.02, p.z); blobs[1].scale.set(4, 8, 1); blobs[1].rotation.z = -TB.root.rotation.y; }
 function walkTb(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); tarbo2(Object.assign({ pos: p, yaw: yawTo(a, b), phase: a.distanceTo(p) / 3.2 * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0, T: GT }, opt)); return p; }
 // Eckpunkte der Tiere (für den Bildausschnitt)
 function thPts() { const o = theri; o.root.updateMatrixWorld(true); const k = o.d.keys; const P = [o.torso.localToWorld(V(0, k[0][1], k[0][0])), headW(o), snoutW(o), o.torso.localToWorld(V(0, k[5][1] + k[5][3], k[5][0])), o.torso.localToWorld(V(0, k[5][1] - k[5][3], k[5][0])), clawTip(o, 1, 1), clawTip(o, -1, 1)];
   o.legs.forEach(l => P.push(l.ft.getWorldPosition(V(0, 0, 0)).setY(0))); return P; }
 const _bx = new THREE.Box3();
-function tbPts() { rex.root.updateMatrixWorld(true); _bx.makeEmpty(); const _t = new THREE.Box3();
-  const walk = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bx.union(_t); } o.children.forEach(walk); }; walk(rex.root);
+function tbPts() { TB.root.updateMatrixWorld(true); _bx.makeEmpty(); const _t = new THREE.Box3();
+  const walk = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bx.union(_t); } o.children.forEach(walk); }; walk(TB.root);
   const a = _bx.min, b = _bx.max; const P = []; for (const x of [a.x, b.x]) for (const y of [Math.max(0, a.y), b.y]) for (const z of [a.z, b.z]) P.push(V(x, y, z)); return P; }
 // Kamera so weit zurücksetzen, dass alle Punkte ins Motiv-Band passen; dir = Richtung vom Motiv zur Kamera
 window.SUBJ = []; function frame(pts, dir, fov = 40, pad = 1.08, band = BAND) { SUBJ = pts; dir = dir.clone().normalize(); const c = new THREE.Box3().setFromPoints(pts).getCenter(V(0, 0, 0)); camera.fov = fov; camera.updateProjectionMatrix();
@@ -50,8 +50,8 @@ function headPts() { const o = theri; const k = o.d.keys, n = k[k.length - 3]; r
 const shoot = (f, fov = 40) => { cam(f.pos, f.look, fov); sky.position.copy(camera.position); };
 const dirA = (yaw, pitch) => V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
 const ICON_Y = 760;
-function hideAll() { poseDino(theri, { vis: false }); rex.root.visible = false; TREE.branch.rotation.z = -0.25; blobs.forEach(b => b.visible = false); }
-function resetWorld() { rex.root.visible = false; ui = []; svg = []; badge.style.display = 'none'; cta.style.display = 'none'; FILT = 'none'; BOK = 1; }
+function hideAll() { poseDino(theri, { vis: false }); TB.root.visible = false; rex.root.visible = false; TREE.branch.rotation.z = -0.25; blobs.forEach(b => b.visible = false); }
+function resetWorld() { TB.root.visible = false; rex.root.visible = false; ui = []; svg = []; badge.style.display = 'none'; cta.style.display = 'none'; FILT = 'none'; BOK = 1; }
 function stage(i, T, md = 'day') { era('eu'); G.eu.visible = false; ground.material.map = floorTex; mood(md); sunAt3(C0.clone().lerp(PF, 0.5), 24); ground.visible = sky.visible = true; world.visible = false; GRASS.visible = false; scene.background = null; scene.fog.near = 35; scene.fog.far = 420; hideAll(); SUBJ = []; }
 const sh = (i, T, d) => ease(clamp((T - S[i].start) / (d || (S[i].end - S[i].start + 0.4)))); // Fortschritt im Satz (für ruhige Kamerafahrten)
 const shots = [
@@ -59,7 +59,7 @@ const shots = [
   (T) => { stage(0, T); badge.style.display = T < 2.6 ? 'block' : 'none'; const tT = WP(0, 'tarbosaurus'); TH_({ pos: C0, yaw: 0.9, head: 0.5 + 0.15 * Math.sin(T * 2), jaw: 0.1 * Math.max(0, Math.sin(T * 5)) });
     const k = ease(clamp((T - tT + 0.8) / 2.2)); walkTb(C0.clone().add(V(-17, 0, -11)), C0.clone().add(V(-8, 0, -5)), k, { jaw: k >= 1 ? 0.5 : 0.1 });
     shoot(frame([...thPts(), ...(T > tT - 1 ? tbPts() : [])], dirA(0.25 + 0.1 * sh(0, T), 0.16)));
-    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); if (rex.root.visible) label3('COUSIN VOM T-REX', rex.root.position.clone().add(V(0, 5, 0)), kk(T, 0, 'cousin'), 0, -90); },
+    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); if (TB.root.visible) label3('COUSIN VOM T-REX', TB.root.position.clone().add(V(0, 5, 0)), kk(T, 0, 'cousin'), 0, -90); },
   // 1: wächst auf 10 Meter, schwer wie ein Elefant – Kamera tief, seitlich
   (T) => { stage(1, T); TH_({ pos: C0, yaw: 1.25, head: 0.1 }); shoot(frame(thPts(), dirA(0.55 - 0.15 * sh(1, T), 0.08), 40, 1.1));
     const g = grow(T); measureV(C0.clone().add(V(-4.2 * g.s, 0.15, 1.4)), C0.clone().add(V(4.2 * g.s, 0.15, -0.6)), 0, '');

@@ -44,11 +44,29 @@ function poseTheri(o, opt = {}) { const { neck = 1, belly = 1, claw = 1, beak = 
 const clawTip = (o, side = 1, f = 1) => { o.root.updateMatrixWorld(true); const A = o.tArms[side > 0 ? 1 : 0]; return A.claws[f].m.localToWorld(V(0, -0.85, 0.45)); };
 const thHead = o => headW(o);
 // ---------- Tarbosaurus = T-Rex-Modell der Basis ----------
-function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.82, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = vis; if (!vis) return; rex.root.position.copy(pos); rex.root.rotation.set(0, yaw, roll); rex.root.scale.setScalar(s); poseRex(rex, { t: T, phase, amp, head, jaw }); rexGround(); }
-// Füße exakt auf den Boden setzen (tiefster Fußpunkt = y 0)
-const _rb = new THREE.Box3(); let _rexFeet = null;
-function rexGround() { if (!_rexFeet) { _rexFeet = []; rex.legs.forEach(l => l.ankle.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _rexFeet.push(o); } })); }
-  rex.root.position.y = 0; rex.root.updateMatrixWorld(true); let mn = 1e9; for (const o of _rexFeet) { _rb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); mn = Math.min(mn, _rb.min.y); } rex.root.position.y = rex.root.position.y - mn + 0.02; rex.root.updateMatrixWorld(true); }
+// ---------- Tarbosaurus (gleicher Baukasten wie der Therizinosaurus): T-Rex-Silhouette ----------
+const TB_KEYS = [[-6.9, -0.6, 0.04, 0.05], [-5.7, -0.38, 0.12, 0.16], [-4.4, -0.14, 0.23, 0.31], [-3.1, 0.06, 0.36, 0.48], [-1.8, 0.22, 0.52, 0.68], [-0.6, 0.32, 0.68, 0.88],
+  [0.5, 0.28, 0.8, 1.06], [1.5, 0.22, 0.78, 1.02], [2.3, 0.38, 0.62, 0.78], [2.9, 0.78, 0.5, 0.58], [3.25, 1.12, 0.46, 0.52]];
+{ const _p0 = paint, _r = new THREE.Color(0x7a3a2c); paint = function (c, sa, z, d) { _p0(c, sa, z, d); if (d.neckRed !== undefined && z > d.neckRed) c.lerp(_r, sm(d.neckRed, d.neckRed + 0.8, z) * sm(-0.5, 0.2, sa) * 0.85); }; }
+const TB = makeDino({ neckRed: 2.2, col: 0x76683f, col2: 0xddd0ae, col3: 0x4a3e2c, stripe: 1.7, bump: 2.2, keys: TB_KEYS,
+  head: { L: 1.95, W: 0.56, H: 0.84, sn: 0.04, jw: 0.56, pitch: 0.32, teeth: 12 }, leg: { l1: 1.5, l2: 1.38, l3: 0.78, foot: 0.21, r: 0.52 }, hipW: 0.66,
+  arm: { x: 0.5, y: -0.45, z: 2.2, r: 0.07, l1: 0.24, l2: 0.19, thumb: 0.5 } });
+{ // Kopf rotbraun mit hellem Unterkiefer, Brauenwülste, dicke Oberschenkel-Muskeln
+  const red = new THREE.Color(0x7a3a2c), dred = new THREE.Color(0x4e2219), c = new THREE.Color();
+  TB.headG.traverse(m => { if (!m.isMesh || m.material !== TB.mat) return; const col = m.geometry.attributes.color, n = m.geometry.attributes.normal; if (!col) return; const lower = TB.jaw.children.includes(m) || m.parent === TB.jaw;
+    for (let i = 0; i < col.count; i++) { c.setRGB(col.getX(i), col.getY(i), col.getZ(i)); const ny = n ? n.getY(i) : 0.5; if (c.r > c.g * 1.6 && c.b > c.g * 0.7) continue; // Mundinneres bleibt
+      const k = lower ? clamp((ny + 0.2) / 0.8) * 0.7 : clamp((ny + 0.55) / 0.9); c.lerp(red.clone().lerp(dred, 0.5 + 0.5 * Math.sin(i * 0.37)), k * 0.85); col.setXYZ(i, c.r, c.g, c.b); } col.needsUpdate = true; });
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), TB.mat); b.geometry = new THREE.SphereGeometry(1, 12, 8); paintGeo(b.geometry, TB.d, 0.9); b.scale.set(0.1, 0.06, 0.26); b.position.set(s * 0.36, 0.6, 0.36); b.rotation.y = s * 0.2; TB.headG.add(b);
+    const col = b.geometry.attributes.color; for (let i = 0; i < col.count; i++) col.setXYZ(i, dred.r, dred.g, dred.b); }
+  TB.legs.forEach(l => { const th = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), TB.mat); th.geometry = new THREE.SphereGeometry(1, 18, 12); paintGeo(th.geometry, TB.d, 0.5); th.scale.set(0.5, 0.95, 0.85); th.position.set(l.s * 0.08, -0.35, 0.12); th.castShadow = true; l.hip.add(th);
+    const calf = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), TB.mat); calf.geometry = new THREE.SphereGeometry(1, 14, 10); paintGeo(calf.geometry, TB.d, 0.3); calf.scale.set(0.27, 0.55, 0.3); calf.position.set(0, -0.45, -0.1); calf.castShadow = true; l.kn.add(calf); });
+  TB.root.traverse(m => { if (m.isMesh) m.frustumCulled = false; }); }
+const _rb = new THREE.Box3(); let _tbFeet = null;
+function tbGround() { if (!_tbFeet) { _tbFeet = []; TB.legs.forEach(l => l.ft.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _tbFeet.push(o); } })); }
+  TB.root.position.y = 0; TB.root.updateMatrixWorld(true); let mn = 1e9; for (const o of _tbFeet) { _rb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); mn = Math.min(mn, _rb.min.y); } TB.root.position.y = -mn + 0.01; TB.root.updateMatrixWorld(true); }
+function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.9, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = false; if (!vis) { poseDino(TB, { vis: false }); return; }
+  poseDino(TB, { pos, yaw, s, walk: phase, amp, head: head + 0.04 * Math.sin(T * 0.7), headY: 0.06 * Math.sin(T * 0.5), jaw: jaw + 0.03 * Math.max(0, Math.sin(T * 1.6)), T, roll });
+  TB.body.scale.set(1 + 0.01 * Math.sin(T * 1.6), 1 + 0.015 * Math.sin(T * 1.6), 1); tbGround(); }
 // ---------- Laubbaum mit absenkbarem Ast ----------
 const barkM = M(0x5a4636, { roughness: 1, bumpMap: scaleTex, bumpScale: 2 }), leafA = M(0x3e6a2a, { roughness: 0.8, flatShading: true }), leafB = M(0x5a8a32, { roughness: 0.8, flatShading: true });
 function leafBlob(parent, p, s, r) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), r() < 0.5 ? leafA : leafB); m.position.copy(p); m.scale.set(s * (1 + r() * 0.4), s * (0.7 + r() * 0.3), s * (1 + r() * 0.4)); m.castShadow = true; parent.add(m); return m; }

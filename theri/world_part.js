@@ -68,7 +68,7 @@ const rim = new THREE.DirectionalLight(0xfff0d8, 1.1); scene.add(rim, rim.target
 { const _h = hideNearGrass, Z = new THREE.Matrix4().makeScale(0, 0, 0), seg = new THREE.Line3(), cp = V(0, 0, 0);
   hideNearGrass = function () { _h(); const c = camera.position, L = LOOK; const back = L.clone().sub(c).setY(0).normalize(); rim.position.copy(L).add(back.multiplyScalar(30)).add(V(0, 14, 0)); rim.target.position.copy(L);
     const tg = (window.SUBJ && SUBJ.length ? SUBJ : [L]).filter((_, i, a) => a.length <= 10 || i % Math.ceil(a.length / 10) === 0); const q = V(0, 0, 0);
-    for (const v of VEG) { const dc = Math.hypot(v.x - c.x, v.z - c.z); const DL = Math.hypot(L.x - c.x, L.z - c.z); let block = dc < Math.max(v.r + 2.5, 0.3 * DL) || (v.h < 7 && dc < 0.62 * DL && dc > 0 && V(v.x - c.x, 0, v.z - c.z).normalize().dot(V(L.x - c.x, 0, L.z - c.z).normalize()) > 0.8);
+    for (const v of VEG) { const dc = Math.hypot(v.x - c.x, v.z - c.z); const DL = Math.hypot(L.x - c.x, L.z - c.z); let block = dc < Math.max(v.r + 2.5, 0.3 * DL) || (v.h < 7 && dc < 0.8 * DL && dc > 0 && V(v.x - c.x, 0, v.z - c.z).normalize().dot(V(L.x - c.x, 0, L.z - c.z).normalize()) > 0.6);
       for (let j = 0; j < tg.length && !block; j++) { const p = tg[j], D = c.distanceTo(p); for (let t = 0.02; t < 0.97; t += 0.6 / Math.max(D, 1)) { q.copy(c).lerp(p, t); if (q.y < v.h + 0.4 && Math.hypot(q.x - v.x, q.z - v.z) < v.r + 0.35) { block = true; break; } } }
       v.o.visible = !block; }
     const FR2 = Math.max(22, (0.3 * Math.hypot(L.x - c.x, L.z - c.z)) ** 2); const hid = FERNS.userData.hid || (FERNS.userData.hid = new Set()), now = new Set(); FERNS.userData.base.forEach((m, i) => { const e = m.elements, dx = e[12] - c.x, dz = e[14] - c.z; if (dx * dx + dz * dz < FR2) now.add(i); });

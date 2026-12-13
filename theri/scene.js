@@ -696,11 +696,29 @@ function poseTheri(o, opt = {}) { const { neck = 1, belly = 1, claw = 1, beak = 
 const clawTip = (o, side = 1, f = 1) => { o.root.updateMatrixWorld(true); const A = o.tArms[side > 0 ? 1 : 0]; return A.claws[f].m.localToWorld(V(0, -0.85, 0.45)); };
 const thHead = o => headW(o);
 // ---------- Tarbosaurus = T-Rex-Modell der Basis ----------
-function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.82, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = vis; if (!vis) return; rex.root.position.copy(pos); rex.root.rotation.set(0, yaw, roll); rex.root.scale.setScalar(s); poseRex(rex, { t: T, phase, amp, head, jaw }); rexGround(); }
-// Füße exakt auf den Boden setzen (tiefster Fußpunkt = y 0)
-const _rb = new THREE.Box3(); let _rexFeet = null;
-function rexGround() { if (!_rexFeet) { _rexFeet = []; rex.legs.forEach(l => l.ankle.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _rexFeet.push(o); } })); }
-  rex.root.position.y = 0; rex.root.updateMatrixWorld(true); let mn = 1e9; for (const o of _rexFeet) { _rb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); mn = Math.min(mn, _rb.min.y); } rex.root.position.y = rex.root.position.y - mn + 0.02; rex.root.updateMatrixWorld(true); }
+// ---------- Tarbosaurus (gleicher Baukasten wie der Therizinosaurus): T-Rex-Silhouette ----------
+const TB_KEYS = [[-6.9, -0.6, 0.04, 0.05], [-5.7, -0.38, 0.12, 0.16], [-4.4, -0.14, 0.23, 0.31], [-3.1, 0.06, 0.36, 0.48], [-1.8, 0.22, 0.52, 0.68], [-0.6, 0.32, 0.68, 0.88],
+  [0.5, 0.28, 0.8, 1.06], [1.5, 0.22, 0.78, 1.02], [2.3, 0.38, 0.62, 0.78], [2.9, 0.78, 0.5, 0.58], [3.25, 1.12, 0.46, 0.52]];
+{ const _p0 = paint, _r = new THREE.Color(0x7a3a2c); paint = function (c, sa, z, d) { _p0(c, sa, z, d); if (d.neckRed !== undefined && z > d.neckRed) c.lerp(_r, sm(d.neckRed, d.neckRed + 0.8, z) * sm(-0.5, 0.2, sa) * 0.85); }; }
+const TB = makeDino({ neckRed: 2.2, col: 0x76683f, col2: 0xddd0ae, col3: 0x4a3e2c, stripe: 1.7, bump: 2.2, keys: TB_KEYS,
+  head: { L: 1.95, W: 0.56, H: 0.84, sn: 0.04, jw: 0.56, pitch: 0.32, teeth: 12 }, leg: { l1: 1.5, l2: 1.38, l3: 0.78, foot: 0.21, r: 0.52 }, hipW: 0.66,
+  arm: { x: 0.5, y: -0.45, z: 2.2, r: 0.07, l1: 0.24, l2: 0.19, thumb: 0.5 } });
+{ // Kopf rotbraun mit hellem Unterkiefer, Brauenwülste, dicke Oberschenkel-Muskeln
+  const red = new THREE.Color(0x7a3a2c), dred = new THREE.Color(0x4e2219), c = new THREE.Color();
+  TB.headG.traverse(m => { if (!m.isMesh || m.material !== TB.mat) return; const col = m.geometry.attributes.color, n = m.geometry.attributes.normal; if (!col) return; const lower = TB.jaw.children.includes(m) || m.parent === TB.jaw;
+    for (let i = 0; i < col.count; i++) { c.setRGB(col.getX(i), col.getY(i), col.getZ(i)); const ny = n ? n.getY(i) : 0.5; if (c.r > c.g * 1.6 && c.b > c.g * 0.7) continue; // Mundinneres bleibt
+      const k = lower ? clamp((ny + 0.2) / 0.8) * 0.7 : clamp((ny + 0.55) / 0.9); c.lerp(red.clone().lerp(dred, 0.5 + 0.5 * Math.sin(i * 0.37)), k * 0.85); col.setXYZ(i, c.r, c.g, c.b); } col.needsUpdate = true; });
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), TB.mat); b.geometry = new THREE.SphereGeometry(1, 12, 8); paintGeo(b.geometry, TB.d, 0.9); b.scale.set(0.1, 0.06, 0.26); b.position.set(s * 0.36, 0.6, 0.36); b.rotation.y = s * 0.2; TB.headG.add(b);
+    const col = b.geometry.attributes.color; for (let i = 0; i < col.count; i++) col.setXYZ(i, dred.r, dred.g, dred.b); }
+  TB.legs.forEach(l => { const th = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), TB.mat); th.geometry = new THREE.SphereGeometry(1, 18, 12); paintGeo(th.geometry, TB.d, 0.5); th.scale.set(0.5, 0.95, 0.85); th.position.set(l.s * 0.08, -0.35, 0.12); th.castShadow = true; l.hip.add(th);
+    const calf = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), TB.mat); calf.geometry = new THREE.SphereGeometry(1, 14, 10); paintGeo(calf.geometry, TB.d, 0.3); calf.scale.set(0.27, 0.55, 0.3); calf.position.set(0, -0.45, -0.1); calf.castShadow = true; l.kn.add(calf); });
+  TB.root.traverse(m => { if (m.isMesh) m.frustumCulled = false; }); }
+const _rb = new THREE.Box3(); let _tbFeet = null;
+function tbGround() { if (!_tbFeet) { _tbFeet = []; TB.legs.forEach(l => l.ft.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _tbFeet.push(o); } })); }
+  TB.root.position.y = 0; TB.root.updateMatrixWorld(true); let mn = 1e9; for (const o of _tbFeet) { _rb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); mn = Math.min(mn, _rb.min.y); } TB.root.position.y = -mn + 0.01; TB.root.updateMatrixWorld(true); }
+function tarbo({ pos = V(0, 0, 0), yaw = 0, s = 0.9, phase = 0, amp = 0, head = 0, jaw = 0.05, T = 0, vis = true, roll = 0 } = {}) { rex.root.visible = false; if (!vis) { poseDino(TB, { vis: false }); return; }
+  poseDino(TB, { pos, yaw, s, walk: phase, amp, head: head + 0.04 * Math.sin(T * 0.7), headY: 0.06 * Math.sin(T * 0.5), jaw: jaw + 0.03 * Math.max(0, Math.sin(T * 1.6)), T, roll });
+  TB.body.scale.set(1 + 0.01 * Math.sin(T * 1.6), 1 + 0.015 * Math.sin(T * 1.6), 1); tbGround(); }
 // ---------- Laubbaum mit absenkbarem Ast ----------
 const barkM = M(0x5a4636, { roughness: 1, bumpMap: scaleTex, bumpScale: 2 }), leafA = M(0x3e6a2a, { roughness: 0.8, flatShading: true }), leafB = M(0x5a8a32, { roughness: 0.8, flatShading: true });
 function leafBlob(parent, p, s, r) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), r() < 0.5 ? leafA : leafB); m.position.copy(p); m.scale.set(s * (1 + r() * 0.4), s * (0.7 + r() * 0.3), s * (1 + r() * 0.4)); m.castShadow = true; parent.add(m); return m; }
@@ -787,7 +805,7 @@ const rim = new THREE.DirectionalLight(0xfff0d8, 1.1); scene.add(rim, rim.target
 { const _h = hideNearGrass, Z = new THREE.Matrix4().makeScale(0, 0, 0), seg = new THREE.Line3(), cp = V(0, 0, 0);
   hideNearGrass = function () { _h(); const c = camera.position, L = LOOK; const back = L.clone().sub(c).setY(0).normalize(); rim.position.copy(L).add(back.multiplyScalar(30)).add(V(0, 14, 0)); rim.target.position.copy(L);
     const tg = (window.SUBJ && SUBJ.length ? SUBJ : [L]).filter((_, i, a) => a.length <= 10 || i % Math.ceil(a.length / 10) === 0); const q = V(0, 0, 0);
-    for (const v of VEG) { const dc = Math.hypot(v.x - c.x, v.z - c.z); const DL = Math.hypot(L.x - c.x, L.z - c.z); let block = dc < Math.max(v.r + 2.5, 0.3 * DL) || (v.h < 7 && dc < 0.62 * DL && dc > 0 && V(v.x - c.x, 0, v.z - c.z).normalize().dot(V(L.x - c.x, 0, L.z - c.z).normalize()) > 0.8);
+    for (const v of VEG) { const dc = Math.hypot(v.x - c.x, v.z - c.z); const DL = Math.hypot(L.x - c.x, L.z - c.z); let block = dc < Math.max(v.r + 2.5, 0.3 * DL) || (v.h < 7 && dc < 0.8 * DL && dc > 0 && V(v.x - c.x, 0, v.z - c.z).normalize().dot(V(L.x - c.x, 0, L.z - c.z).normalize()) > 0.6);
       for (let j = 0; j < tg.length && !block; j++) { const p = tg[j], D = c.distanceTo(p); for (let t = 0.02; t < 0.97; t += 0.6 / Math.max(D, 1)) { q.copy(c).lerp(p, t); if (q.y < v.h + 0.4 && Math.hypot(q.x - v.x, q.z - v.z) < v.r + 0.35) { block = true; break; } } }
       v.o.visible = !block; }
     const FR2 = Math.max(22, (0.3 * Math.hypot(L.x - c.x, L.z - c.z)) ** 2); const hid = FERNS.userData.hid || (FERNS.userData.hid = new Set()), now = new Set(); FERNS.userData.base.forEach((m, i) => { const e = m.elements, dx = e[12] - c.x, dz = e[14] - c.z; if (dx * dx + dz * dz < FR2) now.add(i); });
@@ -859,14 +877,14 @@ const C0 = V(5, 0, 16), PF = V(-2.0, 0, 13.6), YF = Math.PI - 0.15; // Drehort, 
 function grow(T) { return { s: lerp(0.32, 1, ease((T - S[1].start - 0.2) / 3.2)), claw: ease((T - WP(3, 'krallen')) / 1.6), neck: ease((T - WP(5, 'hals')) / 1.6), belly: ease((T - WP(7, 'bauch')) / 1.6), beak: ease((T - WP(7, 'schnabel')) / 1.0) }; }
 const TH_ = opt => { poseTheri(theri, Object.assign({ T: GT }, grow(GT), opt)); const p = theri.root.position, s = (opt.s ?? grow(GT).s); blobs[0].visible = true; blobs[0].position.set(p.x, 0.02, p.z); blobs[0].scale.set(4.2 * s, 6.5 * s, 1); blobs[0].rotation.z = -theri.root.rotation.y; };
 function walkTh(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); const s = opt.s || grow(GT).s; TH_(Object.assign({ pos: p, yaw: yawTo(a, b), walk: a.distanceTo(p) / (2.6 * s) * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0 }, opt)); return p; }
-function tarbo2(opt) { tarbo(opt); if (!rex.root.visible) return; const p = rex.root.position; blobs[1].visible = true; blobs[1].position.set(p.x, 0.02, p.z); blobs[1].scale.set(4, 8, 1); blobs[1].rotation.z = -rex.root.rotation.y; }
+function tarbo2(opt) { tarbo(opt); if (!TB.root.visible) return; const p = TB.root.position; blobs[1].visible = true; blobs[1].position.set(p.x, 0.02, p.z); blobs[1].scale.set(4, 8, 1); blobs[1].rotation.z = -TB.root.rotation.y; }
 function walkTb(a, b, k, opt = {}) { const p = a.clone().lerp(b, clamp(k)); tarbo2(Object.assign({ pos: p, yaw: yawTo(a, b), phase: a.distanceTo(p) / 3.2 * Math.PI * 2, amp: k > 0 && k < 1 ? 1 : 0, T: GT }, opt)); return p; }
 // Eckpunkte der Tiere (für den Bildausschnitt)
 function thPts() { const o = theri; o.root.updateMatrixWorld(true); const k = o.d.keys; const P = [o.torso.localToWorld(V(0, k[0][1], k[0][0])), headW(o), snoutW(o), o.torso.localToWorld(V(0, k[5][1] + k[5][3], k[5][0])), o.torso.localToWorld(V(0, k[5][1] - k[5][3], k[5][0])), clawTip(o, 1, 1), clawTip(o, -1, 1)];
   o.legs.forEach(l => P.push(l.ft.getWorldPosition(V(0, 0, 0)).setY(0))); return P; }
 const _bx = new THREE.Box3();
-function tbPts() { rex.root.updateMatrixWorld(true); _bx.makeEmpty(); const _t = new THREE.Box3();
-  const walk = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bx.union(_t); } o.children.forEach(walk); }; walk(rex.root);
+function tbPts() { TB.root.updateMatrixWorld(true); _bx.makeEmpty(); const _t = new THREE.Box3();
+  const walk = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); _bx.union(_t); } o.children.forEach(walk); }; walk(TB.root);
   const a = _bx.min, b = _bx.max; const P = []; for (const x of [a.x, b.x]) for (const y of [Math.max(0, a.y), b.y]) for (const z of [a.z, b.z]) P.push(V(x, y, z)); return P; }
 // Kamera so weit zurücksetzen, dass alle Punkte ins Motiv-Band passen; dir = Richtung vom Motiv zur Kamera
 window.SUBJ = []; function frame(pts, dir, fov = 40, pad = 1.08, band = BAND) { SUBJ = pts; dir = dir.clone().normalize(); const c = new THREE.Box3().setFromPoints(pts).getCenter(V(0, 0, 0)); camera.fov = fov; camera.updateProjectionMatrix();
@@ -881,8 +899,8 @@ function headPts() { const o = theri; const k = o.d.keys, n = k[k.length - 3]; r
 const shoot = (f, fov = 40) => { cam(f.pos, f.look, fov); sky.position.copy(camera.position); };
 const dirA = (yaw, pitch) => V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
 const ICON_Y = 760;
-function hideAll() { poseDino(theri, { vis: false }); rex.root.visible = false; TREE.branch.rotation.z = -0.25; blobs.forEach(b => b.visible = false); }
-function resetWorld() { rex.root.visible = false; ui = []; svg = []; badge.style.display = 'none'; cta.style.display = 'none'; FILT = 'none'; BOK = 1; }
+function hideAll() { poseDino(theri, { vis: false }); TB.root.visible = false; rex.root.visible = false; TREE.branch.rotation.z = -0.25; blobs.forEach(b => b.visible = false); }
+function resetWorld() { TB.root.visible = false; rex.root.visible = false; ui = []; svg = []; badge.style.display = 'none'; cta.style.display = 'none'; FILT = 'none'; BOK = 1; }
 function stage(i, T, md = 'day') { era('eu'); G.eu.visible = false; ground.material.map = floorTex; mood(md); sunAt3(C0.clone().lerp(PF, 0.5), 24); ground.visible = sky.visible = true; world.visible = false; GRASS.visible = false; scene.background = null; scene.fog.near = 35; scene.fog.far = 420; hideAll(); SUBJ = []; }
 const sh = (i, T, d) => ease(clamp((T - S[i].start) / (d || (S[i].end - S[i].start + 0.4)))); // Fortschritt im Satz (für ruhige Kamerafahrten)
 const shots = [
@@ -890,7 +908,7 @@ const shots = [
   (T) => { stage(0, T); badge.style.display = T < 2.6 ? 'block' : 'none'; const tT = WP(0, 'tarbosaurus'); TH_({ pos: C0, yaw: 0.9, head: 0.5 + 0.15 * Math.sin(T * 2), jaw: 0.1 * Math.max(0, Math.sin(T * 5)) });
     const k = ease(clamp((T - tT + 0.8) / 2.2)); walkTb(C0.clone().add(V(-17, 0, -11)), C0.clone().add(V(-8, 0, -5)), k, { jaw: k >= 1 ? 0.5 : 0.1 });
     shoot(frame([...thPts(), ...(T > tT - 1 ? tbPts() : [])], dirA(0.25 + 0.1 * sh(0, T), 0.16)));
-    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); if (rex.root.visible) label3('COUSIN VOM T-REX', rex.root.position.clone().add(V(0, 5, 0)), kk(T, 0, 'cousin'), 0, -90); },
+    chip('🌿 PFLANZENFRESSER', 540, 470, kk(T, 0, 'pflanzenfresser'), '#2fbf5b'); chip('🦖 TARBOSAURUS', 540, 560, kk(T, 0, 'tarbosaurus'), '#e8483b'); if (TB.root.visible) label3('COUSIN VOM T-REX', TB.root.position.clone().add(V(0, 5, 0)), kk(T, 0, 'cousin'), 0, -90); },
   // 1: wächst auf 10 Meter, schwer wie ein Elefant – Kamera tief, seitlich
   (T) => { stage(1, T); TH_({ pos: C0, yaw: 1.25, head: 0.1 }); shoot(frame(thPts(), dirA(0.55 - 0.15 * sh(1, T), 0.08), 40, 1.1));
     const g = grow(T); measureV(C0.clone().add(V(-4.2 * g.s, 0.15, 1.4)), C0.clone().add(V(4.2 * g.s, 0.15, -0.6)), 0, '');
@@ -972,4 +990,4 @@ window.renderAt = (T) => {
 await document.fonts.load('900 50px M'); await document.fonts.load('50px "Noto Color Emoji"');
 window.renderAt(0.5); window.READY = true;
 window.STATS = () => { let tris = 0, verts = 0, meshes = 0; const seen = new Set(); rex.root.traverse(o => { if (o.isMesh && !(o.material && o.material.side === THREE.BackSide)) { meshes++; const g = o.geometry; const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n * (o.isInstancedMesh ? o.count : 1); if (!seen.has(g)) { seen.add(g); verts += g.attributes.position.count * (o.isInstancedMesh ? o.count : 1); } } }); return { meshes, tris: Math.round(tris), verts }; };
-window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, tarbo, TREE, mood, stage, tbPts, thPts, VEG, hng: () => hideNearGrass(), LOOK: () => LOOK };
+window.__ = { V, scene, camera, cam, cm, poseTheri, poseDino, theri, rex, TB, tarbo, TREE, mood, stage, tbPts, thPts, VEG, hng: () => hideNearGrass(), LOOK: () => LOOK };
