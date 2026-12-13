@@ -710,8 +710,37 @@ const TB = makeDino({ col: 0x7a3a2c, col2: 0xddd0ae, col3: 0x4e2219, stripe: 1.7
       const k = lower ? clamp((ny + 0.2) / 0.8) * 0.7 : clamp((ny + 0.55) / 0.9); c.lerp(red.clone().lerp(dred, 0.5 + 0.5 * Math.sin(i * 0.37)), k * 0.85); col.setXYZ(i, c.r, c.g, c.b); } col.needsUpdate = true; });
   for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), TB.mat); b.geometry = new THREE.SphereGeometry(1, 12, 8); paintGeo(b.geometry, TB.d, 0.9); b.scale.set(0.1, 0.06, 0.26); b.position.set(s * 0.36, 0.6, 0.36); b.rotation.y = s * 0.2; TB.headG.add(b);
     const col = b.geometry.attributes.color; for (let i = 0; i < col.count; i++) col.setXYZ(i, dred.r, dred.g, dred.b); }
-  TB.legs.forEach(l => { const th = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), TB.mat); th.geometry = new THREE.SphereGeometry(1, 18, 12); paintGeo(th.geometry, TB.d, 0.5); th.scale.set(0.5, 0.95, 0.85); th.position.set(l.s * 0.08, -0.35, 0.12); th.castShadow = true; l.hip.add(th);
-    const calf = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), TB.mat); calf.geometry = new THREE.SphereGeometry(1, 14, 10); paintGeo(calf.geometry, TB.d, 0.3); calf.scale.set(0.27, 0.55, 0.3); calf.position.set(0, -0.45, -0.1); calf.castShadow = true; l.kn.add(calf); });
+  TB.legs.forEach(l => { const th = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), TB.mat); th.geometry = new THREE.SphereGeometry(1, 18, 12); paintGeo(th.geometry, TB.d, 0.5); th.scale.set(0.62, 1.02, 0.98); th.position.set(l.s * 0.1, -0.38, 0.14); th.castShadow = true; l.hip.add(th);
+    const calf = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), TB.mat); calf.geometry = new THREE.SphereGeometry(1, 14, 10); paintGeo(calf.geometry, TB.d, 0.3); calf.scale.set(0.32, 0.6, 0.36); calf.position.set(0, -0.45, -0.1); calf.castShadow = true; l.kn.add(calf); });
+  // Muskeln + Gesichtsstruktur (Low-Poly-Wülste)
+  const KZ0 = TB.d.keys[0][0], KZ1 = TB.d.keys[TB.d.keys.length - 1][0], kAt = z => samp(TB.d.keys, clamp((z - KZ0) / (KZ1 - KZ0)));
+  const blob = (parent, p, sc, rot = [0, 0, 0], shade = 1, det = 1) => { const g = new THREE.IcosahedronGeometry(1, det); let sa;
+    if (parent === TB.torso) { const k = kAt(p[2]); sa = clamp((p[1] - k[1]) / k[3] + 0.3, -1, 1); } else if (parent === TB.jaw) sa = 0.3; else sa = clamp(p[1] / (headProfD(TB.d.head, true, clamp(p[2] / TB.d.head.L)).top + 1e-3), -1, 1);
+    paint(CC, sa, p[2], TB.d); const c0 = CC.clone().multiplyScalar(shade); const n = g.attributes.position.count, cc = new Float32Array(n * 3); for (let i = 0; i < n; i++) cc.set([c0.r, c0.g, c0.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+    const m = new THREE.Mesh(g, TB.mat); m.position.set(...p); m.scale.set(...sc); m.rotation.set(...rot); m.castShadow = true; parent.add(m); return m; };
+  const H = TB.d.head, hp = t => headProfD(H, true, t);
+  for (const s of [-1, 1]) {
+    // Körper: Schulter, Brust, Hals-Stränge, Schwanzmuskel (Caudofemoralis), Rippen-Andeutung
+    blob(TB.torso, [s * 0.42, 0.42, 1.95], [0.26, 0.36, 0.46], [0.3, 0, s * 0.3], 1, 2);
+    blob(TB.torso, [s * 0.3, -0.05, 2.2], [0.3, 0.42, 0.4], [0.2, 0, 0], 1, 2);
+    blob(TB.torso, [s * 0.3, 0.85, 2.75], [0.2, 0.25, 0.6], [-0.9, 0, s * 0.15], 1, 2);
+    blob(TB.torso, [s * 0.3, 0.25, -1.3], [0.28, 0.45, 1.1], [0.05, 0, 0], 1, 2);
+    blob(TB.torso, [s * 0.45, 0.55, 0.2], [0.3, 0.4, 0.85], [0, 0, s * 0.2], 1, 2);
+    for (let r = 0; r < 4; r++) blob(TB.torso, [s * (0.68 - r * 0.015), 0.1 - r * 0.02, 0.5 + r * 0.35], [0.08, 0.38, 0.11], [0.15, 0, s * 0.12], 0.85, 1);
+    // Gesicht: Augenwulst + Horn hinter dem Auge, Jochbein, Kiefermuskel, Lippenschuppen, Nasenhöcker
+    const e = hp(0.16); blob(TB.headG, [s * e.w * 0.85, e.top * 0.82, e.z + 0.08], [0.12, 0.09, 0.22], [0.2, s * 0.2, 0], 0.75, 1);
+    blob(TB.headG, [s * e.w * 0.74, e.top * 0.9, e.z - 0.2], [0.06, 0.08, 0.06], [-0.3, 0, s * 0.3], 0.6, 1);
+    blob(TB.headG, [s * e.w * 0.97, e.top * 0.12, e.z + 0.1], [0.09, 0.1, 0.3], [0, s * 0.12, 0], 0.9, 1);
+    blob(TB.headG, [s * e.w * 0.8, e.top * 0.3, -0.1], [0.16, 0.22, 0.2], [0, 0, 0], 0.9, 1);
+    for (let k = 0; k < 9; k++) { const t = 0.22 + k * 0.085, q = hp(t); blob(TB.headG, [s * q.w * 0.96, -q.bot * 0.2 + 0.03, q.z], [0.035, 0.03, 0.05], [0, 0, 0], 0.7, 0); }
+    for (let k = 0; k < 5; k++) { const t = 0.35 + k * 0.11, q = hp(t); blob(TB.headG, [s * q.w * 0.6, q.top * 0.62, q.z], [0.07, 0.035, 0.09], [0, s * 0.3, 0], 0.8, 0); }
+    // Unterkiefer: Muskelwulst + Kinnschuppen
+    const ql = headProfD(H, false, 0.15); blob(TB.jaw, [s * ql.w * 0.85, -ql.bot * 0.5, ql.z], [0.14, 0.2, 0.3], [0, 0, 0], 1, 1);
+  }
+  for (let k = 0; k < 7; k++) { const t = 0.3 + k * 0.095, q = hp(t); blob(TB.headG, [0, q.top * 0.98, q.z], [0.07 - k * 0.004, 0.05, 0.085], [0, 0, 0], 0.7, 0); } // Nasenhöcker-Reihe
+  for (let k = 0; k < 16; k++) { const z = 3.0 - k * 0.55, kk = samp(TB.d.keys, clamp((z - TB.d.keys[0][0]) / (TB.d.keys[TB.d.keys.length - 1][0] - TB.d.keys[0][0]))); blob(TB.torso, [0, kk[1] + kk[3] * 1.03, z], [0.06, 0.05, 0.12].map(v => v * (0.6 + kk[3] * 0.8)), [0, 0, 0], 0.65, 0); } // Rückenschuppen
+  { const lc = new THREE.Color(0x7a3a2c), dk = new THREE.Color(0x5a2820); TB.legs.forEach(l => l.hip.traverse(m => { if (!m.isMesh || m.material !== TB.mat) return; const col = m.geometry.attributes.color, n = m.geometry.attributes.normal; for (let i = 0; i < col.count; i++) { const c = lc.clone().lerp(dk, n ? clamp(-n.getY(i)) * 0.6 : 0.3); col.setXYZ(i, c.r, c.g, c.b); } col.needsUpdate = true; }));
+    TB.arms.forEach(a => a.traverse(m => { if (!m.isMesh || m.material !== TB.mat) return; const col = m.geometry.attributes.color; for (let i = 0; i < col.count; i++) col.setXYZ(i, lc.r, lc.g, lc.b); col.needsUpdate = true; })); }
   TB.root.traverse(m => { if (m.isMesh) m.frustumCulled = false; }); }
 const _rb = new THREE.Box3(); let _tbFeet = null;
 function tbGround() { if (!_tbFeet) { _tbFeet = []; TB.legs.forEach(l => l.ft.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); _tbFeet.push(o); } })); }
