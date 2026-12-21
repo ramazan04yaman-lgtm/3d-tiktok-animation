@@ -3,3 +3,5 @@ eisbaer/build/
 *.mp4
 */build/
 */stiltest.jpg
+hai/build/
+__pycache__/
