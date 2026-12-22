@@ -18,3 +18,11 @@ while i < len(out):  # Lücken anteilig nach Wortlänge füllen
     else: i += 1
 json.dump([dict(w=w, s=float(o[0]), e=float(o[1])) for w, o in zip(mine, out)], open('build/words.json', 'w'), ensure_ascii=False)
 subprocess.run([sys.executable, '../dachs/voice_import.py', src, 'build/words.json', 'build'], check=True, env=dict(os.environ, SPEED='1.0', MAXGAP_S='0.45', MAXGAP_W='0.3'))
+# Wörter ohne messbare Länge bekommen Platz vor sich (sonst fehlt ihr Untertitel)
+T = json.load(open('build/timeline.json')); pe = 0.
+for s in T['sentences']:
+    for w in s['words']:
+        if w['e'] - w['s'] < .08: w['s'] = max(pe, w['e'] - .2)
+        pe = w['e']
+    s['start'] = s['words'][0]['s']
+json.dump(T, open('build/timeline.json', 'w'), ensure_ascii=False, indent=1)
