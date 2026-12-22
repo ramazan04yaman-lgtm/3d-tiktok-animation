@@ -18,7 +18,7 @@ def s1(t, D):  # Torpedo
 def s2(t, D):  # Rudel schneidet den Weg ab
     a = ez(0, D * .75, t); H.pose((4.5 - 2.0 * t + 1.0 * ez(1.6, D, t), 0, -.3), phase=t * 7, bend=.5 * ez(1.4, 2.6, t), jaw=.15 + .6 * ez(1.6, 2.4, t), yaw=.5 * ez(1.5, 3, t))
     O[0].pose((mix(-14, -7.2, a), mix(3.5, .2, a), .2), yaw=pi + .45 * (1 - a) - .1, phase=t * 6, jaw=.2 + .8 * ez(1.5, 2.4, t)); O[1].pose((mix(-1, -1.2, a), mix(-12, -3.9, a), .2), yaw=-pi / 2 - .15, phase=t * 6 + 1, jaw=.15 + .5 * a); O[2].pose((mix(3, 1.4, a), mix(12, 4.6, a), -.4), yaw=pi / 2 + .1, phase=t * 6 + 2, jaw=.15 + .5 * a)
-    look(ca, (6.8 - .7 * t, -4.4 + .3 * t, 4.4 - .2 * t), (.6 - .5 * t, 0, -.5), 20, .05, 9)
+    look(ca, (6.8 - .7 * t, -4.4 + .3 * t, 4.4 - .2 * t), (1.7 - .75 * t, 0, -.5), 20, .05, 9)
 def s3(t, D):  # Nase + Blutspur im Dunkeln
     W.stimmung(9, TIEF, 2.6, .5); x = -.45 * t; H.pose((x, .05 * sin(t * 2), 0), phase=t * 3, amp=.7, jaw=.12 + .1 * sin(t * 2.2), bend=.18 * sin(t * 1.1 + 1), yaw=.08 * sin(t * 1.3)); O[0].pose((-9.5 - 2.2 * t, 1.6, .3), phase=t * 5, amp=1)
     look(ca, (x - .1, -3.0 + .12 * t, .22), (x - 1.35, .1, -.02), 21, -.03, 3.5); r = np.random.default_rng(3); ps = [np.array((x - 2.4 - i * .85 + .3 * ((t * .8) % 1), .35 + .25 * sin(i * 1.7 + t * .5), .02 + .16 * sin(i * 1.1 + t * .4))) for i in range(13)]; RO.setze(ps, [.75 + .13 * i for i in range(13)], ca, .75)
@@ -28,7 +28,7 @@ def s4(t, D):  # Rammen -> Rücken -> gelähmt
     a = ez(1.6, D, t); look(ca, (mix(-4.6, -3.0, a) + sh * sin(t * 71), mix(-4.8, -4.7, a), mix(-1.5, .9, a) + sh * sin(t * 57)), (mix(.4, -.75, a), 0, mix(-.4, .55, a)), 25, .05, 5)
 def s5(t, D):  # wächst auf 24 m
     g = ez(.9, 3.4, t); sc = mix(1, MEG, g); H.sc = sc; z = 1.0 * g; H.pose((1.0 * g, 0, z), roll=pi * (1 - ez(0, 1.1, t)), phase=t * 4.2, amp=.35 + .5 * g, jaw=.1 + .5 * ez(1, 2, t) * (1 - ez(3, 4.2, t)), bend=.1 * sin(t))
-    O[0].pose((-1.5 - .4 * t, mix(2.5, -4.4, g), -1.2 - 1.6 * g), phase=t * 5, yaw=.1); O[1].pose((9.5 - .5 * t, -2.5, 1.8 - 5.2 * g), phase=t * 5 + 1.5); W.stimmung(mix(15, 30, g)); BL.knall((0, 0, 0), t - .8, 9, .08); a = ez(.7, 3.8, t); b = ez(3.6, D, t); look(ca, (mix(-4, -11.5, a) - 1.5 * b, mix(-4.2, -16.5, a), mix(-.8, -2.4, a)), (mix(.3, 2.2, a), 0, mix(.1, .9, a)), 19, .04, 11)
+    O[0].pose((-1.5 - .4 * t, mix(2.5, -4.4, g), -1.2 - 1.6 * g), phase=t * 5, yaw=.1); O[1].pose((9.5 - .5 * t, -2.5, 1.8 - 5.2 * g), phase=t * 5 + 1.5); W.stimmung(mix(15, 30, g)); BL.knall((0, 0, 0), t - .8, 9, .08); a = ez(.7, 3.8, t); b = ez(3.6, D, t); look(ca, (mix(-4, -11.5, a) - 1.5 * b, mix(-4.2, -16.5, a) + 3.4 * b, mix(-.8, -2.4, a)), (mix(.3, 2.2, a), 0, mix(.1, .9, a)), 19, .04, 11)
 def s6(t, D):  # Röntgenblick: Leber
     H.sc = MEG; x = 1.6; q = t - 2.4; H.pose((x, 0, .8), phase=t * 2.6, amp=.5, jaw=.2 + .5 * ez(0, .4, q), bend=.12 * ez(0, .5, q)); H.zeig(True, 'xray'); H.glow.default_value = 1.1 + .5 * sin(t * 5); W.stimmung(26, TIEF, 3.2, .6)
     a = ez(.8, 2.5, t); O[0].pose((mix(11, 4.9, a) + 1.0 * ez(.7, 2.2, q), mix(-3.5, -1.0, a), mix(-5.4, -3.25, a) - .9 * ez(.7, 2, q)), yaw=.15, pitch=mix(.15, .78, a), phase=t * 7, amp=.9, jaw=.2 + .95 * ez(1.6, 2.2, t) - .6 * ez(0, .2, q)); O[1].pose((9 - 1.5 * t, 6, 4.6), phase=t * 5, yaw=-.1); BL.knall((3.1, -1.2, -1.5), q, 3.5, .05)
@@ -37,14 +37,14 @@ def s6(t, D):  # Röntgenblick: Leber
 def s7(t, D):  # Zähne
     H.sc = MEG; a = ez(0, D * .9, t); H.pose((7.8, 0, 0), phase=t * 2, amp=.25, jaw=.45 + .85 * ez(.2, 2.0, t)); W.stimmung(26); look(ca, (mix(-3.9, .10, a), mix(-2.7, -2.6, a), mix(-1.3, -1.15, a)), (mix(2.8, 2.5, a), mix(-.2, -.30, a), mix(-.9, -1.15, a)), 24, .04, 8); O[0].pose((22, 9, 2), phase=t * 5, yaw=.2)
 def s8(t, D):  # Eiswasser
-    W.stimmung(23, EIS, 4.2, .7); [setattr(o, 'hide_render', False) for o in W.eo]; H.sc = MEG; H.pose((14.0 - .55 * t, 2.5, -.4), phase=t * 1.3, amp=.5, jaw=.15, bend=.08)
+    W.stimmung(32, EIS, 4.2, .6); [setattr(o, 'hide_render', False) for o in W.eo]; H.sc = MEG; H.pose((12.2 - .55 * t, 2.2, -.6), phase=t * 1.3, amp=.5, jaw=.15, bend=.08)
     for i, o in enumerate(O): o.pose((3.2 + i * 2.6 - 2.3 * t, [-1.6, 1.8, -.3][i], [1.2, 2.0, -1.5][i] + .2 * sin(t + i)), phase=t * 7.5 + i, amp=1, yaw=.06 * i, jaw=.1)
     look(ca, (-8.6 - .8 * t, -4.6, -1.1), (3 - .5 * t, .6, 1.0), 21, .03, 9)
 def s9(t, D):  # Wärmebild -> Jagd durch die Kälte
     H.sc = MEG; [setattr(o, 'hide_render', False) for o in W.eo]
     if t < D * .5: W.stimmung(26, ((.001, .002, .012), (.004, .012, .06), (.02, .07, .22)), 2, .3); H.pose((3 - .5 * t, 0, .3), phase=t * 3, amp=.7, jaw=.2, bend=.1 * sin(t)); H.zeig(True, 'heat'); look(ca, (-8.5 + .5 * t, -12 + .8 * t, -1.6), (2.4, 0, .3), 21, .03, 11)
     else:
-        W.stimmung(25, EIS, 4.4, .8); q = t - D * .5; H.pose((14.5 - 5.0 * q, 0, .6), phase=q * 6, amp=.9, jaw=.3 + .9 * ez(.5, 2, q), roll=.08 * sin(q * 2))
+        W.stimmung(34, EIS, 4.4, .6); q = t - D * .5; H.pose((14.5 - 5.0 * q, 0, .6), phase=q * 6, amp=.9, jaw=.3 + .9 * ez(.5, 2, q), roll=.08 * sin(q * 2))
         for i, o in enumerate(O): o.pose((1.5 + i * 1.4 - 3.4 * q, [-2.4, 2.6, .2][i], [.2, 1.0, 2.8][i]), phase=q * 11 + i, amp=1.2, jaw=.3, roll=.2 * sin(q * 3 + i))
         look(ca, (-7.6 - 3.0 * q, -3.6, -1.6), (4 - 3.4 * q, 0, .5), 20, -.05, 9)
 def s10(t, D):  # Fischschwarm macht nicht satt
