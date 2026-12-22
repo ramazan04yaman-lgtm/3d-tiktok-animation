@@ -1,7 +1,8 @@
 # mp3 (Felix) -> build/voice.wav + build/timeline.json     Nutzung: python stimme.py datei.mp3
-import sys, os, json, re, subprocess, difflib; from faster_whisper import WhisperModel
+import sys, os, json, re, subprocess, difflib, numpy as np; from faster_whisper import WhisperModel
 src = sys.argv[1]; sents = json.load(open('script.json')); mine = [w for s in sents for w in s.split()]; nm = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
-segs, _ = WhisperModel('small', compute_type='int8', cpu_threads=4).transcribe(src, language='de', word_timestamps=True, initial_prompt=' '.join(sents)[:600]); hw = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
+roh = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'f32le', '-ar', '16000', '-ac', '1', '-'], capture_output=True, check=True).stdout; ton = np.frombuffer(roh, np.float32)
+segs, _ = WhisperModel('small', compute_type='int8', cpu_threads=4).transcribe(ton, language='de', word_timestamps=True, initial_prompt=' '.join(sents)[:600]); hw = [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
 out = [None] * len(mine)
 for a, b, n in difflib.SequenceMatcher(None, [nm(w) for w in mine], [nm(w[0]) for w in hw], autojunk=False).get_matching_blocks():
     for k in range(n): out[a + k] = hw[b + k][1:]
