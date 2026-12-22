@@ -3,14 +3,14 @@
 # python film.py f <rest> <mod>   -> alle Bilder (wiederaufnehmbar)
 from szene import *; import json
 from wasser import Blasen, Blut, Schwarm
-FPS = 24; DUR = json.load(open('dauer.json')); mode = sys.argv[1]; w, h, spp = (360, 640, 3) if mode in 'vp' else (720, 1280, 4)
+FPS = 24; DUR = json.load(open('dauer.json')); mode = sys.argv[1]; w, h, spp = (360, 640, 3) if mode in 'vpn' else (720, 1280, 4)
 ca = setup(w, h, spp); W = Wasser(); W.boden(); W.oberflaeche(); W.strahlen(ca); W.schwebe(); W.eis()
 H = Tier('shark', W); O = [Tier('orca', W, f'orca{i}') for i in range(3)]; WH = Tier('whale', W); BL = Blasen(W); RO = Blut(W); FI = Schwarm(W)
 sin, cos, pi = math.sin, math.cos, math.pi; ez = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a)))); mix = lambda a, b, t: a + (b - a) * t
 EIS = ((.004, .014, .026), (.03, .10, .15), (.20, .44, .52)); TIEF = ((.0003, .002, .007), (.0012, .016, .036), (.012, .11, .16)); DRAMA = ((.0005, .004, .012), (.0025, .033, .07), (.03, .23, .32)); MEG = 4.6
 def s0(t, D):  # Jagd
     if t < D * .55:
-        x = 1.5 - 1.7 * t; H.pose((x, 0, 0), phase=t * 5.5, jaw=.12, bend=.12 * sin(t), roll=.05 * sin(t * 1.5)); O[0].pose((x + 11.5 - 2.3 * t, 2.8 - .3 * t, -1.6 + .3 * t), phase=t * 6, amp=1.1, jaw=.1 + .8 * ez(1.4, 2.4, t), yaw=-.10, pitch=.06); look(ca, (x - 4.6 + .25 * t, -3.5 + .15 * t, -.75), (x + 1.3 + .3 * t, .2, -.05), 27, .03, 5)
+        x = 1.5 - 1.7 * t; H.pose((x, 0, 0), phase=t * 5.5, jaw=.12, bend=.12 * sin(t), roll=.05 * sin(t * 1.5)); O[0].pose((x + 11.5 - 2.3 * t, 2.8 - .3 * t, -1.6 + .3 * t), phase=t * 6, amp=1.1, jaw=.1 + .8 * ez(1.4, 2.4, t), yaw=-.10, pitch=.06); look(ca, (x - 4.6 + .25 * t, -3.5 + .15 * t, -.75), (x + .55 - .12 * t, .2, -.05), 25, .03, 5)
     else:  # über die Schulter des Orcas
         q = t - D * .55; x = -2.4 * q; H.pose((x - 1.2 - .5 * q, .5 * sin(q * 2.2), -.5 + .1 * q), phase=q * 9, amp=1.3, bend=.35 * sin(q * 2.2), jaw=.2); O[0].pose((x + 7.6 - .9 * q, .4 * sin(q * 2.2 - .6), .2), phase=q * 8, amp=1.1, jaw=.3 + .8 * ez(.4, 1.8, q), pitch=-.05, bend=.15 * sin(q * 2.2 - .6)); look(ca, (x + 12.2 - 1.2 * q, 2.6, 2.7), (x + 1.5, .1, -.3), 24, -.05, 6)
 def s1(t, D):  # Torpedo
