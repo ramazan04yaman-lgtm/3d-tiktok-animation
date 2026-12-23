@@ -1,6 +1,6 @@
 # Oktopus neu: 16 Szenen, auf die Wörter getimt.  v <szenen> <anteile> = Vorschau | f <rest> <mod> = Endbilder | p = Rohfassung | n = nur laden
 import sys; sys.path.insert(0, '../hai'); from szene import *; from riff import *; from wasser import Blasen, Blut, Schwarm; from tiere import upper_y; import shark as SH, json, re
-TL = json.load(open('build/timeline.json')); SA = TL['sentences']; NZ = len(SA); ST_ = [0.] + [SA[i]['start'] - .08 for i in range(1, NZ)] + [TL['duration']]; DUR = [ST_[i + 1] - ST_[i] for i in range(NZ)]
+TL = json.load(open('zeiten.json')); SA = TL['sentences']; NZ = len(SA); ST_ = [0.] + [SA[i]['start'] - .08 for i in range(1, NZ)] + [TL['duration']]; DUR = [ST_[i + 1] - ST_[i] for i in range(NZ)]
 FPS = 24; mode = sys.argv[1]; w, h, spp = (360, 640, 3) if mode in 'vpn' else (720, 1280, 4); nm_ = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
 def WZ(i, p): return next(w['s'] for w in SA[i]['words'] if nm_(w['w']).startswith(p)) - ST_[i]
 ca = setup(w, h, spp); W = Wasser(floor=-2.0, top=11., vis=17.); W.boden(rocks=40); W.oberflaeche(); W.strahlen(ca); W.schwebe(); tang(W); garten(W)
