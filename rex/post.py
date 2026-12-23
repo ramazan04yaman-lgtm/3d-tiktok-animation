@@ -34,7 +34,6 @@ def overlay(T):
     for s, w, tx, du in CHIPS:
         a = T - WT(s, w)
         if s == i and 0 <= a <= du: put(im, IM[tx], W / 2, 430, min(1, a / .25, (du - a) / .18))
-    if T < 2.6: b = kasten('TEIL 2'); put(im, b, W / 2, 300, min(1, (T + .3) / .25, (2.6 - T) / .2))
     m = WT(NS - 1, 'trex'); cur = next((w for n, w in enumerate(WORDS) if w[1] - .03 <= T < min(w[2] + .35, WORDS[n + 1][1] - .03 if n + 1 < len(WORDS) else 1e9)), None)
     if T >= m - .03:  # Auflösung
         z = max(.02, back((T - m + .03) / .3)); g = Image.new('RGBA', (W, 320), 0); fs = 230
