@@ -36,4 +36,14 @@ a_, b_ = W_(11, 'zu') + .10, W_(11, 'bricht') + .05; addS(wusch(.7), a_ - .6, 1.
 schritte(12, 0, 5.2, .21, .5); schritte(12, .1, 5.2, .52, .6); addS(bruell(2.0), S[12]['start'] + 1.6, .6); addS(bellow(.8), S[12]['start'] + .4, .4)
 [addS(tapp(), S[13]['start'] + k * .5, .8) for k in range(3)]; q = W_(13, 'trex'); addS(bumm(), q - .05, 1.3); addS(bruell(2.4, 58), q + .1, .9); addS(sparkle(), q, .4)
 if not os.path.exists('build/voice.wav') or os.environ.get('OHNE'): w0 = wave.open('build/voice.wav', 'wb'); w0.setnchannels(1); w0.setsampwidth(2); w0.setframerate(SR); w0.writeframes(np.zeros(N, np.int16).tobytes()); w0.close()
-exec(src[src.index("# ---- Voice"):].replace('mus * 0.22 * duck', 'mus * 0.24 * duck').replace('v = v / (np.abs(v).max() + 1e-9) * 0.9', 'v = v / max(np.abs(v).max(), .05) * 0.9'))
+import re, subprocess
+M1 = 'mix = v + mus * 0.24 * duck + sfx * 0.55'
+M2 = '''fx = np.tanh(sfx * .55 / .5) * .5 * (1 - .4 * np.clip(env / (env.max() * .35 + 1e-9), 0, 1)); mix = v + mus * .24 * duck + fx
+sp = env > env.max() * .2; r = lambda x: 20 * np.log10(np.sqrt(np.mean(x[sp]**2)) + 1e-9); print(f'beim Sprechen dB: Stimme {r(v):.1f} Musik {r(mus * .24 * duck):.1f} Effekte {r(fx):.1f}')'''
+exec(src[src.index("# ---- Voice"):].replace('mus * 0.22 * duck', 'mus * 0.24 * duck').replace('v = v / (np.abs(v).max() + 1e-9) * 0.9', 'v = v / max(np.abs(v).max(), .05) * 0.9').replace(M1, M2))
+# Lautheit wie auf TikTok üblich: Stimme trägt, Effekte werden begrenzt statt alles leise zu drücken
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'build/mix.wav', '-af', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160:makeup=1', '-c:a', 'pcm_s16le', 'build/mix_k.wav'], check=True)
+def lufs(p): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-i', p, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
+g = -14.5 - lufs('build/mix_k.wav')
+for _ in range(3): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'build/mix_k.wav', '-af', f'volume={g:.2f}dB,aresample=176400,alimiter=limit=0.84:attack=4:release=60:level=false,aresample=44100', '-c:a', 'pcm_s16le', 'build/mix.wav'], check=True); g += -14.5 - lufs('build/mix.wav')
+print('Lautheit', lufs('build/mix.wav'))
