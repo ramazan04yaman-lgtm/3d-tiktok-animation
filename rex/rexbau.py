@@ -1,16 +1,18 @@
 # T-Rex in Blender: Schuppenhaut (oben rot), Zähne, Krallen, Augen, Rückenstacheln
 import bpy, math, numpy as np, os, sys
 from wald import *; from tiere import attr, plain; import rexform as F_
-def haut(W):
-    m = bpy.data.materials.new('rexhaut'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; re = attr(t, 'rest').outputs['Vector']; pat = attr(t, 'pat').outputs['Fac']; au = attr(t, 'pat2').outputs['Fac']; mo = attr(t, 'mouth').outputs['Fac']
+REXF = [(.25, .165, .09), (.105, .052, .024), (.30, .020, .010), (.15, .010, .008), (.045, .014, .010), (.025, .008, .006)]
+TRIF = [(.24, .20, .12), (.085, .085, .045), (.055, .075, .042), (.022, .034, .022), (.030, .028, .016), (.42, .13, .025)]
+def haut(W, C=REXF, s1=24, s2=62):
+    m = bpy.data.materials.new('haut'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; re = attr(t, 'rest').outputs['Vector']; pat = attr(t, 'pat').outputs['Fac']; au = attr(t, 'pat2').outputs['Fac']; mo = attr(t, 'mouth').outputs['Fac']
     n1, n2 = noise(t, re, 1.3, 4, .6), noise(t, re, 6, 4, .65)
     def vor(sc, feat='F1'):
         v = nd(t, 'ShaderNodeTexVoronoi', feature=feat); w = nd(t, 'ShaderNodeVectorMath', operation='MULTIPLY_ADD'); nz = nd(t, 'ShaderNodeTexNoise'); L(re, nz.inputs['Vector']); nz.inputs['Scale'].default_value = 5; L(nz.outputs[1], w.inputs[0]); w.inputs[1].default_value = (.035,) * 3; L(re, w.inputs[2]); L(w.outputs[0], v.inputs['Vector']); v.inputs['Scale'].default_value = sc; return v
-    a, b = vor(24, 'DISTANCE_TO_EDGE'), vor(62, 'DISTANCE_TO_EDGE'); big = rng_(t, a.outputs[0], .0, .30); kl = rng_(t, b.outputs[0], .0, .3); cell = vor(24); cc = nd(t, 'ShaderNodeSeparateColor'); L(cell.outputs['Color'], cc.inputs[0])
+    a, b = vor(s1, 'DISTANCE_TO_EDGE'), vor(s2, 'DISTANCE_TO_EDGE'); big = rng_(t, a.outputs[0], .0, .30); kl = rng_(t, b.outputs[0], .0, .3); cell = vor(s1); cc = nd(t, 'ShaderNodeSeparateColor'); L(cell.outputs['Color'], cc.inputs[0])
     h = mth(t, 'ADD', mth(t, 'MULTIPLY', pat, 1.), mth(t, 'ADD', mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', n1, .5), 1.3), mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', n2, .5), .5)))
-    c = mixc(t, rng_(t, h, -.75, .05), (.25, .165, .09), (.105, .052, .024)); c = mixc(t, rng_(t, h, .12, .62), c, (.30, .020, .010)); c = mixc(t, rng_(t, h, .75, 1.25), c, (.15, .010, .008))
-    sp = nd(t, 'ShaderNodeSeparateXYZ'); L(re, sp.inputs[0]); st = mth(t, 'SINE', mth(t, 'ADD', mth(t, 'MULTIPLY', sp.outputs[0], 5.2), mth(t, 'MULTIPLY', n1, 7.))); c = mixc(t, mth(t, 'MULTIPLY', mth(t, 'MULTIPLY', rng_(t, st, .35, .8), rng_(t, sp.outputs[0], 1.6, 3.)), mth(t, 'MULTIPLY', rng_(t, h, -.35, .4), .7)), c, (.045, .014, .010))
-    c = mixc(t, mth(t, 'MULTIPLY', cc.outputs[0], .5), c, (.62, .40, .24), 'OVERLAY'); c = mixc(t, mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', 1., big), .34), c, (.02, .010, .007)); c = mixc(t, mth(t, 'MULTIPLY', au, .8), c, (.025, .008, .006)); c = mixc(t, mo, c, mixc(t, n2, (.22, .035, .035), (.46, .13, .12)))
+    c = mixc(t, rng_(t, h, -.75, .05), C[0], C[1]); c = mixc(t, rng_(t, h, .12, .62), c, C[2]); c = mixc(t, rng_(t, h, .75, 1.25), c, C[3])
+    sp = nd(t, 'ShaderNodeSeparateXYZ'); L(re, sp.inputs[0]); st = mth(t, 'SINE', mth(t, 'ADD', mth(t, 'MULTIPLY', sp.outputs[0], 5.2), mth(t, 'MULTIPLY', n1, 7.))); c = mixc(t, mth(t, 'MULTIPLY', mth(t, 'MULTIPLY', rng_(t, st, .35, .8), rng_(t, sp.outputs[0], 1.6, 3.)), mth(t, 'MULTIPLY', rng_(t, h, -.35, .4), .7)), c, C[4])
+    c = mixc(t, mth(t, 'MULTIPLY', cc.outputs[0], .5), c, (.62, .40, .24), 'OVERLAY'); c = mixc(t, mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', 1., big), .34), c, (.02, .010, .007)); c = mixc(t, mth(t, 'MULTIPLY', au, .8), c, C[5]); c = mixc(t, mo, c, mixc(t, n2, (.22, .035, .035), (.46, .13, .12)))
     p = nd(t, 'ShaderNodeBsdfPrincipled'); L(c, p.inputs['Base Color']); L(mixc(t, mo, (.55,) * 3, (.2,) * 3), p.inputs['Roughness']); p.inputs['Specular IOR Level'].default_value = .45
     bp = nd(t, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .6; bp.inputs['Distance'].default_value = .03; ht = mth(t, 'ADD', mth(t, 'MULTIPLY', big, .8), mth(t, 'ADD', mth(t, 'MULTIPLY', kl, .25), mth(t, 'MULTIPLY', n2, 1.9))); L(mth(t, 'MULTIPLY', ht, mth(t, 'SUBTRACT', 1., mth(t, 'MULTIPLY', mo, .8))), bp.inputs['Height']); L(bp.outputs[0], p.inputs['Normal']); W.finish(t, p.outputs[0]); return m
 def kegel(V, F, p, d, l, w, seite, bieg=.25, th=.75, n=8, K=6):  # gebogener Zahn/Kralle/Stachel
