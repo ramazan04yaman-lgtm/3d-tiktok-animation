@@ -20,7 +20,7 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(0, 'kleiner', 'KLEINER RÄUBER', 'klein', -10, -330, 1.9), (0, 'triceratops', 'TRICERATOPS', 'tri0', 60, -300, 1.7), (0, 'meterlangen', 'HÖRNER ÜBER 1 M', 'horn0', 120, -260, 1.5), (1, 'schwerer', 'BIS ZU 8 TONNEN', 'last', 60, -230, 2.2), (2, 'nackenschild', 'KNOCHENSCHILD', 'schild', -20, -300, 1.9), (3, 'zähne', 'BIS ZU 30 CM', 'zahn', 60, -420, 2.3), (4, 'kopf', 'RIESENKOPF', 'kopf4', 120, -260, 1.7), (5, 'schwanz', 'GEGENGEWICHT', 'schwanz', -60, -280, 1.7), (5, 'stummeln', 'MINI-ARME', 'arm', 170, 190, 1.4), (7, 'nase', 'SUPERNASE', 'nase', 60, -290, 2.3), (9, 'polster', 'WEICHE POLSTER', 'fuss', 200, 230, 1.8), (11, 'stärker', 'STÄRKSTER BISS AN LAND', 'biss', 60, -420, 2.6), (12, 'triceratops', 'HORN AB', 'stumpf', 150, -330, 1.9)]
+TAGS = [(0, 'kleiner', 'KLEINER RÄUBER', 'klein', -10, -330, 1.9), (0, 'triceratops', 'TRICERATOPS', 'tri0', 60, -300, 1.7), (0, 'meterlangen', 'HÖRNER ÜBER 1 M', 'horn0', 120, -260, 1.5), (1, 'schwerer', 'BIS ZU 8 TONNEN', 'last', 60, -230, 2.2), (2, 'nackenschild', 'KNOCHENSCHILD', 'schild', -20, -300, 1.9), (3, 'zähne', 'BIS ZU 30 CM', 'zahn', 60, -420, 2.3), (4, 'kopf', 'RIESENKOPF', 'kopf4', 120, -260, 1.7), (5, 'schwanz', 'GEGENGEWICHT', 'schwanz', -60, -280, 1.7), (5, 'stummeln', 'MINI-ARME', 'arm', 200, -640, 1.4), (7, 'nase', 'SUPERNASE', 'nase', 60, -290, 2.3), (9, 'polster', 'WEICHE POLSTER', 'fuss', 230, -420, 1.8), (11, 'stärker', 'STÄRKSTER BISS AN LAND', 'biss', 60, -420, 2.6), (12, 'triceratops', 'HORN AB', 'stumpf', 150, -330, 1.9)]
 CHIPS = [(6, 'nachts', 'TARNUNG', 1.9), (8, 'horn', 'VOLLTREFFER', 1.5), (10, 'einzigen', 'NUR EIN VERSUCH', 2.0)]
 IM = {t[2]: kasten(t[2]) for t in TAGS} | {c[2]: kasten(c[2], True) for c in CHIPS}; WORDS = [(w['w'], w['s'], w['e'], i) for i, s in enumerate(S) for w in s['words']]
 def put(im, q, x, y, k): z = max(.02, back(k)); q = q.resize((max(1, int(q.width * z)), max(1, int(q.height * z))), 1) if abs(z - 1) > .01 else q; im.alpha_composite(q, (max(0, int(min(W - q.width, max(0, x - q.width / 2)))), max(0, int(y - q.height / 2))))
@@ -39,7 +39,7 @@ def overlay(T):
     if T >= m - .03:  # Auflösung
         z = max(.02, back((T - m + .03) / .3)); g = Image.new('RGBA', (W, 320), 0); fs = 230
         while F(fs).getlength('T-REX') > W - 90: fs -= 4
-        text(ImageDraw.Draw(g), (W / 2, 160), 'T-REX', F(fs), (255, 214, 64), 14); g = g.resize((max(1, int(W * z)), max(1, int(320 * z))), 1); g = g.crop(((g.width - W) // 2, 0, (g.width - W) // 2 + W, g.height)) if g.width > W else g; im.alpha_composite(g, ((W - g.width) // 2, int(430 - g.height / 2)))
+        text(ImageDraw.Draw(g), (W / 2, 160), 'T-REX', F(fs), (255, 214, 64), 14); g = g.resize((max(1, int(W * z)), max(1, int(320 * z))), 1); g = g.crop(((g.width - W) // 2, 0, (g.width - W) // 2 + W, g.height)) if g.width > W else g; im.alpha_composite(g, ((W - g.width) // 2, int(300 - g.height / 2)))
     elif cur:
         s = re.sub(r'[.,!?;:]', '', cur[0]).upper().replace('ß', 'SS'); fs = 88
         while F(fs).getlength(s) > W - 110: fs -= 4
