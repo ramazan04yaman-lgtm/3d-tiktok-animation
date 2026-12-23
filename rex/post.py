@@ -6,11 +6,12 @@ only = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else list(r
 F = lambda s, w=900: fa.setdefault((s, w), ImageFont.truetype(f'font/M{w}.ttf', s)); nm = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
 st = [0.] + [S[i]['start'] - .08 for i in range(1, NS)] + [TL['duration']]; fr = [round(x * FPS) for x in st]
 def WT(i, p): return next((w['s'] for w in S[i]['words'] if nm(w['w']).startswith(p)), S[i]['start'])
+DIR = 'build/roh' if os.environ.get('ROH') else 'build/film'
 def teil(i):  # Szene i auf Satzlänge strecken/stauchen und flüssig auf 30 fps bringen
-    n = fr[i + 1] - fr[i]; have = len([f for f in os.listdir('build/film') if f.startswith(f'{i:02d}_')]); out = f'build/teil_{i:02d}.mkv'; key = f'{n}_{have}_{os.environ.get("SCHNELL", "")}'
+    n = fr[i + 1] - fr[i]; have = len([f for f in os.listdir(DIR) if f.startswith(f'{i:02d}_')]); out = f'{DIR}_{i:02d}.mkv'; key = f'{n}_{have}_{os.environ.get("SCHNELL", "")}'
     if os.path.exists(out) and os.path.exists(out + '.key') and open(out + '.key').read() == key: return out
-    r = have / (n / FPS); mi = f'fps={FPS}' if os.environ.get('SCHNELL') else f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', f'{r:.5f}', '-i', f'build/film/{i:02d}_%04d.jpg', '-vf', f'{mi},scale={W}:{HH}:flags=lanczos,unsharp=5:5:0.5,tpad=stop_mode=clone:stop_duration=2', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', out], check=True); open(out + '.key', 'w').write(key); return out
+    r = have / (n / FPS); mi = f'fps={FPS}' if os.environ.get('SCHNELL') or os.environ.get('ROH') else f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', f'{r:.5f}', '-pattern_type', 'glob', '-i', f'{DIR}/{i:02d}_*.jpg', '-vf', f'{mi},scale={W}:{HH}:flags=lanczos,unsharp=5:5:0.5,tpad=stop_mode=clone:stop_duration=2', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', out], check=True); open(out + '.key', 'w').write(key); return out
 back = lambda k: 0 if k <= 0 else 1 if k >= 1 else 1 + 2.7 * (k - 1)**3 + 1.7 * (k - 1)**2; ease = lambda k: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, k)))
 def text(d, xy, s, f, fill='white', sw=0, sf='black'): d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=sf, anchor='mm')
 def kasten(s, rot=False):  # fertige Beschriftung als Bild
@@ -46,7 +47,7 @@ def overlay(T):
     return im
 def main():
     with ThreadPoolExecutor(int(os.environ.get('PAR', '2'))) as ex: ps = list(ex.map(teil, only))
-    open('build/teile.txt', 'w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in ps)); a, b = fr[only[0]], fr[only[-1] + 1]; out = 'build/teil02.mp4' if len(only) == NS else 'build/probe.mp4'
+    open('build/teile.txt', 'w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in ps)); a, b = fr[only[0]], fr[only[-1] + 1]; out = ('build/roh.mp4' if os.environ.get('ROH') else 'build/teil02.mp4') if len(only) == NS else 'build/probe.mp4'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', 'build/teile.txt', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-ss', f'{a / FPS:.4f}', '-i', 'build/mix.wav', '-filter_complex', f'[0:v]setpts=N/{FPS}/TB[a];[a][1:v]overlay=shortest=1:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '2:a', '-t', f'{(b - a) / FPS:.4f}', '-c:v', 'libx264', '-preset', 'slow', '-b:v', '7000k', '-maxrate', '9000k', '-bufsize', '14000k', '-profile:v', 'high', '-level', '4.1', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for n in range(a, b): p.stdin.write(overlay(n / FPS).tobytes())
     p.stdin.close(); assert p.wait() == 0; print(out, (b - a) / FPS)

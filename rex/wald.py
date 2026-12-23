@@ -87,7 +87,8 @@ class Wolken:  # weiche Wölkchen zur Kamera gedreht: Staub (finish=Dunst) oder 
         if emit: b = nd(t, 'ShaderNodeEmission'); b.inputs[0].default_value = (*col, 1); b.inputs[1].default_value = 1.6
         else: b = nd(t, 'ShaderNodeBsdfDiffuse'); b.inputs[0].default_value = (*col, 1)
         t.links.new(f, x.inputs[0]); t.links.new(nd(t, 'ShaderNodeBsdfTransparent').outputs[0], x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], nd(t, 'ShaderNodeOutputMaterial').inputs[0])
-        for i in range(n): bpy.ops.mesh.primitive_plane_add(size=1); o = bpy.context.object; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; o.data.materials.append(m); o.hide_render = True; s.o.append(o)
+        me = bpy.data.meshes.new('wolke'); me.from_pydata([(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)]); me.materials.append(m)
+        for i in range(n): o = bpy.data.objects.new('wolke', me); bpy.context.collection.objects.link(o); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; o.hide_render = True; s.o.append(o)
         s.i = 0
     def neu(s): s.i = 0; [setattr(o, 'hide_render', True) for o in s.o]
     def setze(s, p, z, a, cam):
@@ -100,8 +101,8 @@ class Wolken:  # weiche Wölkchen zur Kamera gedreht: Staub (finish=Dunst) oder 
 class Splitter:  # fliegende Bruchstücke
     def __init__(s, W, n=40, col=(.62, .52, .36), seed=5):
         r = np.random.default_rng(seed); m = plain('splitter', W, col, .6); s.o = []; s.r = r.random((n, 6))
-        for i in range(n):
-            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1); o = bpy.context.object; q = o.data.vertices; [setattr(v, 'co', v.co * r.uniform(.5, 1.2)) for v in q]; o.data.materials.append(m); o.hide_render = True; s.o.append(o)
+        P = (1 + 5**.5) / 2; V = np.array([(-1, P, 0), (1, P, 0), (-1, -P, 0), (1, -P, 0), (0, -1, P), (0, 1, P), (0, -1, -P), (0, 1, -P), (P, 0, -1), (P, 0, 1), (-P, 0, -1), (-P, 0, 1)]) / 1.9; F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+        for i in range(n): me = bpy.data.meshes.new('splitter'); me.from_pydata((V * r.uniform(.5, 1.2, (12, 1))).tolist(), [], F); me.materials.append(m); o = bpy.data.objects.new('splitter', me); bpy.context.collection.objects.link(o); o.hide_render = True; s.o.append(o)
     def neu(s): [setattr(o, 'hide_render', True) for o in s.o]
     def knall(s, c, t, v=5., z=.06, up=2.5, bis=1.):
         if t <= 0: return
