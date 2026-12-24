@@ -1,17 +1,23 @@
 # Bilder -> 30 fps passend zur Stimme, 1080x1920, Untertitel + Beschriftungen + Ton -> build/oktopus.mp4
 # python post.py [szenen, z. B. 0,1]   (ohne Angabe: alles). SCHNELL=1: ohne Bewegungs-Interpolation
-import json, os, sys, re, subprocess, math; from concurrent.futures import ThreadPoolExecutor; from PIL import Image, ImageDraw, ImageFont
+import json, os, sys, re, subprocess, math, numpy as np; from concurrent.futures import ThreadPoolExecutor; from PIL import Image, ImageDraw, ImageFont
 TL = json.load(open('build/timeline.json')); S = TL['sentences']; SP = json.load(open('build/spur.json')); FPS = 30; W, HH = 1080, 1920; NS = len(S)
 only = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else list(range(NS)); fa = {}
 F = lambda s, w=900: fa.setdefault((s, w), ImageFont.truetype(f'font/M{w}.ttf', s)); nm = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
 st = [0.] + [S[i]['start'] - .08 for i in range(1, NS)] + [TL['duration']]; fr = [round(x * FPS) for x in st]
 def WT(i, p): return next((w['s'] for w in S[i]['words'] if nm(w['w']).startswith(p)), S[i]['start'])
+Z = json.load(open('zeiten.json')); zs = [0.] + [Z['sentences'][i]['start'] - .08 for i in range(1, NS)] + [Z['duration']]
+def lauf(i):  # Zeitverlauf: Stelle im gerenderten Bild (0..1) <-> Stelle im gesprochenen Satz (0..1), weich an die Wörter angepasst
+    L = st[i + 1] - st[i]; K = zs[i + 1] - zs[i]; g = np.linspace(0, 1, 201); x = [0.] + [(w['s'] - zs[i]) / K for w in Z['sentences'][i]['words']] + [1.]; y = [0.] + [(w['s'] - st[i]) / L for w in S[i]['words']] + [1.]
+    d = np.interp(g, x, np.array(y) - np.array(x)); b = .30 / L * 200; k = np.exp(-.5 * (np.arange(-90, 91) / b)**2); k /= k.sum(); v = np.convolve(np.r_[-d[90:0:-1], d, -d[-2:-92:-1]], k, 'valid'); v[0] = v[-1] = 0
+    h = np.clip(np.diff(g + v), .6 / 200, 1.6 / 200); return g, np.r_[0, np.cumsum(h) / h.sum()]
+LF = [lauf(i) for i in range(NS)]
 DIR = 'build/roh' if os.environ.get('ROH') else 'build/film'
 def teil(i):  # Szene i auf Satzlänge strecken/stauchen und flüssig auf 30 fps bringen
-    n = fr[i + 1] - fr[i]; have = len([f for f in os.listdir(DIR) if f.startswith(f'{i:02d}_')]); out = f'{DIR}_{i:02d}.mkv'; key = f'{n}_{have}_{os.environ.get("SCHNELL", "")}'
+    n = fr[i + 1] - fr[i]; have = len([f for f in os.listdir(DIR) if f.startswith(f'{i:02d}_')]); out = f'{DIR}_{i:02d}.mkv'; g, v = LF[i]; key = f'{n}_{have}_{np.abs(v - g).max():.5f}_{v[70]:.5f}_{os.environ.get("SCHNELL", "")}'
     if os.path.exists(out) and os.path.exists(out + '.key') and open(out + '.key').read() == key: return out
-    r = have / (n / FPS); mi = f'fps={FPS}' if os.environ.get('SCHNELL') or os.environ.get('ROH') else f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', f'{r:.5f}', '-pattern_type', 'glob', '-i', f'{DIR}/{i:02d}_*.jpg', '-vf', f'{mi},scale={W}:{HH}:flags=lanczos,unsharp=5:5:0.5,tpad=stop_mode=clone:stop_duration=2', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', out], check=True); open(out + '.key', 'w').write(key); return out
+    kn = np.linspace(0, 1, 21); tz = np.interp(kn, g, v) * n / FPS; T = '+'.join(f'{(tz[k + 1] - tz[k]) / (have / 20):.6f}*clip(N-{k * have / 20:.3f},0,{have / 20:.3f})' for k in range(20)); r = have / (n / FPS); mi = f'fps={FPS}' if os.environ.get('SCHNELL') or os.environ.get('ROH') else f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff:scd_threshold=8'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', f'{r:.5f}', '-pattern_type', 'glob', '-i', f'{DIR}/{i:02d}_*.jpg', '-vf', f"settb=1/90000,setpts='({T})/TB',{mi},scale={W}:{HH}:flags=lanczos,unsharp=5:5:0.5,tpad=stop_mode=clone:stop_duration=2", '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', out], check=True); open(out + '.key', 'w').write(key); return out
 back = lambda k: 0 if k <= 0 else 1 if k >= 1 else 1 + 2.7 * (k - 1)**3 + 1.7 * (k - 1)**2; ease = lambda k: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, k)))
 def text(d, xy, s, f, fill='white', sw=0, sf='black'): d.text(xy, s, font=f, fill=fill, stroke_width=sw, stroke_fill=sf, anchor='mm')
 def kasten(s, rot=False):  # fertige Beschriftung als Bild
@@ -26,7 +32,7 @@ TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if 
 IM = {t[2]: kasten(t[2]) for t in TAGS} | {c[2]: kasten(c[2], True) for c in CHIPS}; WORDS = [(w['w'], w['s'], w['e'], i) for i, s in enumerate(S) for w in s['words']]
 def put(im, q, x, y, k): z = max(.02, back(k)); q = q.resize((max(1, int(q.width * z)), max(1, int(q.height * z))), 1) if abs(z - 1) > .01 else q; im.alpha_composite(q, (max(0, int(min(W - q.width, max(0, x - q.width / 2)))), max(0, int(y - q.height / 2))))
 def overlay(T):
-    im = Image.new('RGBA', (W, HH), 0); d = ImageDraw.Draw(im); i = max(k for k in range(NS) if st[k] <= T + 1e-6); u = (T - st[i]) / (st[i + 1] - st[i])
+    im = Image.new('RGBA', (W, HH), 0); d = ImageDraw.Draw(im); i = max(k for k in range(NS) if st[k] <= T + 1e-6); u = (T - st[i]) / (st[i + 1] - st[i]); u = float(np.interp(u, LF[i][1], LF[i][0]))
     for s, w, tx, p, dx, dy, du in TAGS:
         a = T - WT(s, w)
         if s != i or a < 0 or a > du: continue
