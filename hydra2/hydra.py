@@ -46,7 +46,7 @@ class Hals:
         for i in range(fein): q = q - T[i] * (q @ T[i]); q = q / (np.linalg.norm(q) + 1e-9); N_[i] = q
         s.X, s.C, s.T, s.N, s.L = X, C, T, N_, L; s.st = max(1., L / F.LN * 1.02); s.k, s.dk = kopf, dick; s.ro = roll; V = s.V.copy(); th = (1 - jaw) * F.OPEN * .97 * s.w; a, b = V[:, 0] - F.JH[0], V[:, 2] - F.JH[1]; ct, st = np.cos(th), np.sin(th); V[:, 0] = F.JH[0] + a * ct + b * st; V[:, 2] = F.JH[1] - a * st + b * ct
         if zunge: V[s.zu[0]:s.zu[1], 0] -= zunge
-        if cut is not None: x = s.V[:, 0]; lo, hi = cut; t = (x < lo) | (x > hi); V[:, 0] = np.clip(V[:, 0], lo, hi); V[t, 1:] *= np.where(np.abs(np.where(x < lo, lo - x, x - hi))[t] < .03, .93, .0)[:, None]; mo = s.mo.copy(); mo[(t[:s.nh])] = 1; V[s.nh:][t[s.nh:]] = (np.clip((lo + hi) / 2, lo, hi), 0, 0)
+        if cut is not None: x = s.V[:, 0]; lo, hi = cut; t = (x < lo) | (x > hi); V[:, 0] = np.clip(V[:, 0], lo, hi); V[t, 1:] *= np.where(np.abs(np.where(x < lo, lo - x, x - hi))[t] < .03, .93, .0)[:, None]; mo = s.mo.copy(); mo[(t[:s.nh])] = 1; V[s.nh:][t[s.nh:]] = (lo + .04 if hi > 20 else hi - .04, 0, 0)
         else: mo = s.mo
         if cut is not None or s.cut is not None: me = np.zeros(len(V), 'f4'); me[:s.nh] = mo; s.me.attributes['mouth'].data.foreach_set('value', me)
         s.cut = cut; s.o.data.vertices.foreach_set('co', s.karte(V).astype('f4').ravel()); s.me.update(); s.o.hide_render = False; return s
