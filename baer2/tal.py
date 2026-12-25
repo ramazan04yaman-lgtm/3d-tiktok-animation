@@ -5,7 +5,7 @@ class Tal(Wald):
     def stimmung(s, name='tag'):
         if name not in ('abend', 'morgen'): return Wald.stimmung(s, name)
         if getattr(s, 'jetzt', None) == name: return
-        Wald.stimmung(s, 'drama' if name == 'abend' else 'tag'); s.jetzt = name; sun = np.array((.52, -.62, .36)); sun /= np.linalg.norm(sun); s.hs.default_value = tuple(sun); s.so.rotation_euler = Vector(-sun).to_track_quat('-Z', 'Y').to_euler()
+        Wald.stimmung(s, 'drama' if name == 'abend' else 'tag'); s.jetzt = name; sun = np.array((.24, -.74, .46) if name == 'abend' else (.52, -.62, .36)); sun /= np.linalg.norm(sun); s.hs.default_value = tuple(sun); s.so.rotation_euler = Vector(-sun).to_track_quat('-Z', 'Y').to_euler()
     def bauen(s, ca):
         s.strahlen(ca); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4); o = bpy.context.object; ico = o.data.copy(); bpy.data.objects.remove(o)  # Bediener-Aufrufe zuerst: später kosten sie Sekunden
         q = open(sys.modules['wald'].__file__).read(); a = q.index('    def boden('); b = q.index('    def strahlen('); t = q[a:b]
@@ -39,7 +39,7 @@ class Tal(Wald):
             for i in range(n): a = i / n * 6.2832; d = 105 + j * 14; V.append((d * math.cos(a), d * math.sin(a), -6 + (j / (m - 1))**1.1 * (30 + 26 * N.noise((math.cos(a) * 2.1, math.sin(a) * 2.1, 1.)) + 9 * N.noise((math.cos(a) * 7, math.sin(a) * 7, j * .3)))))
         F = [(j * n + i, j * n + (i + 1) % n, j * n + n + (i + 1) % n, j * n + n + i) for j in range(m - 1) for i in range(n)]; me = bpy.data.meshes.new('huegel'); me.from_pydata(V, [], F); me.shade_smooth(); o = bpy.data.objects.new('huegel', me); bpy.context.collection.objects.link(o); me.materials.append(s.mat('huegel', (.030, .050, .020), (.075, .085, .035), .12, .95, 0)); o.visible_shadow = False
         for o in bpy.data.objects:
-            if o.name.startswith(('stamm', 'aeste')): o.visible_shadow = not 135 < math.degrees(math.atan2(o.location[1], o.location[0])) % 360 < 350
+            if o.name.startswith(('stamm', 'aeste')): o.visible_shadow = 25 < math.degrees(math.atan2(o.location[1], o.location[0])) % 360 < 135
         s.an = False; return s
     def hochgras(s, an, cl=None, frei=()):  # frei = [(x, y, r, höhe)]: niedergedrückt; nahe der Kamera weg
         if not an:

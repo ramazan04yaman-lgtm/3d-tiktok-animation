@@ -26,7 +26,7 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(0, 'bär', 'BÄR', 'ba0', 60, -400, 1.1), (3, 'pfoten', 'PFOTEN WIE TELLER', 'pf3', 0, -430, 1.7), (5, 'schwanz', 'SCHWERER SCHWANZ', 'sw5', 40, -330, 1.5), (7, 'breit', 'STARKER NACKEN', 'na7', 40, -380, 1.5), (9, 'kiefer', 'KNOCHENKNACKER', 'ki9', 0, -430, 1.5)]
+TAGS = [(0, 'dann', 'BÄR', 'ba0', -40, -330, 1.1), (3, 'pfoten', 'PFOTEN WIE TELLER', 'pf3', 0, -430, 1.7), (5, 'schwanz', 'SCHWERER SCHWANZ', 'sw5', 40, -330, 1.5), (7, 'breit', 'STARKER NACKEN', 'na7', 40, -380, 1.5), (9, 'kiefer', 'KNOCHENKNACKER', 'ki9', 0, -430, 1.5)]
 CHIPS = [(0, 'prankenhieb', 'PRANKENHIEB', 1.3), (1, 'halbe', 'ÜBER 500 KILO', 1.6), (2, 'richtet', 'ÜBER 2 METER HOCH', 1.6), (4, 'rutschst', 'KEIN GLEICHGEWICHT', 1.5), (6, 'nacken', 'NACKENBISS', 1.4), (8, 'knochen', 'NUR KNOCHEN', 1.4), (10, 'schwer', 'ZU SCHWER', 1.3), (11, 'springst', 'HINTERHALT', 1.4), (12, 'gerochen', 'BEUTE GEROCHEN', 1.5), (13, 'riesiges', 'RIESIGES GEBISS', 1.5), (14, 'biss', 'BISS VOM WOLF', 1.0), (14, 'kraft', 'KRAFT VOM BÄREN', 1.4)]
 TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if b[0] == t[0] and WT(b[0], b[1]) > WT(t[0], t[1])])) for t in TAGS]  # nie zwei Schilder gleichzeitig
 IM = {t[2]: kasten(t[2]) for t in TAGS} | {c[2]: kasten(c[2], True) for c in CHIPS}; WORDS = [(w['w'], w['s'], w['e'], i) for i, s in enumerate(S) for w in s['words']]
