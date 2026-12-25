@@ -26,3 +26,13 @@ for s in T['sentences']:
         pe = w['e']
     s['start'] = s['words'][0]['s']
 json.dump(T, open('build/timeline.json', 'w'), ensure_ascii=False, indent=1)
+# Satzanfänge: liegt am erkannten Anfang noch Stille, erst beim hörbaren Einsatz beginnen
+import wave
+f = wave.open('build/voice.wav'); sr, ch = f.getframerate(), f.getnchannels(); x = np.frombuffer(f.readframes(f.getnframes()), np.int16).reshape(-1, ch)[:, 0] / 32768
+laut = lambda t: 20 * np.log10(np.sqrt(np.mean(x[int(t * sr):int((t + .02) * sr)]**2)) + 1e-6) > -42
+for s in T['sentences']:
+    w = s['words'][0]; q = np.arange(w['s'], w['e'] - .1, .02); L = [laut(t) for t in q]; still = [k for k in range(len(q) - 4) if not any(L[k:k + 5])]
+    if still:
+        k = still[-1] + 5; n = float(q[min(k, len(q) - 1)]) - .03
+        if n - w['s'] > .12: print('Satz', s['i'], w['w'], round(w['s'], 2), '->', round(n, 2)); w['s'] = s['start'] = n
+json.dump(T, open('build/timeline.json', 'w'), ensure_ascii=False, indent=1)
