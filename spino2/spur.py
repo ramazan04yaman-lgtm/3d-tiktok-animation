@@ -1,7 +1,7 @@
 # Bildschirm-Positionen der Beschriftungen je Szene -> build/spur.json
 import sys; sys.argv = ['film.py', 'n']; src = open('film.py').read(); exec(src[:src.index("if mode == 'v':")])
 from bpy_extras.object_utils import world_to_camera_view as wc
-P = dict(held0=(0, lambda: M.welt((-.02, 0, 1.98), 'kopf')), ring1=(1, lambda: HA[0].punkt(2.06, .0, .06)), eid1=(1, lambda: P0 + A3(-.45, .05, .62)), zelle3=(3, lambda: HA[0].punkt(2.7)), wurm3=(3, lambda: P0 + A3(.05, .05, .60)), schild8=(8, lambda: M.mD[:3, 3]), held13=(13, lambda: M.welt((-.02, 0, 1.98), 'kopf')))
+P = dict(kro0=(0, lambda: P_(K, 1.2, .35)), nase1=(1, lambda: S.welt(S.f.kh((.64, -.142, S.f.ZC + .165)))), zahn3=(3, lambda: S.welt(S.f.kh((.22, -.10, S.f.ZC - .12)))), kro6=(6, lambda: P_(K, 1.4, .3)), pad7=(7, lambda: S.welt((12.2, 0, S.f.ZC + .5))), kro8=(8, lambda: P_(K, 1.2, .4)), sen9=(9, lambda: S.welt(S.f.kh((.28, -.1, S.f.ZC + .05)))), seg13=(13, lambda: S.welt((6.0, 0, S.f.ZC + 1.6))))
 out = {}; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 720, 1280
 for n, (s, f) in P.items():
     q = []

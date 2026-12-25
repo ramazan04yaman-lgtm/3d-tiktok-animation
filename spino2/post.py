@@ -1,4 +1,4 @@
-# Bilder -> 30 fps passend zur Stimme, 1080x1920, Untertitel + Beschriftungen + Ton -> build/hydra.mp4
+# Bilder -> 30 fps passend zur Stimme, 1080x1920, Untertitel + Beschriftungen + Ton -> build/spino.mp4
 # python post.py [szenen, z. B. 0,1]   (ohne Angabe: alles). SCHNELL=1: ohne Bewegungs-Interpolation
 import json, os, sys, re, subprocess, math, numpy as np; from concurrent.futures import ThreadPoolExecutor; from PIL import Image, ImageDraw, ImageFont
 TL = json.load(open('build/timeline.json')); S = TL['sentences']; SP = json.load(open('build/spur.json')); FPS = 30; W, HH = 1080, 1920; NS = len(S)
@@ -26,9 +26,8 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(0, 'herkules', 'HERKULES', 'held0', 60, -330, 1.8), (1, 'muskelringe', 'MUSKELRINGE', 'ring1', 60, -420, 2.0), (1, 'eidechse', 'EIDECHSE', 'eid1', -40, -330, 1.5), (3, 'stammzellen', 'STAMMZELLEN', 'zelle3', 80, -500, 1.2), (3, 'plattwurm', 'PLATTWURM', 'wurm3', -40, -330, 1.4), (8, 'schild', 'BRONZESCHILD', 'schild8', 120, -430, 1.6), (13, 'herkules', 'HERKULES', 'held13', -60, -330, 1.8)]
-CHIPS = [(0, 'hieb', 'KOPF AB', 1.2), (5, 'zwei', '2 KÖPFE', 1.2), (5, 'neun', '9 KÖPFE', 1.6), (6, 'schwer', 'ZU SCHWER', 1.4), (7, 'schwanz', 'GEGENGEWICHT', 1.8), (9, 'gift', 'GIFT', 1.6), (10, 'verbrannte', 'VERBRANNT', 1.6), (11, 'erlischt', 'FEUER AUS', 1.2)]
-ENDE = {'STAMMZELLEN': WT(3, 'wie') - .30, 'PLATTWURM': WT(3, 'neuer') - .50, 'MUSKELRINGE': WT(1, 'wie') - .30}; TAGS = [(*t[:6], min(t[6], ENDE.get(t[2], 1e9) - WT(t[0], t[1]))) for t in TAGS]
+TAGS = [(0, 'riesenkrokodil', 'RIESENKROKODIL', 'kro0', -60, -420, 1.8), (1, 'nasenlöcher', 'NASENLÖCHER', 'nase1', -60, -330, 1.8), (3, 'zähne', 'SPIESSZÄHNE', 'zahn3', -60, -430, 1.6), (6, 'krokodil', 'KROKODIL', 'kro6', -60, -330, 1.4), (7, 'paddel', 'PADDELSCHWANZ', 'pad7', -120, -330, 1.6), (8, 'krokodil', 'KROKODIL', 'kro8', 60, -330, 1.8), (9, 'sensoren', 'SENSOREN', 'sen9', 120, -330, 1.8), (13, 'segel', 'SEGEL', 'seg13', -40, -330, 2.0)]
+CHIPS = [(2, 'schnappt', 'FISCH WEG', 1.4), (4, 'treibst', 'ZU LEICHT', 1.6), (5, 'dicht', 'SCHWERE KNOCHEN', 1.8), (6, 'langsam', 'ZU LANGSAM', 1.2), (10, 'todesrolle', 'TODESROLLE', 1.4), (11, 'krallen', 'KRALLEN', 1.4), (14, 'länger', 'LÄNGER ALS EIN T-REX', 1.6)]
 TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if b[0] == t[0] and WT(b[0], b[1]) > WT(t[0], t[1])])) for t in TAGS]  # nie zwei Schilder gleichzeitig
 IM = {t[2]: kasten(t[2]) for t in TAGS} | {c[2]: kasten(c[2], True) for c in CHIPS}; WORDS = [(w['w'], w['s'], w['e'], i) for i, s in enumerate(S) for w in s['words']]
 def put(im, q, x, y, k): z = max(.02, back(k)); q = q.resize((max(1, int(q.width * z)), max(1, int(q.height * z))), 1) if abs(z - 1) > .01 else q; im.alpha_composite(q, (max(0, int(min(W - q.width, max(0, x - q.width / 2)))), max(0, int(y - q.height / 2))))
@@ -42,11 +41,11 @@ def overlay(T):
     for s, w, tx, du in CHIPS:
         a = T - WT(s, w)
         if s == i and 0 <= a <= du: put(im, IM[tx], W / 2, 430, min(1, a / .25, (du - a) / .18))
-    m = WT(NS - 1, 'hydra'); cur = next((w for n, w in enumerate(WORDS) if w[1] - .03 <= T < min(w[2] + .35, WORDS[n + 1][1] - .03 if n + 1 < len(WORDS) else 1e9)), None)
+    m = WT(NS - 1, 'spinosaurus'); cur = next((w for n, w in enumerate(WORDS) if w[1] - .03 <= T < min(w[2] + .35, WORDS[n + 1][1] - .03 if n + 1 < len(WORDS) else 1e9)), None)
     if T >= m - .03:  # Auflösung
         z = max(.02, back((T - m + .03) / .3)); g = Image.new('RGBA', (W, 320), 0); fs = 230
-        while F(fs).getlength('HYDRA') > W - 90: fs -= 4
-        text(ImageDraw.Draw(g), (W / 2, 160), 'HYDRA', F(fs), (255, 214, 64), 14); g = g.resize((max(1, int(W * z)), max(1, int(320 * z))), 1); g = g.crop(((g.width - W) // 2, 0, (g.width - W) // 2 + W, g.height)) if g.width > W else g; im.alpha_composite(g, ((W - g.width) // 2, int(300 - g.height / 2)))
+        while F(fs).getlength('SPINOSAURUS') > W - 90: fs -= 4
+        text(ImageDraw.Draw(g), (W / 2, 160), 'SPINOSAURUS', F(fs), (255, 214, 64), 14); g = g.resize((max(1, int(W * z)), max(1, int(320 * z))), 1); g = g.crop(((g.width - W) // 2, 0, (g.width - W) // 2 + W, g.height)) if g.width > W else g; im.alpha_composite(g, ((W - g.width) // 2, int(300 - g.height / 2)))
     elif cur:
         s = re.sub(r'[.,!?;:]', '', cur[0]).upper().replace('ß', 'SS'); fs = 88
         while F(fs).getlength(s) > W - 110: fs -= 4
@@ -54,7 +53,7 @@ def overlay(T):
     return im
 def main():
     with ThreadPoolExecutor(int(os.environ.get('PAR', '2'))) as ex: ps = list(ex.map(teil, only))
-    open('build/teile.txt', 'w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in ps)); a, b = fr[only[0]], fr[only[-1] + 1]; out = ('build/roh.mp4' if os.environ.get('ROH') else 'build/hydra.mp4') if len(only) == NS else 'build/probe.mp4'
+    open('build/teile.txt', 'w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in ps)); a, b = fr[only[0]], fr[only[-1] + 1]; out = ('build/roh.mp4' if os.environ.get('ROH') else 'build/spino.mp4') if len(only) == NS else 'build/probe.mp4'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', 'build/teile.txt', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{HH}', '-r', str(FPS), '-i', '-', '-ss', f'{a / FPS:.4f}', '-i', 'build/mix.wav', '-filter_complex', f'[0:v]setpts=N/{FPS}/TB[a];[a][1:v]overlay=shortest=1:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '2:a', '-t', f'{(b - a) / FPS:.4f}', '-c:v', 'libx264', '-preset', 'slow', '-b:v', '7000k', '-maxrate', '9000k', '-bufsize', '14000k', '-profile:v', 'high', '-level', '4.1', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     for n in range(a, b): p.stdin.write(overlay(n / FPS).tobytes())
     p.stdin.close(); assert p.wait() == 0; print(out, (b - a) / FPS)

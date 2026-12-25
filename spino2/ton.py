@@ -4,7 +4,7 @@ exec(src[:a]); exec(src[a:b])
 bpm = 96; beat = 60 / bpm; bar = 4 * beat; ch = [[50, 53, 57], [46, 50, 53], [48, 53, 57], [45, 49, 52]]  # Dm B F A
 def tom(f=62, d=.7, v=.5): tt = np.arange(int(d * SR)) / SR; return v * np.sin(2 * np.pi * np.cumsum(f * (1 + .9 * np.exp(-tt * 25))) / SR) * np.exp(-tt * 6)
 def saite(f, d=.22, v=.10): tt = np.arange(int(d * SR)) / SR; x = 2 * ((f * tt) % 1) - 1 + .6 * (2 * ((f * 1.005 * tt) % 1) - 1); return v * lp(x, .12) * np.exp(-tt * 9) * np.minimum(1, tt / .006)
-WE = S[7]['start']  # ab hier (Angriff) wird die Musik größer
+WE = S[10]['start']  # ab hier (Angriff) wird die Musik größer
 for k in range(int(DUR / bar) + 1):
     c_ = ch[k % 4]; t0 = k * bar; gross = t0 >= WE - .5; add(pad([note(n) for n in c_], bar + .5, .11), t0); add(pad([note(c_[0] - 12), note(c_[0] - 24)], bar + .4, .13), t0)
     for q in range(8): add(saite(note(c_[[0, 0, 2, 0, 1, 0, 2, 1][q]] - 12 + (12 if gross and q % 2 else 0)), v=.10 if not gross else .13), t0 + q * beat / 2)
@@ -28,22 +28,25 @@ def klirr(g=1.): n = int(1.0 * SR); tt = np.arange(n) / SR; return g * .30 * sum
 def klinge(): n = int(.8 * SR); tt = np.arange(n) / SR; return .14 * sum(np.sin(2 * np.pi * f * tt) for f in (2310, 3470, 5120)) * np.exp(-tt * 5) * np.minimum(1, tt / .02)
 def kratz(d=.5): n = int(d * SR); tt = np.arange(n) / SR; x = rng.standard_normal(n); x = lp(x, .7) - lp(x, .4); return .5 * x * np.sin(np.pi * tt / d) * (1 + np.sin(2 * np.pi * 47 * tt)) + .10 * np.sin(2 * np.pi * (2100 + 900 * tt / d) * tt) * np.sin(np.pi * tt / d)
 def feuer(d=2.): n = int(d * SR); tt = np.arange(n) / SR; x = lp(rng.standard_normal(n), .05) * .8; k = (rng.random(n) > .9994) * rng.random(n) * 2.; return (x + lp(k, .5)) * np.minimum(1, tt / .2) * np.minimum(1, (d - tt) / .3)
-def schlag(q, g=1.): addS(wusch(.5), q - .28, 1.2 * g); addS(klinge(), q - .15, .6 * g); addS(flesh(), q, 1.1 * g); addS(bumm(), q, .7 * g)
-q = W_(0, 'hieb') + .12; addS(platsch(), S[0]['start'], .6); addS(zisch(1.4), A(0, .20), .8); addS(bruell(1.0, 96), q - 1.3, .45); addS(zisch(.7), q - .6, .8); schlag(q); addS(platsch(), q + .8, .8); addS(pop(), W_(0, 'herkules'), .6)
-addS(wusch(.6), S[1]['start'], .5); [addS(herz(), S[1]['start'] + .1 + .55 * k, .8 - .1 * k) for k in range(6)]; [addS(boing(), W_(1, 'drücken') + .12 * k, .18) for k in range(3)]; addS(flesh(), W_(1, 'sofort'), .7); addS(pop(), W_(1, 'muskelringe'), .6); addS(pop(), W_(1, 'eidechse') + .45, .9); [addS(boing(), W_(1, 'eidechse') + .6 + .3 * k, .16) for k in range(5)]
-[addS(wusch(.7), A(2, u), .5) for u in (.05, .3, .55)]; addS(klinge(), W_(2, 'schlag') - .2, .9); [addS(herz(), A(2, .1 + .15 * k), .6) for k in range(6)]
-addS(sparkle(), W_(3, 'stammzellen') - .3, .5); addS(wusch(.5), W_(3, 'wie') - .15, .5); addS(pop(), W_(3, 'plattwurm'), .6); addS(sparkle(), W_(3, 'neuer') - .2, .5); addS(bruell(1.1, 92), W_(3, 'nachwächst') + .1, .7)
-schlag(W_(4, 'schlägt') + .25); addS(platsch(), W_(4, 'schlägt') + 1.05, .6); addS(sparkle(), W_(4, 'schlägt') + .85, .3); addS(zisch(.8), W_(4, 'jedes') - .9, .7); schlag(W_(4, 'jedes') + .10); addS(platsch(), W_(4, 'jedes') + .9, .6)
-q = W_(5, 'zwei') - .15; addS(sparkle(), q - .4, .4); addS(pop(), q, .8); addS(pop(), q + .22, .8); addS(bruell(.9, 96), q + .4, .5); [addS(platsch(), W_(5, 'bald') + .05 + .2 * k, .45) for k in range(5)]; [addS(zisch(.6), W_(5, 'bald') + .3 + .25 * k, .5) for k in range(4)]; addS(bruell(1.5, 74), W_(5, 'neun') - .2, .7)
-[addS(growl(.9), A(6, u), .5) for u in (.05, .3)]; q = W_(6, 'vorne') + .15; addS(wusch(.8), q, 1.1); addS(platsch(), q + .6, 1.5); addS(platsch(), q + .75, 1.2); addS(bumm(), q + .6, 1.3)
-[addS(tapp(), W_(7, 'vier') + .55 * k, .9) for k in range(5)]; [addS(bumm(), W_(7, 'vier') + 1.1 * k, .4) for k in range(3)]; addS(wusch(1.1), W_(7, 'dicken') - .3, 1.1); addS(wusch(1.1), W_(7, 'dicken') + .9, .9); addS(platsch(), W_(7, 'dicken') + .2, .5)
-for w, o in (('schild', .2), ('zähne', .1), ('rutschen', .1), ('metall', .05)): q = W_(8, w) + o; addS(growl(.6), q - .5, .4); addS(klirr(), q, .8); addS(bumm(), q, .5); addS(kratz(), q + .05, .8)
-q = W_(9, 'gift') - .15; addS(zisch(.9), q - .8, 1.0); addS(wusch(1.0), q, 1.0); addS(sizzle(1.6), q + .3, .6); addS(flesh(), q + .34, .7); addS(yelp(), q + .45, .3); addS(klirr(), q + 1.0, .3)
-q = W_(10, 'verbrannte') + .1; addS(wusch(.7), W_(10, 'fackel') - .5, .8); addS(feuer(4.2), W_(10, 'fackel') - .4, .7); addS(sizzle(1.5), q, .8); addS(bruell(1.3, 88), q + .1, .65); [addS(zisch(.6), A(10, u), .5) for u in (.2, .45)]
-q = W_(11, 'tauchst') + .1; [addS(platsch(), q + .62 + .14 * k, .8 - .1 * k) for k in range(4)]; addS(bubble(1.4), q + 1.0, .6); q = W_(11, 'erlischt') - .10; addS(wusch(.7), q - .65, .9); addS(platsch(), q, .8); addS(sizzle(1.4), q, 1.0)
-[addS(herz(), A(12, .02) + .6 * k, .6 + .05 * k) for k in range(4)]; q = W_(12, 'hinter') - .1; [addS(platsch(), q + .25 + .3 * k, .4) for k in range(6)]; addS(growl(1.6), q + .8, .6); addS(bruell(1.6, 66), W_(12, 'neun') + .1, .9)
-schritte(13, 0, A(13, 1) - S[13]['start'], .26, .5); [addS(bumm(), A(13, .05) + .65 * k, .45) for k in range(6)]; addS(bruell(1.8, 72), A(13, .30), .55); [addS(zisch(.6), A(13, .1 + .3 * k), .4) for k in range(3)]
-q = W_(14, 'hydra'); addS(bumm(), q - .05, 1.3); addS(bruell(2.2, 58), q + .05, .9); addS(bruell(2.0, 83), q + .15, .4); addS(sparkle(), q, .4)
+def blubb(q, n=3, g=.5): [addS(bubble(1.2), q + .5 * k, g) for k in range(n)]
+def rums(q, g=1.): addS(wusch(.6), q - .32, .9 * g); addS(bumm(), q, 1.1 * g); addS(flesh(), q, .6 * g)
+q = W_(0, 'packt') + .05; addS(platsch(), q - .30, 1.3); addS(bruell(1.0, 58), q - .35, .6); addS(knack(), q + .02, .8); rums(q, .9); addS(platsch(), q + .15, .9); [addS(platsch(), W_(0, 'zieht') + .35 + .6 * k, 1.1 - .2 * k) for k in range(2)]; blubb(W_(0, 'wasser'), 1, .7)
+addS(wusch(.8), W_(1, 'lang') - .15, .7); addS(sparkle(), W_(1, 'lang'), .35); addS(pop(), W_(1, 'nasenlöcher') + .2, .7); addS(platsch(), W_(1, 'fischen') - .1, .6); [addS(schnauf(.7), W_(1, 'fischen') + .4 + .9 * k, .8) for k in range(2)]
+addS(platsch(), S[2]['start'] + .3, .5); [addS(flesh(), W_(2, 'glitschigen') + .3 * k, .35) for k in range(3)]; addS(boing(), W_(2, 'rutschen') + .1, .30); q = W_(2, 'schnappt') + .05; addS(platsch(), q - .38, 1.1); addS(knack(), q, .9); addS(platsch(), q + .85, 1.1)
+q = W_(3, 'zähne') - .1; [addS(klinge(), q + .12 * k, .6) for k in range(5)]; q = W_(3, 'kein') - .25; addS(wusch(.5), q - .3, .8); addS(platsch(), q, 1.0); addS(flesh(), q + .1, .9); addS(platsch(), q + .5, .5)
+blubb(A(4, .02), 4, .5); addS(wusch(1.2), A(4, .12), .6); addS(boing(), W_(4, 'korken'), .22)
+q = W_(5, 'dicht') - .1; addS(sparkle(), q - .3, .4); [addS(knack(), q + .25 * k, .4) for k in range(3)]; addS(bumm(), W_(5, 'schwer'), .7); addS(wusch(1.4), W_(5, 'sinkst') - .2, .7); blubb(W_(5, 'sinkst'), 2, .5)
+[addS(wusch(.4), A(6, .04) + .4 * k, .25) for k in range(6)]; q = W_(6, 'rammt') + .05; addS(wusch(1.0), q - .8, .8); rums(q, 1.2); addS(yelp(), q + .1, .35); blubb(q + .1, 2, .7)
+q = W_(7, 'riesigen') - .15; addS(sparkle(), q, .4); addS(wusch(.8), q, .8); q = W_(7, 'durchs') - .35; [addS(wusch(.6), q + .33 * k, .9 - .1 * k) for k in range(5)]; blubb(q, 2, .6)
+[addS(herz(), A(8, .05) + .8 * k, .7) for k in range(5)]; addS(growl(1.4), W_(8, 'versteckt'), .5); blubb(A(8, .5), 1, .4)
+q = W_(9, 'sensoren') - .1; [addS(pop(), q + .1 * k, .3) for k in range(6)]; addS(sparkle(), q, .4); [addS(herz(), W_(9, 'bewegung') - .5 + .5 * k, .7) for k in range(4)]
+q = W_(10, 'beißt') + .1; addS(wusch(.7), q - .5, .8); addS(knack(), q, 1.0); addS(bruell(1.2, 84), q + .1, .6); rums(q, .7); [addS(wusch(.8), W_(10, 'dreht') - .1 + .6 * k, .8) for k in range(3)]; blubb(W_(10, 'dreht'), 3, .6)
+for o in (.12, 1.07): q = W_(11, 'krallen') + o; addS(wusch(.4), q - .3, .8); addS(klinge(), q - .1, .5); addS(flesh(), q, 1.1); addS(bumm(), q, .8)
+addS(bruell(1.3, 56), W_(11, 'krallen') + .2, .6); addS(wusch(1.2), W_(11, 'loslässt') - .2, .6); blubb(W_(11, 'loslässt'), 1, .6)
+q = W_(12, 'greift') - .1; addS(platsch(), q, 1.3); addS(platsch(), q + .45, 1.0); [addS(bumm(), q + .4 + .35 * k, .5) for k in range(5)]; addS(bruell(1.8, 56), W_(12, 'aufgerissenem') - .3, .9)
+q = W_(13, 'segel') - .35; addS(wusch(1.4), q, 1.2); addS(sparkle(), q + .5, .4); addS(bumm(), q + 1.4, .8); addS(bruell(1.8, 62), W_(13, 'plötzlich'), .7)
+q = W_(14, 'flieht') - .3; addS(bruell(1.6, 64), q, .7); [addS(tapp(), q + .2 + .16 * k, .5) for k in range(6)]; [addS(platsch(), q + .75 + .4 * k, 1.1 - .2 * k) for k in range(3)]; schritte(14, 1.6, A(14, 1) - S[14]['start'], .6, .8)
+q = W_(15, 'spinosaurus'); addS(bumm(), q - .05, 1.3); addS(bruell(2.2, 56), q + .05, .9); addS(bruell(2.0, 80), q + .15, .35); addS(sparkle(), q, .4)
 if not os.path.exists('build/voice.wav') or os.environ.get('OHNE'): w0 = wave.open('build/voice.wav', 'wb'); w0.setnchannels(1); w0.setsampwidth(2); w0.setframerate(SR); w0.writeframes(np.zeros(N, np.int16).tobytes()); w0.close()
 import re, subprocess
 M1 = 'mix = v + mus * 0.24 * duck + sfx * 0.55'
