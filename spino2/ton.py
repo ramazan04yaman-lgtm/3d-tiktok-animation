@@ -35,22 +35,22 @@ addS(wusch(.8), W_(1, 'lang') - .15, .7); addS(sparkle(), W_(1, 'lang'), .35); a
 addS(platsch(), S[2]['start'] + .3, .5); [addS(flesh(), W_(2, 'glitschigen') + .3 * k, .35) for k in range(3)]; addS(boing(), W_(2, 'rutschen') + .1, .30); q = W_(2, 'schnappt') + .05; addS(platsch(), q - .38, 1.1); addS(knack(), q, .9); addS(platsch(), q + .85, 1.1)
 q = W_(3, 'zähne') - .1; [addS(klinge(), q + .12 * k, .6) for k in range(5)]; q = W_(3, 'kein') - .25; addS(wusch(.5), q - .3, .8); addS(platsch(), q, 1.0); addS(flesh(), q + .1, .9); addS(platsch(), q + .5, .5)
 blubb(A(4, .02), 4, .5); addS(wusch(1.2), A(4, .12), .6); addS(boing(), W_(4, 'korken'), .22)
-q = W_(5, 'dicht') - .1; addS(sparkle(), q - .3, .4); [addS(knack(), q + .25 * k, .4) for k in range(3)]; addS(bumm(), W_(5, 'schwer'), .7); addS(wusch(1.4), W_(5, 'sinkst') - .2, .7); blubb(W_(5, 'sinkst'), 2, .5)
+q = W_(5, 'dicht') - .1; addS(sparkle(), q - .3, .4); [addS(knack(), q + .25 * k, .4) for k in range(3)]; addS(bumm(), W_(5, 'schwer'), .6); addS(wusch(1.4), W_(5, 'sinkst') - .2, .25); blubb(W_(5, 'hinab') + .3, 1, .4)
 [addS(wusch(.4), A(6, .04) + .4 * k, .25) for k in range(6)]; q = W_(6, 'rammt') + .05; addS(wusch(1.0), q - .8, .8); rums(q, 1.2); addS(yelp(), q + .1, .35); blubb(q + .1, 2, .7)
 q = W_(7, 'riesigen') - .15; addS(sparkle(), q, .4); addS(wusch(.8), q, .8); q = W_(7, 'durchs') - .35; [addS(wusch(.6), q + .33 * k, .9 - .1 * k) for k in range(5)]; blubb(q, 2, .6)
 [addS(herz(), A(8, .05) + .8 * k, .7) for k in range(5)]; addS(growl(1.4), W_(8, 'versteckt'), .5); blubb(A(8, .5), 1, .4)
 q = W_(9, 'sensoren') - .1; [addS(pop(), q + .1 * k, .3) for k in range(6)]; addS(sparkle(), q, .4); [addS(herz(), W_(9, 'bewegung') - .5 + .5 * k, .7) for k in range(4)]
 q = W_(10, 'beißt') + .1; addS(wusch(.7), q - .5, .8); addS(knack(), q, 1.0); addS(bruell(1.2, 84), q + .1, .6); rums(q, .7); [addS(wusch(.8), W_(10, 'dreht') - .1 + .6 * k, .8) for k in range(3)]; blubb(W_(10, 'dreht'), 3, .6)
 for o in (.12, 1.07): q = W_(11, 'krallen') + o; addS(wusch(.4), q - .3, .8); addS(klinge(), q - .1, .5); addS(flesh(), q, 1.1); addS(bumm(), q, .8)
-addS(bruell(1.3, 56), W_(11, 'krallen') + .2, .6); addS(wusch(1.2), W_(11, 'loslässt') - .2, .6); blubb(W_(11, 'loslässt'), 1, .6)
+addS(bruell(1.3, 56), W_(11, 'krallen') + .2, .6); addS(wusch(1.2), W_(11, 'loslässt') - .2, .2); blubb(W_(11, 'loslässt') + .4, 1, .5)
 q = W_(12, 'greift') - .1; addS(platsch(), q, 1.3); addS(platsch(), q + .45, 1.0); [addS(bumm(), q + .4 + .35 * k, .5) for k in range(5)]; addS(bruell(1.8, 56), W_(12, 'aufgerissenem') - .3, .9)
 q = W_(13, 'segel') - .35; addS(wusch(1.4), q, 1.2); addS(sparkle(), q + .5, .4); addS(bumm(), q + 1.4, .8); addS(bruell(1.8, 62), W_(13, 'plötzlich'), .7)
-q = W_(14, 'flieht') - .3; addS(bruell(1.6, 64), q, .7); [addS(tapp(), q + .2 + .16 * k, .5) for k in range(6)]; [addS(platsch(), q + .75 + .4 * k, 1.1 - .2 * k) for k in range(3)]; schritte(14, 1.6, A(14, 1) - S[14]['start'], .6, .8)
+q = W_(14, 'flieht') - .3; addS(bruell(1.6, 64), q, .4); [addS(tapp(), q + .2 + .16 * k, .5) for k in range(6)]; [addS(platsch(), q + .75 + .4 * k, 1.1 - .2 * k) for k in range(3)]; schritte(14, 1.6, A(14, 1) - S[14]['start'], .6, .8)
 q = W_(15, 'spinosaurus'); addS(bumm(), q - .05, 1.3); addS(bruell(2.2, 56), q + .05, .9); addS(bruell(2.0, 80), q + .15, .35); addS(sparkle(), q, .4)
 if not os.path.exists('build/voice.wav') or os.environ.get('OHNE'): w0 = wave.open('build/voice.wav', 'wb'); w0.setnchannels(1); w0.setsampwidth(2); w0.setframerate(SR); w0.writeframes(np.zeros(N, np.int16).tobytes()); w0.close()
 import re, subprocess
 M1 = 'mix = v + mus * 0.24 * duck + sfx * 0.55'
-M2 = '''fx = np.tanh(sfx * .55 / .5) * .5 * (1 - .4 * np.clip(env / (env.max() * .35 + 1e-9), 0, 1)); mix = v + mus * .24 * duck + fx
+M2 = '''fx = np.tanh(sfx * .55 / .5) * .5 * (1 - .65 * np.clip(env / (env.max() * .35 + 1e-9), 0, 1)); mix = v + mus * .24 * duck + fx
 sp = env > env.max() * .2; r = lambda x: 20 * np.log10(np.sqrt(np.mean(x[sp]**2)) + 1e-9); print(f'beim Sprechen dB: Stimme {r(v):.1f} Musik {r(mus * .24 * duck):.1f} Effekte {r(fx):.1f}')'''
 exec(src[src.index("# ---- Voice"):].replace('mus * 0.22 * duck', 'mus * 0.24 * duck').replace('v = v / (np.abs(v).max() + 1e-9) * 0.9', 'v = v / max(np.abs(v).max(), .05) * 0.9').replace(M1, M2))
 # Lautheit wie auf TikTok üblich: Stimme trägt, Effekte werden begrenzt statt alles leise zu drücken
