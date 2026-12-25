@@ -18,6 +18,7 @@ def rausch(P, s, o=0.):  # weiches Rauschen für viele Punkte (Stützpunkte + n�
 # ---------------- Fellfarben ----------------
 def farbe(art, f, v, n):
     x, y, z = v.T; X, Y, Z = f.hk(x, y, z); A = np.abs(y); t, b = np.interp(x, f.BX, f.BT), np.interp(x, f.BX, f.BB); rel = np.clip((z - f.ZC - (t + b) / 2) / ((t - b) / 2), -1.3, 1.3); kopf = ss(f.NX + .10, f.NX - .10, x); bein = ss(.62, .40, z); sch = ss(f.XT, f.XT + .15, x); n1, n2 = rausch(v, 3.), rausch(v, 9., 5.); C = lambda *c: np.tile(A3(c), (len(v), 1)); r = rel + .5 * n1
+    r = np.maximum(r, -.42 * ss(.10, .16, A) * ss(.80, .66, z) + -9 * (1 - ss(.10, .16, A) * ss(.80, .66, z))) if art in ('hund', 'wolf') else r  # Beinansatz: Flankenfarbe statt Bauchfarbe
     def grund(rk, fl, ba): return lerp(lerp(C(*ba), C(*fl), ss(-.85, -.25, r)), C(*rk), ss(.15, .85, r))
     if art == 'wolf':
         c = grund((.085, .080, .074), (.22, .190, .150), (.52, .47, .385)); c = lerp(c, C(.42, .33, .22), bein * .8); g = lerp(C(.60, .55, .46), C(.20, .17, .135), ss(-.02, .12, Z + .05 * n1)); g = lerp(g, C(.10, .09, .08), ss(.10, .055, np.abs(Y)) * ss(.05, .12, Z) * .6); g = lerp(g, C(.66, .61, .52), np.exp(-((X - .50) / .05)**2 - ((np.abs(Y) - .10) / .05)**2 - ((Z - .19) / .03)**2) * .3); c = lerp(c, g, kopf); c = lerp(c, C(.17, .15, .125), sch * .7); c = lerp(c, C(.03, .028, .026), ss(3.35, 3.6, x))
@@ -56,6 +57,8 @@ def geweih(f):
         o = f.kh((.80, sd * .075, .17)); S = [o + A3(.02 + .22 * u + .10 * u * u, sd * (.02 + .34 * u - .06 * u * u), .52 * u + .10 * u * u) for u in np.linspace(0, 1, 12)]; ast(S, np.linspace(.019, .006, 12))
         for u, l, d in ((.06, .20, (-1, .25, .55)), (.38, .20, (-.9, .25, .8)), (.66, .17, (-.6, .1, 1)), (.85, .12, (-.5, .5, 1))): p = S[int(u * 11)]; d = A3(d) * (1, sd, 1); d /= np.linalg.norm(d); ast([p + d * l * q + A3(0, 0, .25 * l * q * q) for q in np.linspace(0, 1, 6)], np.linspace(.013, .003, 6))
     return V, F
+def kugel(n=32, m=20):
+    V = [(sin(pi * j / m) * cos(2 * pi * i / n), sin(pi * j / m) * sin(2 * pi * i / n), cos(pi * j / m)) for j in range(m + 1) for i in range(n)]; F = [(j * n + i, j * n + n + i, j * n + n + (i + 1) % n, j * n + (i + 1) % n) for j in range(m) for i in range(n)]; me = bpy.data.meshes.new('kugel'); me.from_pydata(V, [], F); me.shade_smooth(); o = bpy.data.objects.new('kugel', me); bpy.context.collection.objects.link(o); return o
 def auge(W, iris):
     m = bpy.data.materials.new('auge'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = nd(t, 'ShaderNodeTexCoord').outputs['Object']; sp = nd(t, 'ShaderNodeSeparateXYZ'); t.links.new(o, sp.inputs[0]); r = mth(t, 'SQRT', mth(t, 'ADD', mth(t, 'MULTIPLY', sp.outputs[0], sp.outputs[0]), mth(t, 'MULTIPLY', sp.outputs[1], sp.outputs[1])))
     c = mixc(t, rng_(t, r, .66, .84), mixc(t, noise(t, o, 6, 3, .6), *iris), (.012, .008, .006)); c = mixc(t, rng_(t, r, .50, .44), c, (.001,) * 3); b = nd(t, 'ShaderNodeBsdfPrincipled'); t.links.new(c, b.inputs['Base Color']); t.links.new(c, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .18; b.inputs['Roughness'].default_value = .04; b.inputs['Coat Weight'].default_value = 1; W.finish(t, b.outputs[0]); return m
@@ -64,7 +67,7 @@ def hautmat(W, mw):  # unter dem Fell: dunkle Fellfarbe; Maul rosa, Nase schwarz
     c = mixc(t, mo, c, mixc(t, n, (.30, .060, .055), (.52, .17, .15))); c = mixc(t, na, c, (.010, .008, .008)); p = nd(t, 'ShaderNodeBsdfPrincipled'); L(c, p.inputs['Base Color']); q = mth(t, 'MAXIMUM', mo, na); L(rng_(t, q, 0, 1, .8, .27), p.inputs['Roughness']); bp = nd(t, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .004; L(noise(t, re, 170, 2, .5), bp.inputs['Height']); L(bp.outputs[0], p.inputs['Normal']); W.finish(t, p.outputs[0]); return m
 def fellmat(W, mw):
     m = bpy.data.materials.new('fell'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; hi = nd(t, 'ShaderNodeHairInfo'); c = mixc(t, mw, attr(t, 'fa').outputs['Color'], attr(t, 'fb').outputs['Color']); u, r = hi.outputs['Intercept'], hi.outputs['Random']; h = mth(t, 'ADD', rng_(t, u, .0, .75, .30, 1.12), mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', r, .5), .5)); s = nd(t, 'ShaderNodeVectorMath', operation='SCALE'); L(c, s.inputs[0]); L(h, s.inputs['Scale'])
-    d = nd(t, 'ShaderNodeBsdfDiffuse'); L(s.outputs[0], d.inputs[0]); g = nd(t, 'ShaderNodeBsdfHair'); g.component = 'Reflection'; L(mixc(t, .35, s.outputs[0], (.55, .50, .42)), g.inputs['Color']); g.inputs['RoughnessU'].default_value = .30; g.inputs['RoughnessV'].default_value = .6; x = nd(t, 'ShaderNodeMixShader'); x.inputs[0].default_value = .20; L(d.outputs[0], x.inputs[1]); L(g.outputs[0], x.inputs[2]); W.finish(t, x.outputs[0]); return m
+    d = nd(t, 'ShaderNodeBsdfDiffuse'); L(s.outputs[0], d.inputs[0]); g = nd(t, 'ShaderNodeBsdfHair'); g.component = 'Reflection'; L(mixc(t, .35, s.outputs[0], (.55, .50, .42)), g.inputs['Color']); g.inputs['RoughnessU'].default_value = .30; g.inputs['RoughnessV'].default_value = .6; x = nd(t, 'ShaderNodeMixShader'); x.inputs[0].default_value = .12; L(d.outputs[0], x.inputs[1]); L(g.outputs[0], x.inputs[2]); W.finish(t, x.outputs[0]); return m
 FELLN = dict(hund=230000, baer=260000, hirsch=110000)
 class Tier:
     K = 5
@@ -75,14 +78,20 @@ class Tier:
         fa = farbe('wolf' if s.hund else art, f, v, 0); fb = farbe(art, f, v, 0) if s.hund else fa; le = felllaenge(art, f, v, d['mouth'], d['nase'])
         def mat(fn):  # Mischwert Wolf/Bärenhund als gemeinsamer Regler
             m = fn(W, .5); [s.mw.append(n.inputs[0]) for n in m.node_tree.nodes if n.type == 'MIX' and not n.inputs[0].is_linked and abs(n.inputs[0].default_value - .5) < 1e-6]; return m
-        s.hm, s.fmat = mat(hautmat), mat(fellmat); w = s._gew(v, d['f']); s._teil('haut', v, d['f'], s.hm, dict(rest=v, mouth=d['mouth'], nase=d['nase'], fa=fa, fb=fb), w)
+        s.hm, s.fmat = mat(hautmat), mat(fellmat); w = s._merk(v, d['f'], art); s._teil('haut', v, d['f'], s.hm, dict(rest=v, mouth=d['mouth'], nase=d['nase'], fa=fa, fb=fb), w)
         zm = plain('zahn', W, (.76, .68, .50), .22); km = plain('kralle', W, (.035, .026, .020) if art != 'baer' else (.16, .12, .08), .35)
         if not f.HUF: s._teil('zahn', *map(list, zaehne(f)), zm, {}); s._teil('kralle', *map(list, krallen(f, art)), km, {})
         else: s._teil('geweih', *map(list, geweih(f)), plain('geweih', W, (.17, .115, .065), .7), {})
         s._fell(v, d['f'], w, le, fa, fb, int(FELLN[art] * dichte)); am = auge(W, dict(hund=((.30, .13, .015), (.62, .32, .04)), baer=((.05, .022, .008), (.11, .05, .018)), hirsch=((.022, .012, .007), (.05, .028, .015)))[art]); s.auge = []
         for sd in (-1, 1):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20); o = bpy.context.object; bpy.ops.object.shade_smooth(); ex, ey, ez_ = f.AUGE; p = f.kh((ex, sd * ey, ez_)); q = Vector((-.62 if not f.HUF else -.25, sd * (.8 if not f.HUF else 1.), .12)).to_track_quat('Z', 'Y').to_matrix(); m = np.eye(4); m[:3, :3] = A3(q) @ np.diag((f.AR * f.HS,) * 3); m[:3, 3] = p; o.data.materials.append(am); s.auge.append((o, m))
+            o = kugel(); ex, ey, ez_ = f.AUGE; p = f.kh((ex, sd * ey, ez_)); q = Vector((-.62 if not f.HUF else -.25, sd * (.8 if not f.HUF else 1.), .12)).to_track_quat('Z', 'Y').to_matrix(); m = np.eye(4); m[:3, :3] = A3(q) @ np.diag((f.AR * f.HS,) * 3); m[:3, 3] = p; o.data.materials.append(am); s.auge.append((o, m))
         s.farbe(1.)
+    def _merk(s, v, F_, art):  # Gewichte zwischenspeichern
+        import os, pickle, hashlib; k = hashlib.md5(v.tobytes() + open('tier.py').read().split('def _gew')[1].split('def _radial')[0].encode()).hexdigest(); p = f'build/gew_{art}.pkl'
+        if os.path.exists(p):
+            q = pickle.load(open(p, 'rb'))
+            if q[0] == k: return q[1]
+        w = s._gew(v, F_); pickle.dump((k, w), open(f'{p}{os.getpid()}', 'wb')); os.replace(f'{p}{os.getpid()}', p); return w
     def farbe(s, k): [setattr(q, 'default_value', float(k)) for q in s.mw]
     def _teil(s, n, v, fa, m, at, w=None):
         v = A3(v); at = {k: q for k, q in at.items()}; fc = {k: at.pop(k) for k in ('fa', 'fb') if k in at}; o = netz(f'{s.art}_{n}', v, [tuple(q) for q in fa] if isinstance(fa, list) else fa, m, at)
