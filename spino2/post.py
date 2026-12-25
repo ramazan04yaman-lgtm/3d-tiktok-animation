@@ -26,7 +26,7 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(0, 'riesenkrokodil', 'RIESENKROKODIL', 'kro0', -60, -420, 1.8), (1, 'nasenlöcher', 'NASENLÖCHER', 'nase1', -60, -330, 1.8), (3, 'zähne', 'SPIESSZÄHNE', 'zahn3', -60, -430, 1.6), (6, 'krokodil', 'KROKODIL', 'kro6', -60, -330, 1.4), (7, 'paddel', 'PADDELSCHWANZ', 'pad7', -120, -330, 1.6), (8, 'krokodil', 'KROKODIL', 'kro8', 60, -330, 1.8), (9, 'sensoren', 'SENSOREN', 'sen9', 120, -330, 1.8), (13, 'segel', 'SEGEL', 'seg13', -40, -330, 2.0)]
+TAGS = [(0, 'riesenkrokodil', 'RIESENKROKODIL', 'kro0', -60, -420, 1.8), (1, 'nasenlöcher', 'NASENLÖCHER', 'nase1', -60, -330, 1.8), (3, 'zähne', 'SPIESSZÄHNE', 'zahn3', -60, -430, 1.6), (6, 'rammt', 'RAMMSTOSS', 'kro6', -60, -330, 1.2), (7, 'paddel', 'PADDELSCHWANZ', 'pad7', -120, -330, 1.6), (8, 'krokodil', 'KROKODIL', 'kro8', 60, -330, 1.8), (9, 'sensoren', 'SENSOREN', 'sen9', 120, -330, 1.8), (13, 'segel', 'SEGEL', 'seg13', -40, -330, 2.0)]
 CHIPS = [(2, 'schnappt', 'FISCH WEG', 1.4), (4, 'treibst', 'ZU LEICHT', 1.6), (5, 'dicht', 'SCHWERE KNOCHEN', 1.8), (6, 'langsam', 'ZU LANGSAM', 1.2), (10, 'todesrolle', 'TODESROLLE', 1.4), (11, 'krallen', 'KRALLEN', 1.4), (14, 'länger', 'LÄNGER ALS EIN T-REX', 1.6)]
 TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if b[0] == t[0] and WT(b[0], b[1]) > WT(t[0], t[1])])) for t in TAGS]  # nie zwei Schilder gleichzeitig
 IM = {t[2]: kasten(t[2]) for t in TAGS} | {c[2]: kasten(c[2], True) for c in CHIPS}; WORDS = [(w['w'], w['s'], w['e'], i) for i, s in enumerate(S) for w in s['words']]
