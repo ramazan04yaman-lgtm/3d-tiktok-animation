@@ -90,17 +90,34 @@ def s15(t, D):  # Auge
 def s16(t, D):  # Haut wächst, Trompeten
     W.stimmung('abend'); q = WZ(16, 'elefant'); h_ = ez(.15, q + .1, t); teil(haut=min(1, h_ * 1.02), ruessel=1); r = ez(q - .25, q + .35, t); E.pose((0, 0), yaw=.22, t=t, hals=(.02 - .22 * r, 0), rus=mix(A3(-2.95, 0, .40), A3(-3.95, -.10, 3.45), r) + A3(-.5, 0, -.2) * sin(pi * r), rend=mix(A3(.1, 0, -1), A3(-.45, 0, .9), r), jaw=.4 * r, ohr=(.4 + .65 * r + .12 * sin(t * 5) * r,) * 2, fuss=None); e = ez(0, D, t); kam((mix(-6.6, -7.4, e), mix(-5.4, -6.3, e), mix(.8, .6, e)), (mix(-1.0, -1.35, e), 0, mix(1.8, 2.1, e)), 32)
 exp_ = math.exp; SZ = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16]
-def frei_vor_kamera(k):  # Grasbüschel direkt vor der Linse und in der Grube ausblenden
-    c, z = np.array(ca.location), None; d = np.array(ca.matrix_world.to_3x3() @ Vector((0, 0, -1)))[:2]; P = GRP - c[:2]; nah = (np.hypot(*P.T) < 2.6) | ((np.hypot(*P.T) < 5.2) & (P @ (d / np.hypot(*d)) > 0) & (np.abs(P @ np.array([-d[1], d[0]])) < (2.4 if k == 0 else 1.5)) & (k in (0, 1, 3, 12, 14, 16))); gr = (np.hypot(*(GRP - GP[:2]).T) < 1.9) & (k in (12, 13, 14, 15)); weg = nah | gr
+schnitt = lambda k, t: f'{k}' if k != 9 else f'9{"abc"[(t >= WZ(9, "zwei") - .06) + (t >= WZ(9, "drei") - .06)]}'; FEST = {a: np.array(b, bool) for a, b in json.load(open('build/gras.json')).items()} if os.path.exists('build/gras.json') and mode != 'g' else {}  # je Einstellung feste Auswahl, damit kein Gras aufploppt
+def frei_vor_kamera(k, t):  # Grasbüschel direkt vor der Linse und in der Grube ausblenden
+    c, z = np.array(ca.location), None; d = np.array(ca.matrix_world.to_3x3() @ Vector((0, 0, -1)))[:2]; P = GRP - c[:2]; nah = (np.hypot(*P.T) < 2.6) | ((np.hypot(*P.T) < 5.2) & (P @ (d / np.hypot(*d)) > 0) & (np.abs(P @ np.array([-d[1], d[0]])) < (2.4 if k == 0 else 1.5)) & (k in (0, 1, 3, 12, 14, 16))); gr = (np.hypot(*(GRP - GP[:2]).T) < 1.9) & (k in (12, 13, 14, 15)); weg = nah | gr; frei_vor_kamera.roh = weg; weg = weg if FEST.get(schnitt(k, t)) is None else FEST[schnitt(k, t)]
     for i in np.nonzero(weg != frei_vor_kamera.w)[0]: W.gras[i].hide_render = bool(weg[i])
     frei_vor_kamera.w = weg
 GRP = np.array([o.location[:2] for o in W.gras]); frei_vor_kamera.w = np.zeros(len(W.gras), bool)
 def bild(k, t, p, nur=False):
-    [x.weg() for x in (L1, L2, L3, K2)]; ST.neu(); SPL.neu(); GR.hide_render = WAS.hide_render = WAS2.hide_render = FG.hide_render = True; [setattr(o, 'hide_render', True) for o in SPU]; SZ[k](t, DUR[k]); bpy.context.view_layer.update(); frei_vor_kamera(k); [setattr(o, 'rotation_euler', ca.rotation_euler) for o in ST.o]; (None if nur else shot(p))
-if mode == 'v':
+    [x.weg() for x in (L1, L2, L3, K2)]; ST.neu(); SPL.neu(); GR.hide_render = WAS.hide_render = WAS2.hide_render = FG.hide_render = True; [setattr(o, 'hide_render', True) for o in SPU]; SZ[k](t, DUR[k]); bpy.context.view_layer.update(); frei_vor_kamera(k, t); [setattr(o, 'rotation_euler', ca.rotation_euler) for o in ST.o]; (None if nur else shot(p))
+if mode == 'g':  # Grasauswahl je Einstellung sammeln, betroffene Bilder melden
+    from bpy_extras.object_utils import world_to_camera_view as wcv
+    r, m = int(sys.argv[2]), int(sys.argv[3]); al, betr = {}, {}
+    for k in range(r, NZ, m):
+        L = []
+        for i in range(0, round(DUR[k] * FPS)):
+            bild(k, i / FPS, None, True); weg = frei_vor_kamera.roh.copy(); a = schnitt(k, i / FPS); al[a] = al.get(a, 0) | weg; V = [wcv(bpy.context.scene, ca, Vector((*o.location[:2], o.location[2] + .3))) for o in W.gras]; L.append((i, a, weg, np.array([v.z > 0 and -.25 < v.x < 1.25 and -.3 < v.y < 1.1 for v in V])))
+        betr[k] = [i for i, a, weg, sicht in L if ((al[a] & ~weg) & sicht).any()]; print('szene', k, len(betr[k]), 'von', len(L), flush=True)
+    json.dump([{a: b.tolist() for a, b in al.items()}, betr], open(f'build/gras{r}.json', 'w')); print('fertig', flush=True)
+elif mode == 'v':
     os.makedirs('build/v', exist_ok=True)
     for k in map(int, sys.argv[2].split(',')):
         for j, u in enumerate(map(float, sys.argv[3].split(','))): bild(k, u * DUR[k], f'build/v/{k:02d}_{j}.jpg'); print('ok', k, u, flush=True)
+elif mode == 'e':  # betroffene Bilder neu nach build/neu
+    r, m = int(sys.argv[2]), int(sys.argv[3]); os.makedirs('build/neu', exist_ok=True); B = json.load(open('build/betroffen.json'))
+    for j, (k, i) in enumerate((k, i) for k in map(int, sys.argv[4].split(',')) for i in B[str(k)]):
+        p = f'build/neu/{k:02d}_{i:04d}.jpg'
+        if j % m != r or os.path.exists(p): continue
+        bild(k, i / FPS, f'build/neu/tmp{r}.jpg'); os.replace(f'build/neu/tmp{r}.jpg', p); print('bild', k, i, flush=True)
+    print('fertig', flush=True)
 elif mode in 'fp':
     DIR = 'build/film' if mode == 'f' else 'build/roh'; ST_E = 1 if mode == 'f' else 4; os.makedirs(DIR, exist_ok=True); r, m = int(sys.argv[2]), int(sys.argv[3]); only = [int(q) for q in sys.argv[4].split(',')] if len(sys.argv) > 4 else range(NZ)
     for k in only:
