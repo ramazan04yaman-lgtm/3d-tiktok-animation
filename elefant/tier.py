@@ -48,7 +48,7 @@ def m_muskel(W, name='muskel', enden=1.):  # Fasern längs, Sehnen hell an den E
     q = vek(t, mth(t, 'ADD', mth(t, 'MULTIPLY', u, 1.6), k), mth(t, 'MULTIPLY', mth(t, 'COSINE', w), 9.), mth(t, 'MULTIPLY', mth(t, 'SINE', w), 9.)); f1 = noise(t, q, 2.2, 3, .6); f2 = noise(t, q, 7.5, 2, .6); g = noise(t, q, .5, 2)
     c = mixc(t, rng_(t, f1, .34, .66), (.060, .0015, .002), (.33, .010, .008)); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, f2, .56, .72), .50), c, (.62, .17, .11)); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, g, .45, .7), .35), c, (.085, .002, .005))
     e = mth(t, 'MINIMUM', u, mth(t, 'SUBTRACT', 1., u)); e = mth(t, 'ADD', e, mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', f1, .5), .30)); sn = mth(t, 'MULTIPLY', rng_(t, e, .15, .04), enden); c = mixc(t, sn, c, (.80, .66, .50))
-    h = mth(t, 'ADD', f1, mth(t, 'MULTIPLY', f2, .5)); W.finish(t, pbr(t, c, .40, bump(t, h, .9, .03), .18, .45).outputs[0]); return m
+    h = mth(t, 'ADD', f1, mth(t, 'MULTIPLY', f2, .5)); gl = nd(t, 'ShaderNodeValue'); gl.name = 'glut'; gl.outputs[0].default_value = 0; p = pbr(t, c, .40, bump(t, h, .9, .03), .18, .45); p.inputs['Emission Color'].default_value = (1, .16, .02, 1); t.links.new(mth(t, 'MULTIPLY', mth(t, 'ADD', .25, f1), gl.outputs[0]), p.inputs['Emission Strength']); W.finish(t, p.outputs[0]); return m
 def m_knochen(W):
     m, t = neu('knochen'); g = nd(t, 'ShaderNodeTexCoord').outputs['Object']; a = noise(t, g, 3.5, 5, .65); b = noise(t, g, 28, 3, .6); c = mixc(t, rng_(t, a, .35, .68), (.80, .69, .51), (.56, .41, .25)); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, b, .55, .75), .3), c, (.36, .24, .14))
     W.finish(t, pbr(t, c, .52, bump(t, mth(t, 'ADD', a, mth(t, 'MULTIPLY', b, .4)), .35, .02)).outputs[0]); return m
@@ -122,8 +122,8 @@ OHRUM = form.curve([(-.10, .34), (.26, .50), (.72, .44), (1.10, .10), (1.18, -.3
 def ohrgitter(ns=16, nt=48):  # Ohr als Fächer: s = vom Ansatz nach außen, t = Rand entlang
     a = np.arctan2(OHRUM[:, 1] + .02, OHRUM[:, 0] - .02); o = np.argsort(a); T = np.linspace(-2.2, 2.2, nt); r = np.interp(T, a[o], np.hypot(OHRUM[:, 0] - .02, OHRUM[:, 1] + .02)[o]); s = np.linspace(0, 1, ns); base = np.stack([np.zeros(nt), np.interp(T, [-2.2, 2.2], [-.30, .28])], -1); rand = np.stack([.02 + r * np.cos(T), -.02 + r * np.sin(T)], -1); return base[None] + (rand - base)[None] * s[:, None, None], s, T
 class Elefant:
-    def __init__(s, W, haut=True):
-        s.W = W; s.mk, s.mm = m_knochen(W), m_muskel(W); D = starr(); s.fest = []; ld = lambda n: (lambda q: (q['v'], q['f']))(np.load(f'build/{n}.npz'))
+    def __init__(s, W, haut=True, gross=1.):
+        s.sc = gross; s.W = W; s.vor = set(bpy.data.objects); s.mk, s.mm = m_knochen(W), m_muskel(W); D = starr(); s.fest = []; ld = lambda n: (lambda q: (q['v'], q['f']))(np.load(f'build/{n}.npz'))
         for n, b in (('schaedel', 'K'), ('kiefer', 'J'), ('becken', 'R')): s.fest.append((netz(n, *ld(n), s.mk), b, 'knochen'))
         v, f = ld('blatt')
         for sd, q in ((1, 'r'), (-1, 'l')): s.fest.append((netz('blatt', v * (1, sd, 1), f if sd > 0 else f[:, ::-1], s.mk), 'B' + q, 'knochen'))
@@ -143,14 +143,16 @@ class Elefant:
             for sd, q in ((1, 'r'), (-1, 'l')): s.M.append(([B_(b, q) for b, _ in p], A3([x for _, x in p]) * (1, sd, 1), r, fl, A3(aus) * (1, sd, 1), crw(len(p), 16)))
         u = np.linspace(0, 1, 16); s.prof = .16 + .84 * np.sin(pi * u)**.75; s.prof[[0, -1]] = .03; s.L0 = [np.linalg.norm(np.diff(w @ p, axis=0), axis=1).sum() for _, p, _, _, _, w in s.M]; v, f, uu = viele([(w @ p, r * s.prof, a, fl) for _, p, r, fl, a, w in s.M], 12); s.mus = netz('muskeln', v, f, s.mm, dict(uvw=uu))
         # Rüssel: Kern + Längsstränge + Haut
-        s.NR = 44; s.RU = np.linspace(0, 1, s.NR); s.rr = np.interp(s.RU, [0, .12, .35, .7, .95, 1], [.175, .165, .130, .092, .072, .055]); s.ST = 14; P = np.stack([np.zeros(s.NR), np.zeros(s.NR), -s.RU * 2.1], -1); L = [(P + .1 * k, s.rr * .3, (1, 0, 0), 1.) for k in range(s.ST)] + [(P, s.rr, (1, 0, 0), 1.)]; v, f, uu = viele(L, 12); s.rus = netz('ruessel', v, f, m_muskel(W, 'ruesselmuskel', .8), dict(uvw=uu)); s.mnase = m_glatt(W, 'nase', (.72, .30, .26), .4, .3, 0, .2, 20.); v, f, uu = viele([(P[:4], .05, (1, 0, 0), 1.)], 16); s.spitze = netz('spitze', v, f, s.mnase)
+        s.mr = m_muskel(W, 'ruesselmuskel', .8); s.NR = 44; s.RU = np.linspace(0, 1, s.NR); s.rr = np.interp(s.RU, [0, .12, .35, .7, .95, 1], [.175, .165, .130, .092, .072, .055]); s.ST = 14; P = np.stack([np.zeros(s.NR), np.zeros(s.NR), -s.RU * 2.1], -1); L = [(P + .1 * k, s.rr * .3, (1, 0, 0), 1.) for k in range(s.ST)] + [(P, s.rr, (1, 0, 0), 1.)]; v, f, uu = viele(L, 12); s.rus = netz('ruessel', v, f, s.mr, dict(uvw=uu)); s.mnase = m_glatt(W, 'nase', (.72, .30, .26), .4, .3, 0, .2, 20.); v, f, uu = viele([(P[:4], .05, (1, 0, 0), 1.)], 16); s.spitze = netz('spitze', v, f, s.mnase)
         # Ohren
         G, S_, T_ = ohrgitter(); s.G, s.S, s.T = G, S_, T_; ns, nt = len(S_), len(T_); i = np.arange(ns - 1)[:, None] * nt + np.arange(nt - 1); f1 = np.stack([i, i + 1, i + nt + 1, i + nt], -1).reshape(-1, 4); n0 = ns * nt; rand = np.concatenate([np.arange(nt - 1) + (ns - 1) * nt]); fr = np.stack([rand, rand + 1, rand + 1 + n0, rand + n0], -1); s.of = np.concatenate([f1, f1[:, ::-1] + n0, fr]); ru = np.concatenate([np.c_[G.reshape(-1, 2), np.zeros(n0)]] * 2); mo = m_ohr(W); s.ohr = [netz('ohr', ru, s.of, mo, dict(ruhe=ru)) for _ in 'rl']; s.mad = m_ader(W); s.AD = s._adern(); v, f, uu = viele([(np.c_[P, P[:, :1] * 0], .01, (0, 0, 1), 1.) for P, _ in s.AD], 6); s.ader = [netz('ader', v, f, s.mad, dict(uvw=uu)) for _ in 'rl']
         # Schwanz
         v, f, uu = viele([(np.stack([np.zeros(16), np.zeros(16), -np.linspace(0, 1.3, 16)], -1), .03, (1, 0, 0), 1.)] * 2, 10); s.sch = netz('schwanz', v, f, s.mm, dict(uvw=uu)); r0 = np.random.default_rng(2); s.qr = r0.normal(size=(70, 3)); v, f, uu = viele([(np.stack([np.zeros(5), np.zeros(5), -np.linspace(0, .35, 5)], -1), .004, (1, 0, 0), 1.)] * 70, 4); s.quaste = netz('quaste', v, f, m_glatt(W, 'haar', (.03, .02, .015), .5))
-        s.hat = haut; s.teil = dict(ruessel=1., ohr=1., polster=1., haut=0.)
+        s.hat = haut; s.teil = dict(ruessel=1., ohr=1., polster=1., haut=0., muskel=1., glut=0., kuehl=0.)
         if haut: s._haut()
-        s.pose((0, 0))
+        s.wz = bpy.data.objects.new('wurzel', None); bpy.context.collection.objects.link(s.wz); s.wz.scale = (gross,) * 3; s.alle = [o for o in bpy.data.objects if o not in s.vor and o is not s.wz]; [setattr(o, 'parent', s.wz) for o in s.alle]; del s.vor; s.pose((0, 0))
+    def weg(s): [setattr(o, 'hide_render', True) for o in s.alle]
+    def welt(s, p, b='R'): return anw(s.B[b], A3(p)) * s.sc
     def _adern(s):  # verzweigtes Netz vom Ansatz zum Rand, als (s, t)-Wege auf dem Ohr
         r = np.random.default_rng(5); out = []
         def ast(p, w, L, d, r0):
@@ -175,8 +177,8 @@ class Elefant:
         for o, _ in s.lid: o.data.materials.append(s.mh)
     # ------------------------------------------------------------ Haltung
     def pose(s, loc, yaw=0., weg=0., geh=0., t=0., hals=(0, 0), pitch=0., tief=0., jaw=0., rus=None, rend=None, wind=0., ohr=(.35, .35), schwanz=0., fuss=None, atem=1., zug=0.):
-        h = s.W.h; x, y = loc[:2]; z = loc[2] if len(loc) > 2 else h(x, y); w = weg / 2.1 * 2 * pi; wipp = .035 * geh * sin(2 * w); R = tr((x, y, z - tief + wipp + .008 * atem * sin(t * 1.9))) @ rz(yaw) @ um((0, 0, 2.2), ry(pitch) @ rx(.022 * geh * sin(w))); s.R = R; B = dict(R=R); s.B = B
-        B['K'] = R @ um(NACKEN, rz(hals[1]) @ ry(hals[0] + .035 * geh * sin(2 * w + .8) + .012 * atem * sin(t * 1.3))); B['J'] = B['K'] @ um(KIEFER, ry(jaw)); G = tr((x, y, 0)) @ rz(yaw); Ri = np.linalg.inv(R); s.fp = {}
+        k_ = s.sc; h = lambda a, b: s.W.h(a * k_, b * k_) / k_; loc = A3(loc) / k_; weg = weg / k_; x, y = loc[:2]; z = loc[2] if len(loc) > 2 else h(x, y); w = weg / 2.1 * 2 * pi; wipp = .035 * geh * sin(2 * w); R = tr((x, y, z - tief + wipp + .008 * atem * sin(t * 1.9))) @ rz(yaw) @ um((0, 0, 2.2), ry(pitch) @ rx(.022 * geh * sin(w))); s.R = R; B = dict(R=R); s.B = B
+        B['K'] = R @ um(NACKEN, rz(hals[1]) @ ry(hals[0] + .035 * geh * sin(2 * w + .8) + .012 * atem * sin(t * 1.3))); B['J'] = B['K'] @ um(KIEFER, ry(jaw)); G = s.Gb = tr((x, y, h(x, y))) @ rz(yaw); Ri = np.linalg.inv(R); s.fp = {}
         for a, P0, ph in (('V', V, .25), ('H', H, .0)):
             for c, sd in (('r', 1), ('l', -1)):
                 Pr = P0 * (1, sd, 1); q = (w / (2 * pi) + ph + (.5 if sd < 0 else 0)) % 1; d = .68; hub = 1.05 * d
@@ -190,26 +192,27 @@ class Elefant:
                 B[a + 'o' + c] = R @ seg(Pr[0], Pr[1], S0, E); B[a + 'u' + c] = R @ seg(Pr[1], Pr[2], E, K_); B[a + 'f' + c] = R @ tr(K_) @ ry(-nk) @ tr(-Pr[2])
                 if a == 'V': dg = math.atan2(-(E - S0)[0], -(E - S0)[2]) - math.atan2(-(Pr[1] - Pr[0])[0], -(Pr[1] - Pr[0])[2]); B['B' + c] = R @ um((-.70, 0, 2.65), ry(dg * .22))
         tl = s.teil; I = lambda M: Matrix(M.tolist())
-        for o, b, art in s.fest: o.matrix_world = I(B[b]); o.hide_render = (art == 'haut' and tl['haut'] <= .5) or (art == 'knochen' and tl['haut'] >= .999)
+        for o, b, art in s.fest: o.matrix_local = I(B[b]); o.hide_render = (art == 'haut' and tl['haut'] <= .5) or (art == 'knochen' and tl['haut'] >= .999)
         rs = .082 if s.teil['haut'] < .5 else .062
-        for (o, sd), (l, _) in zip(s.auge, s.lid): M = B['K'] @ tr(AUGE * (1, sd, 1) + (-.012, .0, 0)) @ rz(-.38 * sd) @ (np.diag([1, sd, 1, 1.])) @ np.diag([rs * 1.15, rs, rs, 1]); o.matrix_world = I(M); l.matrix_world = I(B['K'] @ tr(AUGE * (1, sd, 1) + (0, -.012 * sd, .012)) @ np.diag([.078, .058, .070, 1])); l.hide_render = tl['haut'] < .5
-        for o, b, c in s.pol: k = tl['polster']; o.hide_render = k < .02 or tl['haut'] > .97; o.matrix_world = I(B[b] @ tr(c) @ np.diag([max(k, .02)] * 2 + [max(k, .02), 1]))
+        for (o, sd), (l, _) in zip(s.auge, s.lid): M = B['K'] @ tr(AUGE * (1, sd, 1) + (-.012, .0, 0)) @ rz(-.38 * sd) @ (np.diag([1, sd, 1, 1.])) @ np.diag([rs * 1.15, rs, rs, 1]); o.matrix_local = I(M); l.matrix_local = I(B['K'] @ tr(AUGE * (1, sd, 1) + (0, -.012 * sd, .012)) @ np.diag([.078, .058, .070, 1])); l.hide_render = tl['haut'] < .5
+        for o, b, c in s.pol: k = tl['polster']; o.hide_render = k < .02 or tl['haut'] > .97; o.matrix_local = I(B[b] @ tr(c) @ np.diag([max(k, .02)] * 2 + [max(k, .02), 1]))
         v = []; Rr = R[:3, :3]
-        for (bs, p, r, fl, aus, w_), l0 in zip(s.M, s.L0): q = np.stack([B[b][:3, :3] @ p[i] + B[b][:3, 3] for i, b in enumerate(bs)]); P = w_ @ q; l = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); v.append(rohr(P, r * s.prof * min(1.35, math.sqrt(l0 / l)), Rr @ aus, 12, fl))
-        setz(s.mus, np.concatenate(v)); s.mus.hide_render = tl['haut'] >= .999; s._ruessel(rus, rend, wind, t); s._ohren(ohr, t); s._schwanz(schwanz, t, geh, w)
+        for (bs, p, r, fl, aus, w_), l0 in zip(s.M, s.L0): q = np.stack([B[b][:3, :3] @ p[i] + B[b][:3, 3] for i, b in enumerate(bs)]); P = w_ @ q; mu = ss(.0, .45, tl['muskel'] * 1.45 - (P[7, 0] - x + 3) * .02 - (hash((r, fl)) % 97) / 97.); l = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); v.append(rohr(P, mu * r * s.prof * min(1.35, math.sqrt(l0 / l)), Rr @ aus, 12, fl))
+        setz(s.mus, np.concatenate(v)); s.mus.hide_render = tl['haut'] >= .999 or tl['muskel'] <= .01; [setattr(m.node_tree.nodes['glut'].outputs[0], 'default_value', tl['glut']) for m in (s.mm, s.mr)]; s.mad.node_tree.nodes['kuehl'].outputs[0].default_value = tl['kuehl']; s._ruessel(rus, rend, wind, t); s._ohren(ohr, t); s._schwanz(schwanz, t, geh, w)
         if s.hat:
             k = tl['haut']; aus = k < .005; s.haut.hide_render = s.rhaut.hide_render = aus; [setattr(o, 'hide_render', aus or tl['ohr'] < .02) for o in s.ohaut]; s.mh.node_tree.nodes['auf'].outputs[0].default_value = s.mh2.node_tree.nodes['auf'].outputs[0].default_value = k
             if not aus: Q = np.stack([B[b][:3] for b in s.bn]); E = np.einsum('nb,bij->nij', s.hw, Q); setz(s.haut, np.einsum('nij,nj->ni', E, s.hv))
     def _ruessel(s, ziel, ende, wind, t):  # Bezier von der Nasenwurzel zum Ziel; ziel in Weltkoordinaten
         K = s.B['K']; k = s.teil['ruessel']; P0 = anw(K, RUESSEL + (.10, 0, .10)); d0 = K[:3, :3] @ A3(-.62, 0, -.78)
         if ziel is None: ziel = anw(s.R, A3(-2.86 + .05 * sin(t * 1.1), .10 * sin(t * .8), .34 + .03 * sin(t * 1.4))); ende = s.R[:3, :3] @ A3(.75, 0, -.5)
+        else: ziel = anw(s.Gb, A3(ziel)); ende = None if ende is None else s.Gb[:3, :3] @ A3(ende)
         Z = A3(ziel); de = A3(ende) if ende is not None else A3(0, 0, -1.); de = de / np.linalg.norm(de); L = 2.22; lo, hi = .02, 4.; u = s.RU[:, None]
         def bz(q, u): a, b = P0 + d0 * q, Z - de * q; return (1 - u)**3 * P0 + 3 * u * (1 - u)**2 * a + 3 * u * u * (1 - u) * b + u**3 * Z
         for _ in range(18):
             q = (lo + hi) / 2; l = np.linalg.norm(np.diff(bz(q, u), axis=0), axis=1).sum()
             if l < L: lo = q
             else: hi = q
-        U = np.linspace(0, 1, 160); C = bz(min(q, 2.2), U[:, None]); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; a /= a[-1]; f = lambda n: np.stack([np.interp(np.linspace(0, 1, n) * max(k, .03), a, C[:, i]) for i in range(3)], -1); s.rp = C; o = s.R[:3, :3] @ A3(0, 1, 0); P = f(s.NR); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.cross(np.broadcast_to(o, T.shape), T); N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N); r = s.rr * mix(.55, 1, k); v = []; ring = 1 + .05 * np.sin(s.RU * 2 * pi * 26 * max(k, .1))
+        U = np.linspace(0, 1, 160); C = bz(min(q, 2.2), U[:, None]); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; a /= a[-1]; C = np.stack([np.interp(U, a, C[:, i]) for i in range(3)], -1); kk = np.exp(-.5 * (np.arange(-30, 31) / 11.)**2); kk /= kk.sum(); Cg = np.pad(C, ((30, 30), (0, 0)), 'reflect', reflect_type='odd'); C = np.stack([np.convolve(Cg[:, i], kk, 'valid') for i in range(3)], -1); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; a /= a[-1]; f = lambda n: np.stack([np.interp(np.linspace(0, 1, n) * max(k, .03), a, C[:, i]) for i in range(3)], -1); s.rp = C; o = s.R[:3, :3] @ A3(0, 1, 0); P = f(s.NR); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.cross(np.broadcast_to(o, T.shape), T); N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N); r = s.rr * mix(.55, 1, k); v = []; ring = 1 + .05 * np.sin(s.RU * 2 * pi * 26 * max(k, .1))
         for j in range(s.ST): w = 2 * pi * j / s.ST + s.RU * .5 * (1 if j % 2 else -1); O = N * np.cos(w)[:, None] + B * np.sin(w)[:, None]; e = np.sqrt(np.clip(np.minimum(s.RU, 1 - s.RU) * 20 + .05, 0, 1)); v.append(rohr(P + O * (r * .80)[:, None], r * .24 * ring * e, O[0], 12, 1.0) if False else (lambda Bq: (P[:, None] + O[:, None] * (r * .80)[:, None, None] + (np.cos(AW)[None, :, None] * O[:, None] + np.sin(AW)[None, :, None] * Bq[:, None] * 1.05) * (r * .25 * ring * e)[:, None, None]).reshape(-1, 3))(np.cross(T, O)))
         v.append(rohr(P, r * .82, o, 12, 1.)); setz(s.rus, np.concatenate(v)); e = P[-1]; te = T[-1]; q = np.stack([e - te * .03, e + te * .012, e + te * .035, e + te * .018]); setz(s.spitze, (q[:, None] + (np.cos(AS)[None, :, None] * N[-1] + np.sin(AS)[None, :, None] * B[-1]) * (A3(1.04, 1.02, .82, .40) * r[-1])[:, None, None]).reshape(-1, 3))
         s.rspitze = e; s.rus.hide_render = k < .02 or s.teil['haut'] > .97; s.spitze.hide_render = k < .02
