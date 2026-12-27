@@ -74,11 +74,12 @@ def s11(t, D):  # von oben, allein mit seiner Spur
         if not o.hide_render: y = (.5 if k % 2 else -.5) + .0; o.location = (s_, y, W.h(s_, y) + .022); o.scale = (1.35, 1.2, 1)
     kam((mix(8, 9.5, e), mix(-9, -10.5, e), mix(11, 15, e)), (mix(.5, 1.0, e), .5, .4), 30, f=22)
 def graben(t, q, bis):  # Vorderfuß scharrt, Sand fliegt
-    a = max(0, t - q) if t < bis else 0; p = (a / .62) % 1; on = a > 0; return (-.75 + .75 * ss(.25, .8, p) if on else 0, .16 + .24 * sin(pi * min(1, p * 1.2)) if on else 0, .5 * on), a, p
+    a = max(0, t - q) if t < bis else 0; p = (a / .62) % 1; an = ez(0, .22, a)  # vor (angehoben) und zurück (scharrend), ohne Sprung
+    return (-.75 * (ez(0, .40, p) - ez(.44, 1., p)), an * .12 + .28 * sin(pi * min(1, p / .44)) * an, .5 * an), a, p
 def s12(t, D):  # bleibt stehen und gräbt
     W.stimmung('abend'); teil(); q = WZ(12, 'gräbt') - .35; v = 1.1; w_ = min(t, .75) * v; f, a, p = graben(t, q, 99); E.pose((.85 - w_, 0), weg=w_, geh=1 - ez(.6, 1.0, t), t=t, fuss=dict(Vl=f) if a else None, hals=(.05 + .22 * ez(.9, 1.6, t), 0), rus=mix(A3(-2.9, .1, .35), A3(-3.25 + .15 * sin(t * 5), .30, .22), ez(q - .2, q + .2, t)), rend=(-.1, 0, -1), ohr=(.35 + .5 * ez(.8, 1.1, t),) * 2); k = ez(q, D + .6, t); grube(k)
     for n in range(8):
-        tt = q + .62 * n + .22
+        tt = q + .62 * n + .31
         if 0 <= t - tt < 1.3: staub(GP + (.55, -.3, 0), t - tt, 5, .32, .5, 1.3, seed=n)
     n = int(max(0, t - q - .2) / .62); (SPL.knall(tuple(GP + (.35, -.25, .15)), t - (q + .2 + .62 * n), 2.1, .026, 2.4) if t > q + .2 else None); e = ez(0, D, t); f_ = ez(q - .5, q + .4, t); kam(mix(A3(-8.2, -5.8, 1.0), A3(-6.6, -3.7, 1.15), f_), mix(A3(-1.2, 0, 1.75), A3(-2.45, -.05, .95), f_), mix(30, 32, f_))
 def s13(t, D):  # Wasser steigt
