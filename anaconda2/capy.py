@@ -1,0 +1,34 @@
+# Capybara: Körpernetz + kurzes Borstenfell, Laufwerk der Löwin mit kurzen Beinen
+import sys; sys.path[:0] = ['../elefant', '../rex', '../hai']; from tier import *; from form import cap, ell, smin, smax, body, mesh
+LV = A3([(-.50, .17, .56), (-.38, .20, .34), (-.46, .19, .11), (-.52, .19, .0)]); LH = A3([(.50, .17, .58), (.34, .21, .34), (.56, .19, .14), (.46, .19, .0)]); H0 = A3(-.66, 0, .72)
+def f_capy(X, Y, Z):
+    A = np.abs(Y); b = body(X, Y, Z, [-.86, -.66, -.40, -.05, .30, .56, .74, .83], [.92, .91, .91, .95, .97, .93, .80, .66], [.52, .42, .34, .29, .30, .36, .46, .56], [.15, .20, .27, .325, .335, .29, .20, .07], 2.2)
+    h = ell(X, A, Z, (-.93, .03, .90), (.20, .145, .175)); h = smin(h, ell(X, A, Z, (-1.14, .035, .845), (.20, .095, .130)), .07); h = smin(h, ell(X, A, Z, (-1.285, .040, .850), (.060, .068, .105)), .05); h = smin(h, ell(X, A, Z, (-1.10, .02, .735), (.17, .085, .050)), .05); h = smin(h, ell(X, A, Z, (-.96, .09, .81), (.13, .065, .10)), .05)
+    h = smax(h, -ell(X, A, Z, (-1.348, .034, .890), (.018, .013, .020)), .012); h = smax(h, -ell(X, A, Z, (-1.31, .0, .762), (.09, .075, .006)), .012)   # Nase, Maulspalt
+    h = smin(h, ell(X, A, Z, (-1.035, .115, .965), (.055, .030, .030)), .025); h = smin(h, ell(X, A, Z, (-.800, .118, 1.062), (.040, .030, .058)), .018); h = smax(h, -ell(X, A, Z, (-.818, .146, 1.062), (.018, .018, .032)), .01); b = smin(b, h, .10)
+    b = smin(b, ell(X, A, Z, (-.48, .16, .56), (.13, .09, .17)), .07); b = smin(b, ell(X, A, Z, (.46, .16, .58), (.20, .12, .20)), .07)
+    for P_, R in ((LV, (.085, .060, .040, .040)), (LH, (.115, .070, .038, .040))):
+        l = 9
+        for i in range(3): l = smin(l, cap(X, A, Z, P_[i], P_[i + 1] + ((0, 0, .03) if i == 2 else 0), R[i], R[i + 1]), .03 if i else 9)
+        for a in (-.5, 0, .5): l = smin(l, cap(X, A, Z, P_[3] + (0, 0, .03), P_[3] + (-.095 * cos(a), .080 * sin(a), .016), .026, .017), .016)
+        b = smin(b, smax(l, -Z, .01), .05)
+    return b
+def m_capy(W, haar=False):
+    m, t = neu('capyfell'); r = attr(t, 'ruhe').outputs['Vector']; s = nd(t, 'ShaderNodeSeparateXYZ'); t.links.new(r, s.inputs[0]); x, y, z = s.outputs; n = noise(t, r, 5, 4, .6); f = noise(t, r, 45., 3, .7, (.25, 1., 1.)); c = mixc(t, rng_(t, n, .3, .7), (.165, .078, .032), (.105, .047, .019)); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, z, .60, .34), .7), c, (.24, .145, .072)); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, x, -1.02, -1.26), .75), c, (.060, .032, .018)); c = mixc(t, rng_(t, z, .14, .04), c, (.045, .028, .018))
+    if haar: u = attr(t, 'spitze').outputs['Fac']; k = attr(t, 'ton').outputs['Fac']; c = mixc(t, mth(t, 'MULTIPLY', u, .45), c, (.36, .20, .09)); c = mixc(t, mth(t, 'MULTIPLY', k, .40), c, (.060, .026, .012)); W.finish(t, pbr(t, c, .60, None, 0, .30).outputs[0]); return m
+    na = mth(t, 'MULTIPLY', rng_(t, x, -1.325, -1.335), 1.); c = mixc(t, na, c, (.035, .020, .016)); W.finish(t, pbr(t, mixc(t, .35, c, (.05, .025, .012)), .8, bump(t, f, .6, .01), 0, .2).outputs[0]); return m
+_s = open('../elefant/loewe.py').read(); _s = _s[_s.index('class Loewin'):].replace('Loewin', 'Capy').replace('loewin.npz', 'capy.npz').replace("mesh(loewin, (-1.35, -.35, -.03), (.85, .35, 1.3), .011)", "mesh(f_capy, (-1.42, -.42, -.03), (.92, .42, 1.18), .0095)").replace("m_fell(W)", "m_capy(W)").replace("'loewin'", "'capy'")
+_s = _s.replace("k = ss(-.62, -.88, v[:, 0])", "k = ss(-.55, -.86, v[:, 0])").replace("ss(.26, .16, np.abs", "ss(.26, .15, np.abs").replace("ss(.90, .62, z)", "ss(.66, .40, z)").replace("np.where(z < .50,", "np.where(z < .27,").replace("ss(P_[1, 2] + .07, P_[1, 2] - .07, z)", "ss(P_[1, 2] + .05, P_[1, 2] - .05, z)").replace("ss(P_[2, 2] + .04, P_[2, 2] - .04, z)", "ss(P_[2, 2] + .03, P_[2, 2] - .03, z)")
+_s = _s.replace('weg / 1.15', 'weg / .72').replace('hub = 1.15 * d', 'hub = .72 * d').replace('.10 * sin(pi * u), .5', '.065 * sin(pi * u), .5').replace("um((-.72, 0, .92), rz(kopf[1]) @ ry(kopf[0]))", "um(H0, rz(kopf[1]) @ ry(kopf[0]) @ rx(kopf[2] if len(kopf) > 2 else 0))").replace("tr((-1.105, .072 * sd, 1.055)) @ rz(-.75 * sd) @ np.diag([.021, .021 * sd, .021, 1])", "tr((-1.050, .134 * sd, .972)) @ rz(-.30 * sd) @ np.diag([.029, .029 * sd, .029, 1])")
+_a = 'Q = np.stack([B[b][:3] for b in s.bn]);'; assert _s.count(_a) == 1; _s = _s.replace(_a, _a + ' s.B_ = Q;'); exec(_s); _init, _pose, _weg = Capy.__init__, Capy.pose, Capy.weg
+def init(s, W, haare=52000):
+    _init(s, W); s.sch.hide_render = True; q = np.load('build/capy.npz'); v, f = q['v'].astype(float), q['f']; r = np.random.default_rng(2); a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; n = np.cross(b - a, v[f[:, -1]] - a if f.shape[1] == 3 else c - a); ar = np.linalg.norm(n, axis=1); n = n / (ar[:, None] + 1e-12); n *= np.sign((n * (a - v.mean(0))).sum(1).mean()); i = r.choice(len(f), haare, p=ar / ar.sum()); g = r.random((haare, 2)); g[g.sum(1) > 1] = 1 - g[g.sum(1) > 1]; p = a[i] + (b - a)[i] * g[:, :1] + (c - a)[i] * g[:, 1:]; n = n[i]; ok = (p[:, 2] > .07) & (p[:, 0] > -1.325); ok &= np.linalg.norm(np.abs(p) - (1.05, .14, .972) * A3(1, 1, 1), axis=1) > .042; p, n, i = p[ok], n[ok], i[ok]; m = len(p)
+    st = A3(1., 0, -.45) + r.normal(0, .18, (m, 3)); st[p[:, 2] < .36] = A3(.35, 0, -1); st -= n * (st * n).sum(1)[:, None]; st /= np.linalg.norm(st, axis=1)[:, None] + 1e-9; L = (.030 + .045 * ss(-.95, -.4, p[:, 0])) * ss(.05, .38, p[:, 2]) * r.uniform(.7, 1.25, m) + .008; L *= mix(.42, 1, ss(-1.25, -.75, p[:, 0])); w = np.cross(n, st) * (.0026 + .0016 * r.random(m))[:, None]; B = p - n * .004; M_ = p + st * (L * .55)[:, None] + n * (L * .30)[:, None]; E = p + st * L[:, None] + n * (L * .34)[:, None]
+    hv = np.stack([B - w, B + w, M_ + w * .8, M_ - w * .8, E], 1); hv = hv.reshape(-1, 3); k = np.arange(m) * 5; F = np.concatenate([np.stack([k, k + 1, k + 2], 1), np.stack([k, k + 2, k + 3], 1), np.stack([k + 3, k + 2, k + 4], 1)]); s.haar = netz('capyhaar', hv, F, m_capy(W, True), dict(ruhe=np.repeat(p, 5, 0), spitze=np.tile([0, 0, .5, .5, 1.], m), ton=np.repeat(r.random(m)**2, 5))); s.hw = s.w[f[i, 0]]; s.h4 = np.c_[hv, np.ones(len(hv))].reshape(m, 5, 4); s.alle = [o for o in s.alle if o is not s.sch] + [s.haar]
+def pose(s, loc, yaw=0., **k):
+    global setz; Q = {}; alt = setz; M = k.pop('M', None); fn = k.pop('form', None)   # form: Verformung der Weltpunkte (z. B. im Schlangenmaul)
+    def merk(o, v): Q[o.name] = v
+    setz = merk; _pose(s, loc, yaw, **k); setz = alt; s.sch.hide_render = True; B = s.B_; T = np.einsum('nb,bij->nij', s.hw, B); h = np.einsum('nij,nkj->nki', T, s.h4).reshape(-1, 3); v = Q[s.o.name]
+    if fn: v, h = fn(v), fn(h); [setattr(o, 'matrix_world', Matrix.Translation(Vector(fn(A3([list(o.matrix_world.translation)]))[0]) - o.matrix_world.translation) @ o.matrix_world) for o, _ in s.auge]
+    setz(s.o, v); setz(s.haar, h)
+Capy.__init__ = init; Capy.pose = pose
