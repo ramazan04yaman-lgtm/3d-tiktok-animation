@@ -4,7 +4,7 @@ TL = json.load(open('zeiten.json')); SA = TL['sentences']; NZ = len(SA); ST_ = [
 FPS = 24; mode = sys.argv[1]; w, h, spp = (360, 640, 3) if mode in 'vpn' else (720, 1280, 5); nm_ = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
 def WZ(i, p): return next(w['s'] for w in SA[i]['words'] if nm_(w['w']).startswith(p)) - ST_[i]
 ca = setup(w, h, spp); W = Dschungel(); W.boden(); T, T2, K = Tier(W, 'tiger'), Tier(W, 'tiger', .7, 1.06), Tier(W, 'tiger', .45, .40); K.jung = 1.; K.gross_fell = 1.35; K.krall = T.krall = T2.krall = 0.; D1, D2 = Tier(W, 'hirsch', 1., .98), Tier(W, 'hirsch', .8, .88); D2.teile = [Q for Q in D2.teile if Q['n'] != 'geweih' or bpy.data.objects.remove(Q['o'])]; T2.farbe(1); K.farbe(1)
-bpy.context.scene.view_settings.exposure = 1.3; bpy.context.scene.cycles.transparent_max_bounces = 32
+bpy.context.scene.view_settings.exposure = 1.12; bpy.context.scene.cycles.transparent_max_bounces = 32
 for T_ in (T, T2, K, D1, D2): T_.lod = .30 if mode in 'vpn' else None
 ST = Wolken(W, 40, (.40, .30, .18)); AT = Wolken(W, 20, (.75, .75, .73)); SPL = Splitter(W, 60, (.34, .17, .06)); GI = Splitter(W, 60, (.55, .62, .60), 9)
 ez = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a)))); wack = lambda q, k=.08, d=4: k * math.exp(-max(q, 0) * d) * (q > 0); exp = math.exp; auf = lambda a, b, t: (lambda k: 0 if k <= 0 else 1 if k >= 1 else 1 + 2.7 * (k - 1)**3 + 1.7 * (k - 1)**2)((t - a) / (b - a))
@@ -31,7 +31,7 @@ def s1(t, D):  # Anschleichen durchs hohe Gras
     e = ez(0, D, t); cp = O(mix(-1.9, .5, e), mix(-3.7, -4.6, e), .85); W.hochgras(True, [(-.5, J - .3, 3.0, .50), (3.7, J + .4, 1.6, .35), (1.4, J - 2.8, 1.9, .15)], .85, O(0, -4.5)[:2].tolist() + [2.2]); ansehen(cp, O(mix(-2.4, .55, e), 0, .52), 28, 0, 7, t)
 def s2(t, D):  # Oranges Fell leuchtet, der Hirsch entdeckt den Tiger
     q = WZ(2, 'leuchtet') + .15; W.stimmung('hell'); T.farbe(0); a = t - q; T.pose(O(-1.6, .55), yaw=pi - .35, t=t, **(lauer(t, .22) | dict(hals=(.12, -.05), kopf=(-.02, -.1, 0), jaw=.02 + .25 * ez(.2, .5, a)))); flucht(D2, 2.2, J - .55, a, yaw=mix(.35, pi + .1, ez(.15, .45, a)), r=(1., -.12), t=t); staub(O(2.6, -.8), a - .35, 9, .5, .6)
-    W.hochgras(True, [(.6, J - .4, 2.2, .30), (1.6, J - 2.5, 2.2, .12)], .80, O(0, -4.5)[:2].tolist() + [2.1]); e = ez(0, q, t); ansehen(O(mix(-1.3, 1.0, e), mix(-3.5, -5.2, e), mix(.8, 1.0, e)), O(mix(-1.2, .95, e), .1, mix(.55, .66, e)), 26, wack(a, .03), 7, t)
+    W.hochgras(True, [(.6, J - .4, 2.2, .30), (1.6, J - 2.5, 2.2, .12)], .80, O(0, -4.5)[:2].tolist() + [2.1]); e = ez(0, q, t) - .55 * ez(q + .7, D + .2, t); ansehen(O(mix(-1.3, 1.0, e), mix(-3.5, -5.2, e), mix(.8, 1.0, e)), O(mix(-1.2, .95, e), .1, mix(.55, .66, e)), 26, wack(a, .03), 7, t)
 def s3(t, D):  # Streifen wachsen; dann der Blick des Hirsches (Rot-Grün-Schwäche, siehe nach())
     g = WZ(3, 'schwarze') - .1; W.stimmung('hell'); k = min(1., ez(g, g + 1.0, t)); T.farbe(k); e = ez(0, D, t); T.pose(O(1.0, .5), yaw=pi - .15, t=t, hals=(.22 + .03 * sin(t * 1.2), .10), kopf=(.05, -.30 + .5 * ez(g, g + 1.2, t), 0), jaw=.03, schwanz=(-.35, 0), wedel=.18, tief=.05 + .12 * ez(g + 1., g + 1.8, t), krumm=-.07 * sin(pi * ez(g, g + 1., t)))
     W.hochgras(True, [(1.4, J - .8, 2.8, .30)], .85, O(1.7, -4.6)[:2].tolist() + [2.4]); D2.pose(O(6.8, 2.2), yaw=.3, t=t, hals=(.7, 0), kopf=(.1, .2, 0)); ansehen(O(mix(2.6, 1.5, e), mix(-3.2, -4.4, e), .95), O(mix(2.3, 1.75, e), .3, mix(.72, .62, e)), 29, 0, 7, t)
