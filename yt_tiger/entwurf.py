@@ -1,5 +1,5 @@
 # Entwurf zusammensetzen (1280x720, 20 fps): python entwurf.py [von bis]  -> build/entwurf.mp4
-import sys, os, json, math, subprocess, glob, wave, numpy as np; from multiprocessing import Pool; from PIL import Image, ImageDraw, ImageFont; from text import K, VK, BK
+import sys, os, json, math, subprocess, glob, wave, numpy as np; from multiprocessing import Pool; from PIL import Image, ImageDraw, ImageFont; from text import K, VK, BK, TEILE
 Z = json.load(open('build/zeit.json')); FPS = 20; W, H = 1280, 720; fc = {}
 def F(s): return fc.setdefault(s, ImageFont.truetype('../rex/font/M900.ttf', s))
 ez = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a)))); OR, GR, RO, DK = (244, 140, 40), (90, 170, 80), (225, 55, 55), (22, 30, 28)
@@ -11,7 +11,7 @@ def balken(d, k):  # Bestand 1900 / 2010 / heute
     for j, (n, v, c) in enumerate((('1900', 100000, OR), ('2010', 3200, RO), ('heute', 5500, GR))):
         if j >= len(k): break
         x = 330 + 310 * j; h = 400 * v / 100000 * k[j]; d.rectangle((x - 80, 560 - max(h, 4), x + 80, 560), fill=c); T(d, x, 598, n, 40); T(d, x, 540 - h, f'ca. {v:,}'.replace(',', '.'), 40, c)
-    T(d, 800, 95, 'WILDE TIGER WELTWEIT', 46)
+    T(d, 800, 95, 'DEINE ART WELTWEIT', 46)
 def g(n, e, t):
     im, d = grund()
     if n == 'zehn':
@@ -26,11 +26,11 @@ def g(n, e, t):
         for j, c in enumerate(C): d.rectangle((160 + 160 * j, 230, 310 + 160 * j, 400), fill=c, outline=(120, 120, 120))
         q = ez(.25, .35, e); T(d, W / 2, 490, 'GRÜN: NICHT DABEI', 50, GR) if q > .5 else None
     elif n == 'laut':
-        for j, (s, v, c) in enumerate((('HUND', 1., RO), ('KATZE', .08, GR))):
-            x = 380 + 520 * j; T(d, x, 170, s, 60); T(d, x, 520, 'KRALLEN DRAUSSEN' if j == 0 else 'KRALLEN DRIN', 34, c)
+        for j, (s, v, c) in enumerate((('HUND', 1., RO), ('DEIN TIER', .08, GR))):
+            x = 380 + 520 * j; T(d, x, 170, s, 60); T(d, x, 520, 'KRALLEN DRAUSSEN' if j == 0 else 'KRALLEN IN DER HÜLLE', 34, c)
             for b in range(11): h = 10 + 130 * v * abs(math.sin(t * 9 + b * 1.7)) * abs(math.sin(t * 3.5)); d.rounded_rectangle((x - 165 + b * 30, 350 - h, x - 147 + b * 30, 350 + h), 8, fill=c)
     elif n == 'burger':
-        T(d, W / 2, 80, '30 KILO FLEISCH  =  FÜR DICH ca. 90 BURGER', 42)
+        T(d, W / 2, 90, '30 KILO FLEISCH  =  ca. 90 BURGER', 44)
         for j in range(int(90 * ez(.45, .95, e))): x, y = 165 + 56 * (j % 18), 170 + 78 * (j // 18); d.pieslice((x - 22, y - 22, x + 22, y + 18), 180, 360, fill=(222, 150, 70)); d.rectangle((x - 24, y, x + 24, y + 7), fill=(95, 50, 30)); d.rounded_rectangle((x - 22, y + 9, x + 22, y + 18), 5, fill=(222, 150, 70))
     elif n == 'katze':
         d.rectangle((0, 470, W, H), fill=(120, 105, 75)); d.ellipse((560, 500, 1000, 600), fill=(90, 160, 200)); x = 230 + 120 * math.sin(min(e * 5, 1.57)); y = 440
@@ -43,7 +43,7 @@ def g(n, e, t):
         tx = 160 + 150 * e; [d.ellipse((tx + q * 95 - 26, 420, tx + q * 95 + 26, 472), fill=OR) for q in (-1, 1)]; d.ellipse((tx - 120, 430, tx + 120, 640), fill=OR); [d.polygon([(tx + q, 440), (tx + q + 24, 440), (tx + q + 12, 500)], fill='black') for q in (-60, -12, 36)]; [auge(d, tx + q * 48, 540, 20) for q in (-1, 1)]; T(d, x, 120, 'VON HINTEN', 44)
     elif n == 'frage': T(d, 380, 240, 'A', 150, OR); T(d, 380, 400, 'FALSCHE AUGEN', 46); T(d, 900, 240, 'B', 150, GR); T(d, 900, 400, 'WEGWEISER FÜR\nDIE JUNGEN', 46)
     elif n == 'berlin':
-        a = ez(.1, .5, e); r = 235 * a; d.ellipse((640 - r, 320 - r, 640 + r, 320 + r), fill=(60, 105, 60), outline=OR, width=8); q = ez(.65, .8, e); r2 = 205 * q; d.ellipse((640 - r2, 320 - r2, 640 + r2, 320 + r2), fill=(190, 60, 60)) if q > .02 else None; T(d, 640, 320, 'BERLIN\n891 km²', 46) if q > .8 else None; T(d, 1060, 130, 'EIN TIGER:\nüber 1.000 km²', 40, OR)
+        a = ez(.1, .5, e); r = 235 * a; d.ellipse((640 - r, 320 - r, 640 + r, 320 + r), fill=(60, 105, 60), outline=OR, width=8); q = ez(.65, .8, e); r2 = 205 * q; d.ellipse((640 - r2, 320 - r2, 640 + r2, 320 + r2), fill=(190, 60, 60)) if q > .02 else None; T(d, 640, 320, 'BERLIN\n891 km²', 46) if q > .8 else None; T(d, 1060, 130, 'DEIN REVIER:\nbis über 1.000 km²', 40, OR)
     elif n == 'popcorn':
         r = np.random.default_rng(3); [(lambda x, y, s: [d.ellipse((x + a - s, y + b - s, x + a + s, y + b + s), fill=(255, 246 - 10 * j, 205 - 15 * j)) for j, (a, b) in enumerate(((0, 0), (s, -s * .5), (-s, -s * .3), (0, -s)))])(300 + 680 * r.random(), 560 - ((t * 200 * (.6 + r.random()) + 500 * r.random()) % 520), 14 + 10 * r.random()) for _ in range(38)]; d.rectangle((0, 0, W, 120), fill=DK); T(d, W / 2, 65, 'RIECHT NACH POPCORN', 54, OR)
     elif n == 'faultier':
@@ -53,11 +53,22 @@ def g(n, e, t):
     elif n == 'spiegel':
         d.ellipse((420, 130, 860, 570), fill=(235, 235, 225)); d.arc((420, 130, 860, 570), -65, 65, fill=(90, 230, 190), width=26); d.ellipse((395, 270, 480, 430), fill=(250, 210, 80)); a = ez(.05, .4, e); b = ez(.4, .7, e); d.line((80, 350, 80 + 755 * a, 350), fill=(255, 225, 90), width=12); d.line((835, 350, 835 - 755 * b, 250), fill=(90, 230, 190), width=12) if b > .02 else None; T(d, 1060, 350, 'SPIEGEL', 50, (90, 230, 190)); T(d, 200, 420, 'LICHT', 44, (255, 225, 90))
     elif n == 'tempo':
-        for j, (s, v, k, c) in enumerate((('TIGER', 50, 200, OR), ('GEPARD', 100, 50, (235, 200, 90)))): y = 200 + 200 * j; d.rounded_rectangle((300, y, 300 + 6.5 * v * ez(.1, .6, e) + 12, y + 90), 14, fill=c); T(d, 170, y + 45, s, 46); T(d, 1090, y + 45, f'{v} km/h\n{k} kg', 38, c)
+        for j, (s, v, k, c) in enumerate((('DU', 50, 200, OR), ('GEPARD', 100, 50, (235, 200, 90)))): y = 200 + 200 * j; d.rounded_rectangle((300, y, 300 + 6.5 * v * ez(.1, .6, e) + 12, y + 90), 14, fill=c); T(d, 165, y + 45, s, 46); T(d, 1090, y + 45, f'{v} km/h\n{k} kg', 38, c)
     elif n == 'speise':
         T(d, W / 2, 100, 'SPEISEKARTE', 60, OR)
         for j, (s, q) in enumerate((('HIRSCH', 'oft'), ('WILDSCHWEIN', 'oft'), ('JUNGER ELEFANT', 'selten'), ('JUNGES NASHORN', 'selten'))):
             if e > (.25, .4, .62, .8)[j]: T(d, 260, 220 + 90 * j, s, 48, a='lm'); T(d, 1020, 220 + 90 * j, q, 48, GR if j < 2 else RO, 'rm')
+    elif n == 'elf':
+        T(d, W / 2, 110, 'DEIN BAUPLAN: 11 TEILE', 50, OR)
+        for j in range(11): a = ez(j * .05, j * .05 + .08, e); x = 190 + 300 * (j % 4) + (150 if j > 7 else 0); y = 230 + 115 * (j // 4); (d.rounded_rectangle((x - 130 * a, y - 42 * a, x + 130 * a, y + 42 * a), 14, fill=(45, 60, 62), outline=(120, 140, 140), width=4), T(d, x, y, f'{j + 1}  ?', 44)) if a > .1 else None
+    elif n == 'bissvergleich':
+        T(d, W / 2, 110, 'BISSKRAFT PRO cm² (Schätzwerte)', 44)
+        for j, (s, v, c) in enumerate((('MENSCH', 11, (170, 170, 170)), ('DEIN TIER', 70, OR))): y = 200 + 170 * j; d.rounded_rectangle((380, y, 392 + 9 * v * ez(.1 + .2 * j, .4 + .3 * j, e), y + 100), 14, fill=c); T(d, 210, y + 50, s, 44); T(d, 1130, y + 50, f'{v} kg', 50, c)
+    elif n == 'wahl':
+        T(d, W / 2, 110, 'WELCHES TEIL WILLST DU?', 54, OR)
+        for j, q in enumerate(TEILE): x = 190 + 300 * (j % 4) + (150 if j > 7 else 0); y = 230 + 115 * (j // 4); m = int(e * 30) % 11 == j; d.rounded_rectangle((x - 138, y - 42, x + 138, y + 42), 14, fill=OR if m else (45, 60, 62)); T(d, x, y, q, 32)
+    elif n == 'pfoten':
+        for x, k, s in ((360, .32, 'HAUSKATZE'), (860, 1., 'DU')): a = k * (.7 + .3 * ez(0, .3, e)); y = 350; d.ellipse((x - 110 * a, y - 40 * a, x + 110 * a, y + 130 * a), fill=(120, 75, 70)); [d.ellipse((x + q * a - 42 * a, y + v * a - 52 * a, x + q * a + 42 * a, y + v * a + 52 * a), fill=(120, 75, 70)) for q, v in ((-140, -60), (-52, -120), (52, -120), (140, -60))]; T(d, x, 540, s, 46)
     elif n == 'zahl1': balken(d, [ez(.35, .8, e)])
     elif n == 'zahl2': balken(d, [1, ez(.05, .3, e)])
     elif n == 'zahl3': balken(d, [1, 1, ez(.35, .7, e)])
@@ -70,14 +81,26 @@ def teile_text(s, n=7):
         if len(c) >= n or x[-1] in '.!?:' or (x[-1] == ',' and len(c) >= 4): o.append(' '.join(c)); c = []
     if c: o.append(' '.join(c))
     L = [len(x) + 4 for x in o]; p = np.cumsum([0] + L) / sum(L); return [(p[i], p[i + 1], x) for i, x in enumerate(o)]
+def plan():  # Bauplan-Hintergrund
+    im = Image.new('RGB', (W, H), (16, 48, 92)); d = ImageDraw.Draw(im)
+    for x in range(0, W, 40): d.line((x, 0, x, H), fill=(34, 74, 126) if x % 200 else (58, 104, 162))
+    for y in range(0, H, 40): d.line((0, y, W, y), fill=(34, 74, 126) if y % 200 else (58, 104, 162))
+    return im
+def aufplan(p): v = Image.open(p).convert('RGBA').resize((W, H), 3); b = plan(); b.paste(v, (0, 0), v); return b
+def karte_(d, n, L, a, li=False):  # Werte-Karte, fährt von rechts herein
+    w = max([F(44).getlength(n)] + [F(28).getlength(x) for x in L]) + 60; h = 88 + 44 * len(L); x = -w + (w + 30) * a if li else W - (w + 30) * a; y = 110; d.rounded_rectangle((x, y, x + w, y + h), 16, fill=(15, 20, 24), outline=OR, width=5); d.text((x + 28, y + 42), n, font=F(44), fill=OR, anchor='lm'); [d.text((x + 28, y + 96 + 44 * j), q, font=F(28), fill='white', anchor='lm') for j, q in enumerate(L)]
 def segment(i):
-    kap, tx, b = K[i]; t0, L = Z[i]; n = round((t0 + L) * FPS) - round(t0 * FPS) if i else round((t0 + L) * FPS); out = f'build/s/{i:02d}.mkv'; os.makedirs('build/s', exist_ok=True); P = []
-    if b[0] == '3d':
-        f = sorted(glob.glob(f'build/b/{BK[i]}_*.jpg'))
+    kap, tx, b, stufe, kt = K[i]; t0, L = Z[i]; n = round((t0 + L) * FPS) - round(t0 * FPS) if i else round((t0 + L) * FPS); out = f'build/s/{i:02d}.mkv'; os.makedirs('build/s', exist_ok=True); P = []
+    if b[0] != 'g':
+        f = sorted(glob.glob(f'build/b/{BK[i]}_*.[jp][pn]g')); ORD = 'build/b'
+        if f and b[0] == 'st':
+            ORD = 'build/p'; os.makedirs(ORD, exist_ok=True)
+            for q in f: aufplan(q).save(f'{ORD}/{os.path.basename(q)[:-4]}.jpg', quality=93)
+            f = sorted(glob.glob(f'{ORD}/{BK[i]}_*.jpg'))
         if not f: im, d = grund(); T(d, W / 2, 330, 'Bild fehlt', 50); P = [im]
         elif len(f) == 1: P = [Image.open(f[0]).convert('RGB').resize((1440, 810), 3)]
         else:
-            q = subprocess.run(['ffmpeg', '-v', 'error', '-framerate', f'{(len(f) - 1) / (n / FPS):.4f}', '-pattern_type', 'glob', '-i', f'build/b/{BK[i]}_*.jpg', '-vf', f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,scale={W}:{H}:flags=bicubic,tpad=stop_mode=clone:stop_duration=9', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout; A = np.frombuffer(q, np.uint8).reshape(-1, H, W, 3)
+            q = subprocess.run(['ffmpeg', '-v', 'error', '-framerate', f'{(len(f) - 1) / (n / FPS):.4f}', '-pattern_type', 'glob', '-i', f'{ORD}/{BK[i]}_*.jpg', '-vf', f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,scale={W}:{H}:flags=bicubic,tpad=stop_mode=clone:stop_duration=9', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout; A = np.frombuffer(q, np.uint8).reshape(-1, H, W, 3)
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-threads', '1', out], stdin=subprocess.PIPE); C = teile_text(tx); spr = L - .28
     for j in range(n):
         e = j / max(1, n - 1); t = j / FPS
@@ -85,7 +108,10 @@ def segment(i):
         elif P and P[0].width == 1440: z = (e if i % 2 else 1 - e); w = 1440 - 130 * z; h = w * 9 / 16; x = (1440 - w) * (.3 + .4 * z); y = (810 - h) / 2; im = P[0].resize((W, H), 2, box=(x, y, x + w, y + h))
         elif P: im = P[0].copy()
         else: im = Image.fromarray(A[min(j, len(A) - 1)])
-        d = ImageDraw.Draw(im); s = next((x for a, b_, x in C if a <= t / spr < b_), C[-1][2]); fs = 40
+        d = ImageDraw.Draw(im); neu = stufe > (K[i - 1][3] if i else 0); karte_(d, kt[0], kt[1], ez(.35, .8, t), b[0] == 'st' and b[2] in ('maul', 'maulvorn', 'gesicht', 'hinten')) if kt else None
+        for q in range(11): x = W / 2 - 165 + 33 * q; an = q < stufe; rr = 11 + (6 * abs(math.sin(t * 5)) if neu and q == stufe - 1 and t < 2.5 else 0); d.ellipse((x - rr, 33 - rr, x + rr, 33 + rr), fill=OR if an else (60, 60, 60), outline='black', width=3)
+        if 'einen Tiger gebaut' in tx and t > .9: d.text((W / 2, 170), 'TIGER', font=F(int(170 * min(1, .5 + (t - .9) * 2.5))), fill=(255, 214, 64), stroke_width=12, stroke_fill='black', anchor='mm')
+        s = next((x for a, b_, x in C if a <= t / spr < b_), C[-1][2]); fs = 40
         d.text((W / 2, 660), s, font=F(fs), fill='white', stroke_width=5, stroke_fill='black', anchor='mm'); q = t0 + t; m = f'ENTWURF   Szene {i + 1}   {int(q // 60)}:{int(q % 60):02d}'; wm = F(24).getlength(m); d.rounded_rectangle((W - wm - 44, 14, W - 14, 52), 10, fill=(0, 0, 0)); d.text((W - 29, 33), m, font=F(24), fill=(255, 210, 60), anchor='rm'); wk = F(24).getlength(kap); d.rounded_rectangle((14, 14, wk + 44, 52), 10, fill=(0, 0, 0)); d.text((29, 33), kap, font=F(24), fill='white', anchor='lm')
         p.stdin.write(im.tobytes())
     p.stdin.close(); assert p.wait() == 0; return i
