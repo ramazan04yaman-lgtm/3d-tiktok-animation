@@ -26,7 +26,7 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(1, 'dehnbares', 'DEHNBARES BAND', 'ba1', 60, 260, 1.7), (4, 'zähne', 'HAKENZÄHNE', 'za4', -160, -300, 1.6), (7, 'luftröhre', 'LUFTRÖHRE', 'lu7', -120, 330, 1.6)]
+TAGS = [(1, 'dehnbares', 'DEHNBARES BAND', 'ba1', 60, 430, 1.7), (4, 'zähne', 'HAKENZÄHNE', 'za4', -160, -300, 1.6), (7, 'luftröhre', 'LUFTRÖHRE', 'lu7', -120, 330, 1.6)]
 CHIPS = [(0, 'dreimal', '3× SO BREIT', 1.2), (0, 'bricht', 'KINN GEBROCHEN', 1.5), (2, 'riesig', 'RIESENMAUL', .8), (3, 'rutscht', 'KEIN HALT', 1.4), (5, 'linke', 'LINKS', .55), (5, 'rechte', 'RECHTS', .8), (6, 'stunden', '6 STUNDEN SPÄTER', 1.3), (6, 'keine', 'KEINE LUFT', .9), (8, 'einreißt', 'HAUT REISST', .7), (9, 'ziehharmonika', 'DEHNT SICH', .8), (10, 'wochen', 'SATT FÜR WOCHEN', .8)]
 GELB = set('capybara dreimal kopf bricht unterkiefer hälften dehnbares band riesig arme rutscht zähne widerhaken linke rechte beute stunden luft luftröhre schnorchel dick haut schuppen einreißt weich ziehharmonika mahlzeit wochen anakonda'.split())
 TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if b[0] == t[0] and WT(b[0], b[1]) > WT(t[0], t[1])])) for t in TAGS]  # nie zwei Schilder gleichzeitig
