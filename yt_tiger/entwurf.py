@@ -39,7 +39,7 @@ def g(n, e, t):
     elif n == 'karte':
         d.rectangle((0, 0, W, H), fill=(40, 85, 120)); d.polygon([(0, 0), (W, 0), (W, 330), (1000, 380), (900, 470), (780, 430), (700, 500), (600, 440), (480, 510), (330, 480), (180, 600), (0, 690)], fill=(150, 140, 95)); d.polygon([(400, 400), (900, 380), (890, 465), (780, 425), (700, 495), (600, 435), (490, 505), (410, 485)], fill=(50, 120, 60)); d.line([(660, 0), (640, 150), (690, 290), (655, 470)], fill='white', width=5); T(d, 300, 200, 'INDIEN', 54); T(d, 930, 200, 'BANGLADESCH', 54); q = 1 + .06 * math.sin(t * 4); T(d, 650, 440, 'SUNDARBANS', int(40 * q), OR); T(d, 200, 60, 'Skizze', 26)
     elif n == 'maske':
-        d.rectangle((0, 520, W, H), fill=(45, 70, 45)); x = 800; d.rounded_rectangle((x - 110, 400, x + 110, 620), 50, fill=(60, 110, 170)); d.ellipse((x - 95, 190, x + 95, 420), fill=(60, 42, 30)); a = ez(.6, .8, e); gesicht(d, x - 0, 305 - 300 * (1 - a), 85) if a > 0 else None
+        d.rectangle((0, 520, W, H), fill=(45, 70, 45)); x = 800; d.rounded_rectangle((x - 110, 400, x + 110, 620), 50, fill=(60, 110, 170)); d.ellipse((x - 95, 190, x + 95, 420), fill=(60, 42, 30)); a = ez(.25, .45, e); gesicht(d, x - 0, 305 - 300 * (1 - a), 85) if a > 0 else None
         tx = 160 + 150 * e; [d.ellipse((tx + q * 95 - 26, 420, tx + q * 95 + 26, 472), fill=OR) for q in (-1, 1)]; d.ellipse((tx - 120, 430, tx + 120, 640), fill=OR); [d.polygon([(tx + q, 440), (tx + q + 24, 440), (tx + q + 12, 500)], fill='black') for q in (-60, -12, 36)]; [auge(d, tx + q * 48, 540, 20) for q in (-1, 1)]; T(d, x, 120, 'VON HINTEN', 44)
     elif n == 'frage': T(d, 380, 240, 'A', 150, OR); T(d, 380, 400, 'FALSCHE AUGEN', 46); T(d, 900, 240, 'B', 150, GR); T(d, 900, 400, 'WEGWEISER FÜR\nDIE JUNGEN', 46)
     elif n == 'berlin':
@@ -111,7 +111,7 @@ def segment(i):
         d = ImageDraw.Draw(im); neu = stufe > (K[i - 1][3] if i else 0); karte_(d, kt[0], kt[1], ez(.35, .8, t), b[0] == 'st' and b[2] in ('maul', 'maulvorn', 'gesicht', 'hinten')) if kt else None
         for q in range(11): x = W / 2 - 165 + 33 * q; an = q < stufe; rr = 11 + (6 * abs(math.sin(t * 5)) if neu and q == stufe - 1 and t < 2.5 else 0); d.ellipse((x - rr, 33 - rr, x + rr, 33 + rr), fill=OR if an else (60, 60, 60), outline='black', width=3)
         if 'einen Tiger gebaut' in tx and t > .9: d.text((W / 2, 170), 'TIGER', font=F(int(170 * min(1, .5 + (t - .9) * 2.5))), fill=(255, 214, 64), stroke_width=12, stroke_fill='black', anchor='mm')
-        s = next((x for a, b_, x in C if a <= t / spr < b_), C[-1][2]); fs = 40
+        s = next((x for a, b_, x in C if a <= t / spr < b_), C[-1][2]); fs = 40 if F(40).getlength(s) < W - 80 else 28
         d.text((W / 2, 660), s, font=F(fs), fill='white', stroke_width=5, stroke_fill='black', anchor='mm'); q = t0 + t; m = f'ENTWURF   Szene {i + 1}   {int(q // 60)}:{int(q % 60):02d}'; wm = F(24).getlength(m); d.rounded_rectangle((W - wm - 44, 14, W - 14, 52), 10, fill=(0, 0, 0)); d.text((W - 29, 33), m, font=F(24), fill=(255, 210, 60), anchor='rm'); wk = F(24).getlength(kap); d.rounded_rectangle((14, 14, wk + 44, 52), 10, fill=(0, 0, 0)); d.text((29, 33), kap, font=F(24), fill='white', anchor='lm')
         p.stdin.write(im.tobytes())
     p.stdin.close(); assert p.wait() == 0; return i
@@ -119,5 +119,5 @@ if __name__ == '__main__':
     w0 = wave.open(f'build/v/{VK[0]}.wav'); sr = w0.getframerate(); X = np.zeros(int((Z[-1][0] + Z[-1][1] + .5) * sr), np.float32)
     for i, (t0, L) in enumerate(Z): w = wave.open(f'build/v/{VK[i]}.wav'); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; a = int(t0 * sr); X[a:a + len(x)] += x
     o = wave.open('build/stimme.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes((np.clip(X, -1, 1) * 32767).astype(np.int16).tobytes()); o.close()
-    with Pool(4) as q: list(q.imap_unordered(segment, range(len(K))))
+    with Pool(3) as q: list(q.imap_unordered(segment, [int(x) - 1 for x in sys.argv[1:]] or range(len(K))))
     open('build/liste.txt', 'w').write(''.join(f"file 's/{i:02d}.mkv'\n" for i in range(len(K)))); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'build/liste.txt', '-i', 'build/stimme.wav', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', 'build/entwurf.mp4'], check=True); print('fertig')
