@@ -57,7 +57,7 @@ def studio(was, kam_, e, s, p):  # Bauplan-Aufnahme: nur das Tier, durchsichtige
     R.film_transparent = True; R.image_settings.file_format = 'PNG'; R.image_settings.color_mode = 'RGBA'; bpy.context.view_layer.update(); shot(p); R.film_transparent = False; R.image_settings.file_format = 'JPEG'; R.image_settings.color_mode = 'RGB'; [setattr(o, 'hide_render', q) for o, q in alt]
     if was in ('augen', 'glanz'):  # Augen leuchten auf
         im = Image.open(p).convert('RGBA'); A = np.asarray(im, float).copy(); Y, X = np.mgrid[:im.height, :im.width]
-        for o, _ in T.auge: q = wc(bpy.context.scene, ca, o.matrix_world.translation); R2 = np.hypot(X - q.x * im.width, Y - (1 - q.y) * im.height); A[..., :3] += (g * np.array((90, 255, 190)) * (np.exp(-(R2 / 9)**2) + .35 * np.exp(-(R2 / 30)**2))[..., None])
+        for o, _ in T.auge: q = wc(bpy.context.scene, ca, o.matrix_world.translation); R2 = np.hypot(X - q.x * im.width, Y - (1 - q.y) * im.height); A[..., :3] += (g * np.array((90, 255, 190)) * (.8 * np.exp(-(R2 / 5)**2) + .22 * np.exp(-(R2 / 13)**2))[..., None])
         Image.fromarray(np.clip(A, 0, 255).astype('u1')).save(p)
 JOBS = [(i, k[2], j) for i, k in enumerate(TX) for j in range(nb(k[2]))]; JOBS = [J_ for J_ in JOBS if J_[0] % m_ == r_]; JOBS.sort(key=lambda x: (x[2] > 0, x[0], x[2]))
 for i, b, j in JOBS:

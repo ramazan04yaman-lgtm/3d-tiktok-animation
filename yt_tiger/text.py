@@ -32,7 +32,7 @@ K = [(*z, None) if len(z) == 4 else z for z in [
 ('3 Ballen', "Ein trockenes Blatt, und alles war umsonst.", d(4, .95), 2),
 ('3 Ballen', "Hirsche haben nämlich große Ohren. Sie können jedes einzeln drehen, wie zwei kleine Satellitenschüsseln.", d(2, .12, c='profil'), 2),
 ('3 Ballen', "Deine Füße brauchen einen Schalldämpfer: dicke, weiche Ballen, die dein Gewicht verteilen.", st('ballen', 'pfote', 10), 3, ('BALLEN', ['weich wie Gummi', 'schlucken den Schall'])),
-('3 Ballen', "Dazu ein Trick beim Gehen: Die Hinterpfote landet fast genau dort, wo vorher die Vorderpfote stand. So gibt es nur halb so viele Stellen, an denen etwas knacken kann.", d(13, .05, .55, 'profil', 14), 3),
+('3 Ballen', "Dazu ein Trick beim Gehen: Die Hinterpfote landet fast genau dort, wo vorher die Vorderpfote stand. So gibt es nur halb so viele Stellen, an denen etwas knacken kann.", d(13, .05, .40, 'profil', 12), 3),
 ('3 Ballen', "Und jetzt hört man von dir: nichts.", d(1, .7, c='front'), 3),
 ('4 Krallen', "Diesmal klappt der Sprung. Du landest auf dem Hirsch, und rutschst ab.", d(6, .2, .6, 'profil', 12), 3),
 ('4 Krallen', "Glattes Fell, glatte Pfoten. Da hält nichts.", st('krallenlos', 'pfote'), 3),

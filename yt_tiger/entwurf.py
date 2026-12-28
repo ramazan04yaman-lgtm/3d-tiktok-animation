@@ -98,9 +98,9 @@ def segment(i):
             for q in f: aufplan(q).save(f'{ORD}/{os.path.basename(q)[:-4]}.jpg', quality=93)
             f = sorted(glob.glob(f'{ORD}/{BK[i]}_*.jpg'))
         if not f: im, d = grund(); T(d, W / 2, 330, 'Bild fehlt', 50); P = [im]
-        elif len(f) == 1: P = [Image.open(f[0]).convert('RGB').resize((1440, 810), 3)]
+        elif len(f) == 1: P = [Image.open(f[0]).convert('RGB').resize((1440, 810), 3)]; P = [P[0].point([int(255 * (v / 255)**(1 / 1.7)) for v in range(256)] * 3)] if len(b) > 6 else P
         else:
-            q = subprocess.run(['ffmpeg', '-v', 'error', '-framerate', f'{(len(f) - 1) / (n / FPS):.4f}', '-pattern_type', 'glob', '-i', f'{ORD}/{BK[i]}_*.jpg', '-vf', f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,scale={W}:{H}:flags=bicubic,tpad=stop_mode=clone:stop_duration=9', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout; A = np.frombuffer(q, np.uint8).reshape(-1, H, W, 3)
+            q = subprocess.run(['ffmpeg', '-v', 'error', '-framerate', f'{(len(f) - 1) / (n / FPS):.4f}', '-pattern_type', 'glob', '-i', f'{ORD}/{BK[i]}_*.jpg', '-vf', ('eq=gamma=1.7:saturation=1.1,' if len(b) > 6 else '') + f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,scale={W}:{H}:flags=bicubic,tpad=stop_mode=clone:stop_duration=9', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout; A = np.frombuffer(q, np.uint8).reshape(-1, H, W, 3)
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-threads', '1', out], stdin=subprocess.PIPE); C = teile_text(tx); spr = L - .28
     for j in range(n):
         e = j / max(1, n - 1); t = j / FPS
