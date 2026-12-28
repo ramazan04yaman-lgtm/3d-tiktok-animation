@@ -39,7 +39,18 @@ class Fluss(Sumpf):
             if s.h(x, y) < .03 or (y < 4 and (abs(x) < 8.5 or y < -4 and x < 7)): continue
             o = obj(BM[n % 3], x, y, r.uniform(.6, 1.35)); s.palm.append(o); n += 1
         for i, o in enumerate(s.gras):  # niedriges Ufergras, vorn viel freier Schlamm
-            x, y = o.location[:2]; d = max(abs(x) - 1.5, abs(y + 1.5) * 1.3); fr = r.random(); o.hide_render = bool(fr < (.93 if d < 5.5 else .45)); o.scale = tuple(q * (.30 if d < 8 else .6) for q in o.scale)
+            x, y = o.location[:2]; d = max(abs(x) - 1.5, abs(y + 1.5) * 1.3); fr = r.random(); o.hide_render = bool(fr < (.86 if d < 5.5 else .40)); o.scale = tuple(q * (.30 if d < 8 else .6) for q in o.scale)
+        V, F, V2, F2 = [], [], [], []   # Kiesel und gefallene Blätter auf dem Ufer
+        for _ in range(1500):
+            x, y = r.uniform(-9, 9), r.uniform(-7, 2.9); z = s.h(x, y); q = .012 + .05 * r.random()**4; o = len(V); K = 8
+            if N.noise((x * .5, y * .5, 7.)) < -.05: continue
+            for zz, rr in ((-.3, .8), (.25, 1.), (.62, .62), (.75, .02)): V += [(x + q * rr * math.cos(a) * 1.25, y + q * rr * math.sin(a), z + q * zz) for a in np.linspace(0, 6.283, K, endpoint=False) + x]
+            F += [(o + i * K + j, o + i * K + (j + 1) % K, o + i * K + K + (j + 1) % K, o + i * K + K + j) for i in range(3) for j in range(K)]
+        for _ in range(520):
+            x, y = r.uniform(-9, 9), r.uniform(-7, 2.7); a = r.uniform(0, 6.28); L = r.uniform(.05, .13); d = np.array((math.cos(a), math.sin(a), 0)); e = np.array((-d[1], d[0], 0)); o = len(V2); c = np.array((x, y, s.h(x, y) + .012)); bg = r.uniform(.0, .3)
+            for u in np.linspace(0, 1, 6): w_ = L * .30 * math.sin(math.pi * u)**.7 + .001; m_ = c + d * L * (u - .5) * 2 + np.array((0, 0, bg * L * (2 * u - 1)**2)); V2 += [m_ - e * w_ + (0, 0, .3 * w_), m_, m_ + e * w_ + (0, 0, .3 * w_)]
+            F2 += [(o + 3 * i + j, o + 3 * i + j + 1, o + 3 * i + j + 4, o + 3 * i + j + 3) for i in range(5) for j in range(2)]
+        for n_, v_, f_, m_ in (('kiesel', V, F, s.mat('kiesel', (.10, .085, .065), (.26, .22, .17), 9., .7, .4, .01)), ('laub', V2, F2, s.mat('laub', (.12, .055, .015), (.26, .17, .04), 6., .7, 0, trans=.2))): bpy.context.collection.objects.link(bpy.data.objects.new(n_, neu_(n_, v_, f_, m_)))
         for i, o in enumerate(s.sch):  # Schilf ans Ufer
             k = i // 2; q = np.random.default_rng(k + 50); hin = k % 3; x = q.uniform(-24, 24) if hin else q.choice((-1, 1)) * q.uniform(4.5, 15)
             Y = np.linspace(18, 23, 40) if hin else np.linspace(1.5, 6, 40); H_ = np.array([s.h(x, y) for y in Y]); y = float(Y[np.argmin(np.abs(H_ - q.uniform(-.3, .06)))]); o.location = (x, y, s.h(x, y) - .05); o.scale = (q.uniform(.75, 1.2),) * 3

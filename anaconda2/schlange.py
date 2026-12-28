@@ -40,7 +40,8 @@ class Kurve:
         for i in range(1, len(T)): w = up[i - 1] * .985 + A3(0, 0, .015); up[i] = w - T[i] * (w @ T[i]); up[i] /= np.linalg.norm(up[i]) + 1e-9
         s.N = up; s.N[0] /= np.linalg.norm(s.N[0]); s.B = np.cross(s.N, T)
     def an(s, x, A): return np.stack([np.interp(x, s.u, A[:, i]) for i in range(3)], -1)
-    def biege(s, q, y, z): return s.an(q, s.P) + s.an(q, s.B) * y[:, None] + s.an(q, s.N) * z[:, None]
+    def mitte(s, q): return s.an(q, s.P) + np.minimum(np.asarray(q) + .3, 0)[:, None] * s.T[0]
+    def biege(s, q, y, z): return s.mitte(q) + s.an(q, s.B) * y[:, None] + s.an(q, s.N) * z[:, None]
     def rahmen(s, q=0.): M = np.eye(4); M[:3, 0] = s.an(q, s.T); M[:3, 1] = s.an(q, s.B); M[:3, 2] = s.an(q, s.N); M[:3, 3] = s.an(q, s.P); return M
 def m_schuppen(W, name, kopf=False):  # Schuppen, dunkle Flecken; 'auf' = gewachsen, 'dehn' = Haut zwischen den Schuppen
     m, t = neu(name); q = nd(t, 'ShaderNodeSeparateXYZ'); t.links.new(attr(t, 'sth').outputs['Vector'], q.inputs[0]); s, th, b = q.outputs; r = attr(t, 'sth').outputs['Vector']; dv = nd(t, 'ShaderNodeValue'); dv.name = 'dehn'; dv.outputs[0].default_value = 0.; d_ = mth(t, 'MULTIPLY', dv.outputs[0], attr(t, 'beule').outputs['Fac'])
@@ -54,8 +55,8 @@ def m_schuppen(W, name, kopf=False):  # Schuppen, dunkle Flecken; 'auf' = gewach
     if not kopf:
         f1 = flecken(.52, .30, .13, .17, 0.); f1b = flecken(.52, .30, -.13, .17, .5); f2 = flecken(.40, .30, .52, .105, .2); fl = mth(t, 'MINIMUM', f1, f1b); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, f2, 1.9, 1.5), .75), c, (.40, .27, .06)); c = mixc(t, rng_(t, f2, 1.0, .8), c, (.012, .011, .008)); c = mixc(t, rng_(t, fl, 1.1, .85), c, (.014, .013, .009))
     else: st = mth(t, 'ABSOLUTE', mth(t, 'SUBTRACT', b, mth(t, 'ADD', .54, mth(t, 'MULTIPLY', s, .25)))); c = mixc(t, mth(t, 'MULTIPLY', rng_(t, st, .075, .05), rng_(t, s, .34, .42)), c, (.014, .012, .009))
-    c = mixc(t, mth(t, 'MULTIPLY', z_, .28), c, (.05, .045, .015)); rand = rng_(t, mth(t, 'SUBTRACT', e, mth(t, 'MULTIPLY', d_, .20)), .07, .0); haut = mixc(t, dv.outputs[0], (.018, .016, .010), (.62, .42, .30)); c = mixc(t, rand, c, haut)
-    h = mth(t, 'POWER', rng_(t, mth(t, 'SUBTRACT', e, mth(t, 'MULTIPLY', d_, .20)), .0, .26), .6); p = pbr(t, c, mixc(t, rand, (.26,) * 3, (.7,) * 3), bump(t, h, .8, .012), .35, .5)
+    c = mixc(t, mth(t, 'MULTIPLY', z_, .28), c, (.05, .045, .015)); rand = rng_(t, mth(t, 'SUBTRACT', e, mth(t, 'MULTIPLY', d_, mth(t, 'ADD', .045, mth(t, 'MULTIPLY', rng_(t, noise(t, r, 4.5, 3, .6), .38, .68), .10)))), .07, .0); rv = nd(t, 'ShaderNodeValue'); rv.name = 'riss'; rv.outputs[0].default_value = 0.; haut = mixc(t, dv.outputs[0], (.018, .016, .010), mixc(t, rv.outputs[0], (.50, .34, .20), mixc(t, noise(t, r, 30., 3), (.20, .006, .005), (.42, .030, .018)))); c = mixc(t, rand, c, haut)
+    h = mth(t, 'POWER', rng_(t, mth(t, 'SUBTRACT', e, mth(t, 'MULTIPLY', d_, mth(t, 'ADD', .045, mth(t, 'MULTIPLY', rng_(t, noise(t, r, 4.5, 3, .6), .38, .68), .10)))), .0, .26), .6); p = pbr(t, c, mixc(t, rand, (.26,) * 3, (.7,) * 3), bump(t, h, .8, .012), .35, .5)
     val = nd(t, 'ShaderNodeValue'); val.name = 'auf'; val.outputs[0].default_value = 1.; x = mth(t, 'ADD', mth(t, 'DIVIDE', mth(t, 'ADD', s, .7), 10.7), mth(t, 'MULTIPLY', mth(t, 'SUBTRACT', noise(t, r, 5., 3), .5), .05)); k = mth(t, 'SUBTRACT', mth(t, 'MULTIPLY', val.outputs[0], 1.06), x); al = mth(t, 'GREATER_THAN', k, 0.); t.links.new(mth(t, 'MULTIPLY', rng_(t, k, .012, .0), 4.), p.inputs['Emission Strength']); p.inputs['Emission Color'].default_value = (1, .72, .25, 1)
     ts = nd(t, 'ShaderNodeBsdfTransparent'); mx = nd(t, 'ShaderNodeMixShader'); t.links.new(al, mx.inputs[0]); t.links.new(ts.outputs[0], mx.inputs[1]); t.links.new(W.dunst(t, p.outputs[0]) if hasattr(W, 'dunst') else p.outputs[0], mx.inputs[2])
     if hasattr(W, 'dunst'): t.links.new(mx.outputs[0], nd(t, 'ShaderNodeOutputMaterial').inputs[0])
@@ -69,12 +70,12 @@ def zahnreihe(P, n, l, r, ab=-1, u0=.02, u1=.92):  # rückwärts gebogene Haken 
     return L
 class Schlange:
     def __init__(s, W, haut=True):
-        s.W = W; q = np.load('build/schlange.npz'); mk, mz, mm = m_knochen(W), m_zahn(W), m_muskel(W); hol = lambda n, sd=1: (q[n + '_v'].astype(float) * (KP, KP * sd, KP), q[n + '_f']); s.fest = {}; s.teil = dict(haut=0., muskel=1., dehn=0., band=1., zaehne=1., luft=0.)
+        s.W = W; q = np.load('build/schlange.npz'); mk, mz, mm = m_knochen(W), m_zahn(W), m_muskel(W); hol = lambda n, sd=1: (q[n + '_v'].astype(float) * (KP, KP * sd, KP), q[n + '_f']); s.fest = {}; s.zv = {}; s.teil = dict(haut=0., muskel=1., dehn=0., riss=0., fenster=None, band=1., zaehne=1., luft=0.)
         def fest(n, k, m, v, f, att=None): s.fest[n] = (netz('s_' + n, v, f, m, att), k)
-        fest('schaedel', 'K', mk, *hol('schaedel')); s.am = m_auge(W); th, ph = np.meshgrid(np.linspace(0, pi, 12), np.linspace(0, 2 * pi, 20, endpoint=False), indexing='ij'); kv = np.stack([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)], -1).reshape(-1, 3); s.augen = [(netz('s_auge', kv, flaechen(12, 20), m_iris(W)), sd) for sd in (1, -1)]
+        fest('schaedel', 'K', mk, *hol('schaedel')); s.am = m_auge(W); th, ph = np.meshgrid(np.linspace(0, pi, 12), np.linspace(0, 2 * pi, 20, endpoint=False), indexing='ij'); kv = np.stack([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)], -1).reshape(-1, 3); fest('kinn', 'K', mk, kv * (.050, .044, .026), flaechen(12, 20)); s.augen = [(netz('s_auge', kv, flaechen(12, 20), m_iris(W)), sd) for sd in (1, -1)]
         for c, sd in (('r', 1), ('l', -1)):
             fest('ober' + c, 'O' + c, mk, *hol('ober', sd)); fest('gaumen' + c, 'O' + c, mk, *hol('gaumen', sd)); fest('unter' + c, 'U' + c, mk, *hol('unter', sd)); sp_ = (1, sd, 1)
-            for n, k, L in (('zo' + c, 'O' + c, zahnreihe(OK * KP + (0, 0, -.006), 15, .075, .0105) + zahnreihe(GF * KP + (0, 0, -.002), 13, .048, .008)), ('zu' + c, 'U' + c, zahnreihe((UK[::-1] + (0, 0, .020)) * KP, 14, .065, .0100, 1, .04, .62))): v, f, u = viele([(P * sp_, r, (0, 1, 0), 1.) for P, r, a, b in L], 8); fest(n, k, mz, v, f, dict(uvw=u))
+            for n, k, L in (('zo' + c, 'O' + c, zahnreihe(OK * KP + (0, 0, -.006), 15, .075, .0105) + zahnreihe(GF * KP + (0, 0, -.002), 13, .048, .008)), ('zu' + c, 'U' + c, zahnreihe((UK[::-1] + (0, 0, .020)) * KP, 14, .065, .0100, 1, .04, .62))): v, f, u = viele([(P * sp_, r, (0, 1, 0), 1.) for P, r, a, b in L], 8); fest(n, k, mz, v, f, dict(uvw=u)); q_ = v.reshape(-1, 56, 3); s.zv[n] = (v, np.repeat(q_[:, :8].mean(1), 56, 0), np.repeat(np.linspace(0, 1, len(q_)), 56))
         # Körper: ruhende Punkte (s, y, z, Knochenanteil)
         S_ = np.arange(.06, LG - .25, .088); wv, wf = q['wirbel_v'].astype(float), q['wirbel_f']; V, F, o = [], [], 0; RZ = .46
         for x in S_: g = .088; gr = max(.28, float(rad(x)) / .29); V.append(np.c_[wv[:, 0] * g + x, wv[:, 1] * .105 * gr, wv[:, 2] * .105 * gr + RZ * rad(x)]); F.append(wf + o); o += len(wv)
@@ -98,26 +99,32 @@ class Schlange:
         s.w = dict(stab=weich('stab', 4, 10, mk), kopfm=weich('kopfm', 30, 10, mm), band=weich('band', 5, 10, m_glatt(W, 'band', (.80, .55, .42), .35, .4)), luft=weich('luft', 1, 24, m_ringe(W)), zunge=weich('zunge', 3, 8, m_glatt(W, 'zunge', (.05, .02, .03), .3, .5)))
         s.alle = [o for o, _ in s.fest.values()] + [o for o, _ in s.augen] + [k[2] for k in s.kn] + [s.mu[2], s.ho] + list(s.w.values())
     def weg(s): [setattr(o, 'hide_render', True) for o in s.alle]
+    def _b(s, q, beule): return beule(q) if callable(beule) else sum((h * np.exp(-((q - m) / w)**2) for m, w, h in beule), 0 * q)
     def _bieg(s, C, v, kn, beule):
-        q, y, z = v.T; R = rad(q); b = sum(h * np.exp(-((q - m) / w)**2) for m, w, h in beule) if beule else 0 * q
+        q, y, z = v.T; R = rad(q); b = s._b(q, beule)
         if kn: return C.biege(q, y, z + b * R * .9)   # Wirbel wandern nur nach oben
         return C.biege(q, y * (1 + b * 1.15), z * (1 + b * 1.0) + b * R * .0)
-    def pose(s, P, kopf=(0, 0, 0), auf=0., spreiz=0., vor=(0, 0), beule=(), t=0., zunge=0.):
+    def pose(s, P, kopf=(0, 0, 0), auf=0., spreiz=0., vor=(0, 0), beule=(), t=0., zunge=0., weit=0., bruch=True, boden=0.):
         """P = Mittellinie ab Nacken; kopf = (nicken, gieren, rollen); auf = Maulöffnung (Bogen), spreiz 0..1 = Kinn auseinander, vor = Vorschub rechts/links"""
         T = s.teil; W = s.W; C = s.C = P if isinstance(P, Kurve) else Kurve(P); K = C.rahmen(0.) @ rz(kopf[1]) @ ry(kopf[0]) @ rx(kopf[2]); B = s.B = dict(K=K @ ry(-.30 * auf)); s.auf = auf; J = GELENK * KP; ab = min(auf, 1.6)
         for i, (c, sd) in enumerate((('r', 1), ('l', -1))):
-            v_ = vor[i]; B['O' + c] = B['K'] @ tr((-v_ * .7, sd * .035 * spreiz, 0)) @ um(OK[-1] * KP * (1, sd, 1), rz(-sd * .10 * spreiz)); g = J * (1, sd, 1) + (-.02 * auf - v_, sd * (.055 * spreiz), -.075 * min(1, ab)); B['U' + c] = K @ tr(g) @ rz(sd * -.30 * spreiz) @ rx(sd * .35 * spreiz) @ ry(.72 * ab) @ tr(-J * (1, sd, 1))
+            v_ = vor[i]; B['O' + c] = B['K'] @ tr((-v_ * .7, sd * (.035 * spreiz + .35 * weit), 0)) @ um(OK[-1] * KP * (1, sd, 1), rz(-sd * .10 * spreiz)); g = J * (1, sd, 1) + (-.02 * auf - v_, sd * (.055 * spreiz + weit), -.075 * min(1, ab) - weit * .8); B['U' + c] = K @ tr(g) @ rz(sd * -.30 * spreiz) @ rx(sd * .35 * spreiz) @ ry(.72 * ab) @ tr(-J * (1, sd, 1))
         B['Um'] = K @ um(J * (1, 0, 1), ry(.72 * ab)); hh = T['haut']; roh = hh < .999
-        for n, (o, k) in s.fest.items(): o.matrix_world = Matrix(B[k].tolist()); o.hide_render = (hh <= 0) if n in ('hkopf', 'hunter') else (n[0] == 'z' and (T['zaehne'] <= 0 or not roh and auf < .1)) or (not roh and auf < .1)
+        for n, (o, k) in s.fest.items(): o.matrix_world = Matrix(B[k].tolist()); o.hide_render = (hh <= 0) if n in ('hkopf', 'hunter') else (n == 'kinn' and bruch) or (n[0] == 'z' and (T['zaehne'] <= 0 or not roh and auf < .1)) or (not roh and auf < .1)
+        a, b = anw(B['Ur'], A3(-.565, .022, -.054) * KP), anw(B['Ul'], A3(-.565, -.022, -.054) * KP); M = B['Ur'].copy(); M[:3, 3] = (a + b) / 2; s.kinn = M[:3, 3]; s.fest['kinn'][0].matrix_world = Matrix(M.tolist()); zk = T['zaehne']
+        if zk > 0 and zk != getattr(s, 'zk', 1.):
+            for n, (v, w, i) in s.zv.items(): k = np.clip(zk * 2.2 - 1.2 * i, 0, 1)[:, None]; k = np.where(k >= 1, 1, 1 + 2.7 * (k - 1)**3 + 1.7 * (k - 1)**2); setz(s.fest[n][0], w + (v - w) * k)
+            s.zk = zk
         for o, sd in s.augen: k_ = KP * (.034 if not roh else .040); o.matrix_world = Matrix((B['K'] @ tr(A3(-.340, .078 * sd if roh else .098 * sd, .070 if roh else .088) * KP) @ rz(-.35 * sd) @ np.diag([k_, k_ * sd, k_, 1])).tolist()); o.hide_render = False
         for v, kn, o in s.kn: o.hide_render = not roh; roh and setz(o, s._bieg(C, v, kn, beule))
         v, kn, o = s.mu; o.hide_render = not roh or T['muskel'] <= 0; m_ = T['muskel']
         if not o.hide_render:
             q = s._bieg(C, v, kn, beule)
-            if m_ < 1: n = 15 * 9; Q = q.reshape(-1, n, 3); c = np.repeat(Q.reshape(-1, 15, 9, 3).mean(2), 9, 1); k = ss(0, .12, m_ * 1.12 - v.reshape(-1, n, 3)[:, :1, 0] / LG); q = (c + (Q - c) * k[..., None]).reshape(-1, 3)
+            fe = T['fenster']
+            if m_ < 1 or fe: n = 15 * 9; Q = q.reshape(-1, n, 3); c = np.repeat(Q.reshape(-1, 15, 9, 3).mean(2), 9, 1); k = ss(0, .12, m_ * 1.12 - v.reshape(-1, n, 3)[:, :1, 0] / LG) if m_ < 1 else np.ones((len(Q), 1)); k = k * (1 - fe[2] * ss(fe[1], fe[1] - .35, np.abs(v.reshape(-1, n, 3)[:, 67:68, 0] - fe[0]))) if fe else k; q = (c + (Q - c) * k[..., None]).reshape(-1, 3)
             setz(o, q)
         s.ho.hide_render = hh <= 0
-        if hh > 0: setz(s.ho, s._bieg(C, s.hv, 0, beule)); b = sum(h * np.exp(-((s.hv[:, 0] - m) / w)**2) for m, w, h in beule) if beule else 0 * s.hv[:, 0]; s.ho.data.attributes['beule'].data.foreach_set('value', np.clip(b * 1.4, 0, 1).astype(np.float32)); [(reg(o, 'auf', hh * 1.001), reg(o, 'dehn', T['dehn'])) for o in (s.ho, s.fest['hkopf'][0])]
+        if hh > 0: setz(s.ho, s._bieg(C, s.hv, 0, beule)); b = s._b(s.hv[:, 0], beule); s.ho.data.attributes['beule'].data.foreach_set('value', np.clip(b * 1.1, 0, 1).astype(np.float32)); [(reg(o, 'auf', hh * 1.001), reg(o, 'dehn', T['dehn']), reg(o, 'riss', T['riss'])) for o in (s.ho, s.fest['hkopf'][0])]
         # Schläuche: Quadratbein, Kopfmuskeln, Band, Luftröhre, Zunge
         k = np.linspace(0, 1, 22); w = lambda p, b: anw(B[b], A3(p) * KP); Z = K[:3, 2]; Y = K[:3, 1]
         def strang(a, b, r, aus=(0, 0, 0), fl=1.3, dick=1.): q = a + (b - a) * k[:, None] + A3(aus) * np.sin(pi * k)[:, None]; l = np.linalg.norm(b - a); return q, r * dick * np.sqrt(.18 / max(l, .08))**.5 * (.18 + .82 * np.sin(pi * k)**.6), aus if np.linalg.norm(aus) > 1e-6 else Z, fl
@@ -132,12 +139,20 @@ class Schlange:
             for g0, r_ in ((.02, .020), (.08, .022), (.14, .020), (.20, .018)): M.append(strang(w((-.36 + g0, sd * .040, .020), 'K'), w((-.24 + g0, sd * .075, .005), 'O' + c), r_ * .8, y * .005))
         setze('stab', L, innen); setze('kopfm', M, roh and T['muskel'] > .05); a, b = w((-.565, .022, -.054), 'Ur'), w((-.565, -.022, -.054), 'Ul'); L = []
         for i in range(5): o_ = (i - 2) * .018; e = K[:3, 0] * abs(o_) * 1.2 + Z * o_ * .5; L.append((a + (b - a) * k[:, None] + e + (K[:3, 0] * .05 * spreiz - Z * .015 * spreiz) * np.sin(pi * k)[:, None], .0125 * (1.25 - .45 * np.sin(pi * k) * min(1, spreiz)), Z, 1.))
-        setze('band', L, roh and T['band'] > 0); lu = T['luft']; g0 = C.biege(np.array([.55, .30]), np.zeros(2), np.array([-.055, -.060])); x1 = mix(-.16, -.66, lu); mu = lambda x, z: anw(K, A3(x, 0, z) * KP + (0, 0, 0)); tief = -.03 - .52 * ab * np.clip(-x1 - .05, 0, 1) - .05; Q = crw(5, 22) @ A3([g0[0], g0[1], mu(-.02, -.055), mu(x1 * .55, -.055 + tief * .45), mu(x1, tief + .03 * lu)]); setze('luft', [(Q, .034 * (1 + .10 * np.cos(np.arange(22) * pi)) * np.where(k > .97, 1.1, 1), Z, 1.)], roh or auf > .3)
+        setze('band', L, roh and T['band'] > 0); lu = T['luft']; g0 = C.biege(np.array([.55, .30]), np.zeros(2), np.array([-.055, -.060])); x1 = mix(-.16, -.66, lu); mu = lambda x, z: anw(K, A3(x, 0, z) * KP + (0, 0, 0)); tief = -.03 - .52 * ab * np.clip(-x1 - .05, 0, 1) - .05; u_ = -boden; g0[:, 2] += u_ * A3(.35, .8); Q = crw(5, 22) @ A3([g0[0], g0[1], mu(-.02, -.055) + Z * u_, mu(x1 * .55, -.055 + tief * .45) + Z * u_, mu(x1, tief + .03 * lu) + Z * u_ * .9]); s.schnorchel = Q[-1]; setze('luft', [(Q, .034 * (1 + .10 * np.cos(np.arange(22) * pi)) * np.where(k > .97, 1.1, 1), Z, 1.)], roh or auf > .3)
         z_ = zunge; sp = mu(-.60, -.02); r = K[:3, :3]; an = lambda x, y, z: sp + r @ A3(x, y, z); wl = .05 * sin(t * 22) * z_; setze('zunge', [(crw(3, 22) @ A3([an(.15, 0, -.02), an(-.08 * z_, 0, 0), an(-.20 * z_, 0, wl * .5)]), .0095, Y, 1.)] + [(crw(3, 22) @ A3([an(-.20 * z_, 0, wl * .5), an(-.27 * z_, sd * .02, wl), an(-.34 * z_, sd * .055, wl * 1.8)]), .0065 * (1 - .7 * k), Y, 1.) for sd in (1, -1)], z_ > .02)
 def m_iris(W):  # senkrechte Schlitzpupille
     m, t = neu('iris'); g = nd(t, 'ShaderNodeTexCoord').outputs['Object']; q = nd(t, 'ShaderNodeSeparateXYZ'); t.links.new(g, q.inputs[0]); x, y, z = q.outputs; c = mixc(t, rng_(t, noise(t, g, 9., 3, .6), .3, .7), (.38, .20, .03), (.62, .40, .08)); e = mth(t, 'ADD', mth(t, 'POWER', mth(t, 'DIVIDE', x, .17), 2.), mth(t, 'POWER', mth(t, 'DIVIDE', z, .62), 2.)); c = mixc(t, rng_(t, e, 1.1, .85), c, (.004, .003, .003)); W.finish(t, pbr(t, c, .06, None, 1., .6).outputs[0]); return m
 def m_ringe(W):  # Luftröhre: helle Knorpelringe
     m, t = neu('luftroehre'); q = nd(t, 'ShaderNodeSeparateXYZ'); t.links.new(attr(t, 'uvw').outputs['Vector'], q.inputs[0]); w = mth(t, 'SINE', mth(t, 'MULTIPLY', q.outputs[0], 190.)); c = mixc(t, rng_(t, w, -.3, .3), (.62, .22, .18), (.90, .74, .62)); c = mixc(t, rng_(t, q.outputs[0], .985, .999), c, (.05, .005, .005)); W.finish(t, pbr(t, c, .35, bump(t, w, .5, .01), .4).outputs[0]); return m
-def liegen(W, P, hoch=0.):  # Mittellinie auf den Boden legen: P = (x, y[, zusatz])
-    P = [tuple(q) + (0,) * (3 - len(q)) for q in P]; d = np.r_[0, np.cumsum([math.dist(a[:2], b[:2]) for a, b in zip(P, P[1:])])]; return [(x, y, W.h(x, y) + .93 * float(rad(min(LG, a))) + z) for (x, y, z), a in zip(P, d)]
+def liegen(W, P, beule=None):  # Mittellinie auf den Boden legen: P = (x, y[, zusatz])
+    P = [tuple(q) + (0,) * (3 - len(q)) for q in P]; d = np.r_[0, np.cumsum([math.dist(a[:2], b[:2]) for a, b in zip(P, P[1:])])]; return [(x, y, W.h(x, y) + .93 * float(rad(min(LG, a))) * (1 + (float(beule(np.array([a]))[0]) if beule else 0)) + z) for (x, y, z), a in zip(P, d)]
+def beutel(tief, gr=1.):  # Ausbeulung, wenn die Nase der Beute bei s = tief liegt
+    g_ = np.linspace(-1.2, 3.4, 460); k_ = np.exp(-.5 * (np.arange(-45, 46) / 15.)**2); p_ = np.convolve(np.pad(np.interp(g_, [-.40, -.05, .25, .6, .95, 1.7, 2.05, 2.50], [0, .11, .20, .25, .32, .32, .22, 0]), 45), k_ / k_.sum(), 'valid') * gr
+    def f(q): x = tief - np.asarray(q, float); p = np.interp(x, g_, p_); v = p * 1.30 / rad(q) - 1; return .5 * (v + np.sqrt(v * v + .02)) * (p > 1e-4) * np.clip(p / .04, 0, 1) * ss(-.15, .30, q)
+    return f
+def schluck(C, X, Y, h, zK, tief):  # Capybara (steht bei X, Y mit yaw = pi, blickt nach +x) wird durchs Maul in den Körper verformt
+    def f(v):
+        xc = X - v[:, 0]; s = tief - (xc + 1.35); y = v[:, 1] - Y; zc = v[:, 2] - h; ax = np.interp(xc, [-1.0, -.4], [.86, .63]); k = ss(-1.0, -.15, s); z = mix(zc - (zK - h), zc - ax, k); R = np.interp(s, [-1.4, -.85, -.35, .3], [4., .62, .36, .285]); r = np.hypot(y, z) + 1e-9; g = (1 + (r / R)**4)**-.25; y, z = y * g, z * g; z = z + np.interp(s, [-.5, -.1, .25, .8], [0, -.20, -.12, 0]) * k; return C.biege(s, y, z)
+    return f
 if __name__ == '__main__': bau()
