@@ -4,6 +4,8 @@ TL = json.load(open('zeiten.json')); SA = TL['sentences']; NZ = len(SA); ST_ = [
 FPS = 24; mode = sys.argv[1]; w, h, spp = (360, 640, 3) if mode in 'vpn' else (720, 1280, 5); nm_ = lambda w: re.sub(r'[^a-zäöüß0-9]', '', w.lower())
 def WZ(i, p): return next(w['s'] for w in SA[i]['words'] if nm_(w['w']).startswith(p)) - ST_[i]
 ca = setup(w, h, spp); W = Fluss().boden(); B = Schlange(W); C = Capy(W); C2, C3 = Capy(W, 20000), Capy(W, 20000); bpy.context.scene.cycles.transparent_max_bounces = 16; ca.data.dof.use_dof = mode in 'fe'
+LI = [bpy.data.objects.new('innen', bpy.data.lights.new('innen', 'POINT')) for _ in range(3)]
+for l_ in LI: bpy.context.collection.objects.link(l_); l_.data.color = (1, .72, .45); l_.data.shadow_soft_size = .12
 ST = Wolken(W, 40, (.42, .34, .20)); HA = Wolken(W, 24, (.80, .88, .92)); SPL = Splitter(W, 60, (.78, .68, .50))
 ez = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a)))); auf = lambda a, b, t: (lambda k: 0 if k <= 0 else 1 if k >= 1 else 1 + 2.7 * (k - 1)**3 + 1.7 * (k - 1)**2)((t - a) / (b - a)); wack = lambda q, k=.05, d=6: k * math.exp(-max(q, 0) * d) * (q > 0)
 def kam(p, z, lens=32, w=0., t=0., f=11): p, z = A3(p), A3(z); p[2] = max(p[2], W.h(p[0], p[1]) + .12); look(ca, p + A3(w * sin(t * 57), w * .5 * sin(t * 71), w * sin(t * 66)), z + A3(w * .6 * sin(t * 49), 0, w * .6 * sin(t * 61)), lens, 0, f)
@@ -25,7 +27,7 @@ def s0(t, D):  # Muskeln wachsen, Schlange beißt zu, starres Kinn bricht
         if bk: SPL.knall(tuple(B.kinn), r, 2.4, .022, 1.4)
         e = ez(q, b, t); kam(mix(A3(-3.4, -4.3, .75), A3(-2.9, -3.0, .62), e), mix(A3(-2.0, -.5, .85), A3(-1.85, -.55, .72), e), 36, wack(r, .05, 6), t)
 def s1(t, D):  # zwei Hälften, dehnbares Band
-    W.stimmung('hell'); q = WZ(1, 'zwei'); n = WZ(1, 'dehnbares') - .1; u = ez(q - .2, q + .4, t); d = ez(n + .15, n + .9, t); sp = .45 * u + d * (.35 + .38 * sin((t - n) * 3.6)); teil(zaehne=0., band=float(t > n)); B.pose(linie(-1.5, -.1, .95, t), kopf=(.12, .04 * sin(t), 0), auf=.62 + .30 * u, spreiz=max(0, sp), bruch=u > .02, t=t); K = B.B['K'][:3, 3]; e = ez(0, D, t); kam((K[0] - mix(2.9, 2.2, e), K[1] - mix(1.2, 1.7, e), K[2] + mix(.05, -.05, e)), (K[0] - .42, K[1], K[2] - .22), 40, 0, 0, 8)
+    W.stimmung('hell'); q = WZ(1, 'zwei'); n = WZ(1, 'dehnbares') - .1; u = ez(q - .2, q + .4, t); d = ez(n + .15, n + .9, t); sp = .45 * u + d * (.35 + .38 * sin((t - n) * 3.6)); teil(zaehne=0., band=float(t > n)); B.pose(linie(-1.5, -.1, .95, t), kopf=(.12, .04 * sin(t), 0), auf=.62 + .30 * u, spreiz=max(0, sp), bruch=u > .02, t=t); K = B.B['K'][:3, 3]; e = ez(0, D, t); kam((K[0] - mix(2.9, 2.2, e), K[1] - mix(1.2, 1.7, e), K[2] + mix(.05, -.05, e)), (K[0] - .42, K[1], K[2] - .43), 40, 0, 0, 8)
 def s2(t, D):  # Maul klappt riesig auf
     W.stimmung('hell'); q = WZ(2, 'riesig') - .45; k = auf(q, q + .45, t); teil(zaehne=0.); B.pose(linie(-1.15, -.1, 1.15 + .15 * k, t), kopf=(.10 - .10 * k, 0, 0), auf=max(.05, .15 + 1.25 * k), spreiz=max(0, .9 * k), t=t); C.pose((-3.55, -.55), yaw=2.95, kopf=(-.12 * ez(q + .2, q + .5, t), -.35), t=t); e = ez(0, D, t); kam((mix(-3.9, -3.5, e), mix(-4.4, -3.9, e), .75), (mix(-1.85, -1.75, e), -.3, 1.02), 34, .012 * k * (1 - ez(q + .5, q + .8, t)), t)
 def s3(t, D):  # rutscht wieder heraus
@@ -34,7 +36,7 @@ def s3(t, D):  # rutscht wieder heraus
     if t > q: staub((x + .3, CY), t - q, 6, seed=3)
     e = ez(0, D, t); kam((mix(-3.0, -3.7, e), mix(-4.3, -5.0, e), .85), (mix(-2.0, -2.75, e), -.5, .78), 33)
 def s4(t, D):  # Hakenzähne wachsen
-    W.stimmung('hell'); q = WZ(4, 'zähne') - .15; h_ = WZ(4, 'widerhaken'); teil(zaehne=max(.001, min(1, ez(q, q + 1.5, t)))); B.pose(linie(-1.5, -.1, .95, t), kopf=(.10, .05 * sin(t * .9), 0), auf=1.10 + .04 * sin(t * 2) - .28 * wack(t - h_ + .1, 1., 3.), spreiz=.8, t=t); K = B.B['K'][:3, 3]; e = ez(0, D, t); kam((K[0] - mix(2.05, 1.75, e), K[1] - mix(1.45, 1.30, e), K[2] - mix(.02, -.06, e)), (K[0] - .36, K[1], K[2] - .16), 40, 0, 0, 8)
+    W.stimmung('hell'); q = WZ(4, 'zähne') - .15; h_ = WZ(4, 'widerhaken'); teil(zaehne=max(.001, min(1, ez(q, q + 1.5, t)))); B.pose(linie(-1.5, -.1, .95, t), kopf=(.10, .05 * sin(t * .9), 0), auf=1.10 + .04 * sin(t * 2) - .30 * math.exp(-((t - h_ - .10) / .15)**2), spreiz=.8, t=t); K = B.B['K'][:3, 3]; e = ez(0, D, t); kam((K[0] - mix(2.05, 1.75, e), K[1] - mix(1.45, 1.30, e), K[2] - mix(.02, -.06, e)), (K[0] - .36, K[1], K[2] - .34), 40, 0, 0, 8)
 def gang5(t, a, T):  # abwechselnd vor (ohne Beute) und zurück (mit Beute): Vorschub je Seite, Weg
     p = max(0, t - a) / T; n = int(p); u = p - n; hub = .13; v = hub * (ez(0, .42, u) - ez(.5, 1., u)); s = (n + ez(.5, 1., u)); return ((v, 0) if n % 2 else (0, v)), s
 def s5(t, D):  # links, rechts, links, rechts über die Beute
@@ -58,12 +60,14 @@ def s9(t, D):  # Haut wird weich, faltig, dehnt sich wie eine Ziehharmonika
     W.stimmung('gold'); q = WZ(9, 'weich') - .3; z = WZ(9, 'dehnt') - .2; w_ = ez(q, q + .8, t); teil(haut=1., riss=1 - w_, dehn=mix(1.05, .45, w_) + .55 * ez(z, z + .3, t) * (.5 - .5 * cos((t - z) * 4.2))); k = 1. - .30 * w_ + .42 * ez(z, z + .3, t) * (.5 - .5 * cos((t - z) * 4.2)); koerper(t, k); e = ez(0, D, t); kam((mix(-2.35, -2.9, e), mix(-2.35, -4.5, e), mix(.85, 1.1, e)), (mix(-1.95, -1.9, e), -.55, mix(.46, .42, e)), 36, 0, 0, 8)
 def s10(t, D):  # Röntgenblick: Capybara sitzt satt im Bauch
     W.stimmung('gold'); teil(fenster=(2.25, 1.35, ez(.25, 1.1, t))); bt = beutel(3.3); P = liegen(W, [(-3.3, -1.15), (-2.5, -1.0), (-1.7, -.75), (-.8, -.6), (.2, -.45), (1.2, .1), (1.6, .9), (.9, 1.5), (-.3, 1.6), (-1.5, 1.5), (-2.8, 1.7)], bt); B.pose(P, kopf=(.05 + .02 * sin(t * 2), .22, 0), auf=.04, beule=bt, t=t); K = B.C
-    C.pose((0, 0), yaw=pi, kopf=(0, 0), t=t, form=schluck(K, 0, 0, W.h(0, 0), W.h(0, 0) + .9, 3.3)); [c.pose(p, yaw=y, kopf=(.05 * sin(t + y), .1 * sin(t * .8 + y)), t=t) for c, p, y in ((C2, (-3.5, .75), 2.75),)]; e = ez(0, D, t); kam((mix(-3.2, -2.3, e), mix(-5.4, -4.3, e), mix(1.35, 1.0, e)), (mix(-1.9, -1.35, e), -.4, mix(.52, .42, e)), 32)
+    C.pose((0, 0), yaw=pi, kopf=(0, 0), t=t, form=schluck(K, 0, 0, W.h(0, 0), W.h(0, 0) + .9, 3.3)); k_ = ez(.4, 1.3, t)
+    for l_, s_ in zip(LI, (1.7, 2.5, 3.25)): l_.hide_render = False; l_.data.energy = 16 * k_; l_.location = tuple(K.biege(np.array([s_]), np.array([-.62]), np.array([.05]))[0])
+    [c.pose(p, yaw=y, kopf=(.05 * sin(t + y), .1 * sin(t * .8 + y)), t=t) for c, p, y in ((C2, (-1.9, .55), 2.9),)]; e = ez(0, D, t); kam((mix(-2.6, -.9, e), mix(-5.4, -4.2, e), mix(1.25, .85, e)), (mix(-1.5, -.75, e), -.4, mix(.50, .38, e)), 32)
 def s11(t, D):  # Haut wächst, Schlange richtet sich auf
-    W.stimmung('gold'); q = WZ(11, 'anakonda'); k = ez(.1, q + .15, t); r = ez(q - .4, q + .35, t); teil(haut=min(1, 1.02 * k)); bt = lambda x: 1.15 * np.exp(-((np.asarray(x) - 5.0) / 1.0)**4) * .55; P = linie(-1.35, -.1, mix(.75, 1.30, r), t, 0., bt); B.pose(P, kopf=(.18 - .10 * r, .18 * r + .05 * sin(t * 1.5), 0), beule=bt, t=t, zunge=ez(q + .1, q + .3, t) * (.75 + .25 * sin(t * 9))); e = ez(0, D, t); kam((mix(-2.9, -3.3, e), mix(-4.2, -4.7, e), mix(.95, .75, e)), (mix(-1.05, -1.0, e), -.1, mix(.72, 1.0, e)), 32)
+    W.stimmung('gold'); q = WZ(11, 'anakonda'); k = ez(.1, q + .15, t); r = ez(q - .4, q + .35, t); teil(haut=min(1, 1.02 * k)); bt = lambda x: 1.15 * np.exp(-((np.asarray(x) - 5.0) / 1.0)**4) * .55; P = linie(-1.35, -.1, mix(.75, 1.30, r), t, 0., bt); B.pose(P, kopf=(.18 - .10 * r, .18 * r + .05 * sin(t * 1.5), 0), beule=bt, t=t, zunge=ez(q + .1, q + .3, t) * (.75 + .25 * sin(t * 9))); e = ez(0, D, t); kam((mix(-2.7, -2.7, e), mix(-4.3, -4.9, e), mix(.95, .75, e)), (mix(-.85, -.62, e), -.1, mix(.66, .92, e)), 32)
 SZ = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
 def bild(k, t, p, nur=False):
-    [x.weg() for x in (C, C2, C3)]; ST.neu(); HA.neu(); SPL.neu(); SZ[k](t, DUR[k]); W.time(ST_[k] + t); bpy.context.view_layer.update(); [setattr(o, 'rotation_euler', ca.rotation_euler) for o in ST.o + HA.o]; (None if nur else shot(p))
+    [x.weg() for x in (C, C2, C3)]; ST.neu(); HA.neu(); SPL.neu(); [setattr(l_, 'hide_render', True) for l_ in LI]; SZ[k](t, DUR[k]); W.time(ST_[k] + t); bpy.context.view_layer.update(); [setattr(o, 'rotation_euler', ca.rotation_euler) for o in ST.o + HA.o]; (None if nur else shot(p))
 if mode == 'v':
     os.makedirs('build/v', exist_ok=True)
     for k in map(int, sys.argv[2].split(',')):
