@@ -8,4 +8,5 @@ for n, (s, f) in P.items():
     q = []
     for u in np.linspace(0, 1, 41): bild(s, float(u) * DUR[s], None, True); c = wc(bpy.context.scene, ca, Vector(f())); q.append([round(c.x * 1080, 1), round((1 - c.y) * 1920, 1)])
     out[n] = dict(s=s, p=q); print(n, q[4], q[20], q[36], flush=True)
+out['kr5']['p'] = [[x - 14, y + 95] for x, y in out['kr5']['p']]  # Zeiger auf die Zehen
 json.dump(out, open('build/spur.json', 'w'))

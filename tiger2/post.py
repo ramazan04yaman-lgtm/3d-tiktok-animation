@@ -26,7 +26,7 @@ def kasten(s, rot=False):  # fertige Beschriftung als Bild
     else: text(d, (w / 2 + 4, 40), s, f)
     return im
 # (Szene, Wort, Text, Spurpunkt, dx, dy, Dauer) / Chips: (Szene, Wort, Text)
-TAGS = [(3, 'schwarze', 'SCHWARZE STREIFEN', 'st3', 120, -300, 1.3), (5, 'ballen', 'WEICHE BALLEN', 'ba5', -140, 330, 1.1), (5, 'krallen', 'KRALLEN EINGEZOGEN', 'kr5', -140, 330, 1.5), (13, 'weiße', 'WEISSE OHRFLECKEN', 'oh13', 0, 420, 1.3)]
+TAGS = [(3, 'schwarze', 'SCHWARZE STREIFEN', 'st3', 120, -300, 1.3), (5, 'ballen', 'WEICHE BALLEN', 'ba5', -140, 330, 1.1), (5, 'krallen', 'KRALLEN EINGEZOGEN', 'kr5', -140, 240, 1.5), (13, 'weiße', 'WEISSE OHRFLECKEN', 'oh13', 0, 420, 1.3)]
 CHIPS = [(0, 'verfolgen', 'BEUTE WEG', .6), (1, 'schleichst', 'ANSCHLEICHEN', 1.3), (2, 'leuchtet', 'ZU AUFFÄLLIG', 1.2), (3, 'hirsche', 'SO SIEHT ES DER HIRSCH', 1.9), (4, 'verrät', 'ZU LAUT', .6), (6, 'zehnte', '1 VON 10', .8), (7, 'dreißig', 'BIS ZU 30 KG', 1.5), (8, 'warm', 'ZU HEISS', .7), (10, 'revier', 'RIVALE', .6), (11, 'drei', '3 KM WEIT', 1.0), (12, 'verlieren', 'JUNGES VERLOREN', 1.4)]
 GELB = set('dschungel beute schleichst oranges fell leuchtet schwarze streifen hirsche orange grün laub verrät ballen krallen zehnte jagd dreißig kilo mittagshitze fluss wasser tiger revier kratzspuren duft brüllen kilometer jungen gras ohren weiße flecken'.split())
 TAGS = [(*t[:6], min([t[6]] + [WT(b[0], b[1]) - WT(t[0], t[1]) for b in TAGS if b[0] == t[0] and WT(b[0], b[1]) > WT(t[0], t[1])])) for t in TAGS]  # nie zwei Schilder gleichzeitig
