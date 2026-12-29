@@ -2,7 +2,7 @@
 import sys; sys.argv = ['film.py', 'n']; src = open('film.py').read(); exec(src[:src.index("if mode == 'v':")])
 from bpy_extras.object_utils import world_to_camera_view as wc
 def ohr_(): T.pose; return T.kopfp(.80, .25, .36)
-P = dict(st3=(3, lambda: T.welt((1.75, .30, 1.0))), ba5=(5, lambda: T.welt((1.12, -.195, .02), bein=(1, -1, 3))), kr5=(5, lambda: T.welt((1.0, -.195, .10), bein=(1, -1, 3))), oh13=(13, ohr_))
+P = dict(st3=(3, lambda: T.welt((1.75, .30, 1.0))), ba5=(5, lambda: T.welt((1.12, -.195, .02), bein=(1, -1, 3))), kr5=(5, lambda: T.welt((.98, -.195, .035), bein=(1, -1, 3))), oh13=(13, ohr_))
 out = {}; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 720, 1280
 for n, (s, f) in P.items():
     q = []
