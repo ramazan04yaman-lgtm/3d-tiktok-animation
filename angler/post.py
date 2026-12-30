@@ -34,7 +34,7 @@ def overlay(T):
     im = Image.new('RGBA', (W, HH), 0); d = ImageDraw.Draw(im); i = max(k for k in range(NS) if st[k] <= T + 1e-6); u = (T - st[i]) / (st[i + 1] - st[i]); u = float(np.interp(u, LF[i][1], LF[i][0]))
     for s, w, tx, du, _ in CHIPS:
         a = T - WT(s, w)
-        if s == i and 0 <= a <= du: put(im, IM[tx], W / 2, 300, min(1, a / .25, (du - a) / .18))
+        if s == i and 0 <= a <= du: put(im, IM[tx], W / 2, 420, min(1, a / .25, (du - a) / .18))
     m = WT(NS - 1, 'anglerfisch'); cur = next((w for n, w in enumerate(WORDS) if w[1] - .03 <= T < min(w[2] + .35, WORDS[n + 1][1] - .03 if n + 1 < len(WORDS) else 1e9)), None)
     if T >= m - .03:  # Auflösung
         z = max(.02, back((T - m + .03) / .3)); g = Image.new('RGBA', (W, 400), 0); fs = 270
@@ -43,7 +43,7 @@ def overlay(T):
     elif cur:
         s = re.sub(r'[.,!?;:]', '', cur[0]).upper().replace('ß', 'SS'); fs = 88
         while F(fs).getlength(s) > W - 110: fs -= 4
-        z = .82 + .18 * min(1, max(0, (T - cur[1] + .03) / .09)); text(d, (W / 2, 1240), s, F(int(fs * z)), (255, 210, 40) if nm(cur[0]) in GELB else 'white', 10)
+        z = .82 + .18 * min(1, max(0, (T - cur[1] + .03) / .09)); text(d, (W / 2, 1310), s, F(int(fs * z)), (255, 210, 40) if nm(cur[0]) in GELB else 'white', 10)
     return im
 def main():
     with ThreadPoolExecutor(int(os.environ.get('PAR', '2'))) as ex: ps = list(ex.map(teil, only))

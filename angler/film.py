@@ -127,7 +127,7 @@ if mode == 'v':
 else:
     a, b = int(sys.argv[2]), int(sys.argv[3]); n = 0
     for i in range(NS):
-        K = max(2, round(DUR[i] * FPS))
+        K = max(2, round(DUR[i] * (30 if FPS < 24 and i in (3, 9, 11, 16) else FPS)))  # schnelle Szenen flüssiger
         for k in range(K):
             n += 1; z = f'{DIR}/{i:02d}_{k:04d}.jpg'
             if n % b == a and not os.path.exists(z): rechne(i, k / (K - 1), z); print('bild', i, k, flush=True)
