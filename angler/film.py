@@ -26,8 +26,9 @@ def licht_(tag, nah):  # tag 0 = Tiefsee, 1 = hell; nah = Abstand, ab dem der Ne
     for l, a, b in LI: l.energy = le(a, b, tag)
 ca = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(ca); sc.camera = ca; ca.data.sensor_fit = 'VERTICAL'; ca.data.sensor_height = 36; ca.data.dof.use_dof = True
 def cam(p, z, lens=39, fokus=None, blende=1.1): p, z = Vector(p), Vector(z); ca.location = p; ca.rotation_euler = (z - p).to_track_quat('-Z', 'Y').to_euler(); ca.data.lens = lens; ca.data.dof.focus_distance = (p - Vector(fokus or z)).length; ca.data.dof.aperture_fstop = blende
-r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SP; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 8; r.resolution_x, r.resolution_y = 1080, 1920; r.resolution_percentage = SK; r.use_persistent_data = False; r.threads_mode = 'FIXED'; r.threads = 2 if mode == 'f' or os.environ.get('HALB') else 4
+r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = SP; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 2 if os.environ.get('SCHNELL', '1') == '1' else 4; sc.cycles.use_light_tree = False; sc.cycles.denoising_prefilter = 'FAST'; sc.cycles.transparent_max_bounces = 8; r.resolution_x, r.resolution_y = 1080, 1920; r.resolution_percentage = SK; r.use_persistent_data = False; r.threads_mode = 'FIXED'; r.threads = 2 if mode == 'f' or os.environ.get('HALB') else 4
 sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = .35; r.image_settings.file_format = 'PNG'
+if os.environ.get('SCHNELL', '1') == '1': [setattr(n.inputs['Subsurface Weight'], 'default_value', 0) for M in bpy.data.materials if M.node_tree for n in M.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
 def blinz(t, mal, lid): return max([lid] + [lid + (2.3 - lid) * max(0, 1 - abs(t - m) / .10) for m in mal])
 def schweb(t, a=.06): return a * math.sin(t * 2.1)
 def form(m, f): return misch(GOLD, ANG, f, dict(mb=m, mh=m, tief=m, neig=m))  # m = Maul, f = Körper
