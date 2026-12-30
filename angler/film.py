@@ -5,8 +5,7 @@ T = json.load(open('zeiten.json')); S = T['sentences']; NS = len(S); st = [0.] +
 def wu(i, p): return next((w['s'] - st[i]) / DUR[i] for w in S[i]['words'] if w['w'].lower().startswith(p))
 # ---- Welt
 boden(-2.0, (.34, .34, .30)); [fels(*a) for a in (((-3.2, 4.5, -1.8), (2.2, 1.8, 2.3), (.08, .12, .18), 1), ((3.8, 4.6, -1.9), (1.7, 1.3, 1.4), (.09, .13, .19), 5), ((-6.8, 2.5, -1.9), (1.9, 1.6, 2.8), (.08, .11, .17), 8), ((7.0, 3.0, -1.9), (1.8, 1.5, 2.4), (.08, .12, .18), 11))]
-kr = mat('glut', (.10, .55, .95), .4, emit=.55); k2 = mat('glu2', (.75, .16, .55), .4, emit=.35); k3 = mat('glu3', (.98, .42, .06), .4, emit=.25)
-[koralle(*a) for a in (((-1.6, 3.4, -2), 1.4, kr, 1), ((2.0, 3.0, -2), 1.1, k2, 2), ((-3.7, 1.3, -2), 1.0, k3, 5), ((5.0, 2.0, -2), 1.2, kr, 7), ((-5.6, .4, -2), .8, k2, 9))]
+exec(open('kulisse.py').read())
 bl = mat('b', (.7, .95, 1), .1, emit=.7, alpha=.75); staub = []
 for k in range(70):
     p = Vector((rng.uniform(-6, 5), rng.uniform(-3, 6), rng.uniform(-1.8, 4.8))); staub.append((kugel(p, rng.uniform(.012, .032), bl, seg=8), p, rng.uniform(0, 6)))
@@ -19,8 +18,9 @@ sp = bpy.data.lights.new('sp', 'SPOT'); sp.color = (1, .62, .30); sp.spot_size =
 H, R, B, B2, MN = held(), raeuber(), silber(), silber((.10, .35, .16), (.70, .80, .45), ((.12, .40, .18), (.55, .80, .35)), 1.25), mann()
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; tc = N.new('ShaderNodeTexCoord'); sx = N.new('ShaderNodeSeparateXYZ'); rp = N.new('ShaderNodeValToRGB'); L.new(tc.outputs['Generated'], sx.inputs[0]); L.new(sx.outputs['Z'], rp.inputs[0]); L.new(rp.outputs[0], N['Background'].inputs[0])
 NEB = [(n, next(q for q in m.node_tree.nodes if q.type == 'MAP_RANGE')) for m in bpy.data.materials if m.node_tree and any(q.type == 'MAP_RANGE' for q in m.node_tree.nodes) for n in m.node_tree.nodes if n.type == 'EMISSION']
-def licht_(tag, nah):  # tag 0 = Tiefsee, 1 = hell; nah = Abstand, ab dem der Nebel beginnt
-    f = np.array((.005, .028, .070)) * (1 - tag) + np.array((.012, .12, .23)) * tag; h = np.array((.009, .055, .135)) * (1 - tag) + np.array((.03, .32, .54)) * tag
+def licht_(tag, nah, i, t):  # tag 0 = Tiefsee, 1 = hell; nah = Abstand, ab dem der Nebel beginnt
+    kulisse(i, t); f, h = np.array(SZ[i][1]), np.array(SZ[i][2])
+    if i == 0: k = 1 - max(0, tag - .25) / .55; f, h = le(f, np.array(SZ[1][1]), k * .8), le(h, np.array(SZ[1][2]), k * .8)
     for n, m in NEB: n.inputs[0].default_value = (*f, 1); m.inputs['From Min'].default_value = nah; m.inputs['From Max'].default_value = nah + 9 + 4 * tag
     rp.color_ramp.elements[0].color = (*f, 1); rp.color_ramp.elements[1].position = .55; rp.color_ramp.elements[1].color = (*h, 1)
     for l, a, b in LI: l.energy = le(a, b, tag)
@@ -92,7 +92,7 @@ def bild(i, u):  # stellt Szene i an Stelle u ein; gibt 2D-Effekte zurück
         R.setz(JAGD, le(Vector((2.05, -.6, .75)), Vector((8.0, -1.2, 1.6)), w_), yaw=le(math.pi + .25, 2 * math.pi - .2, ez(u, k - .02, k + .12)), gr=.62, offen=.3 + .8 * g, zahn=1, ph=t * (8 + 14 * g), wed=.12, lid=le(.8, .1, g), mood=.4 - 1.0 * g, blick=(-1, -.5, 0), pup=.55 - .25 * g); cam((2.2 + .06 * math.sin(t * 40) * g * (1 - w_), -8.8, .4), (.45, 0, .15), 37, (0, -.5, .1))
     else:
         d = ez(u, 0, .8); H.setz(form(1, 1), (-.05, 0, -.45 + schweb(t)), yaw=-.35, offen=.45 + .35 * ez(u, .3, .5), haut=1, zahn=1, angel=1, glow=1, ph=t * 5, wed=.07, lid=blinz(t, (.7,), .75), mood=.35, blick=(3.6, -7, .5), iris=(.2, .85, .8)); st_ = H.flanke() - Vector((.62, .72, .06)) * .36; MN.setz(MANN, st_, yaw=.86, offen=.5, zahn=.6, ph=t * 7, wed=.1, lid=.6, pup=.7); cam((3.9 - .8 * d, -7.2 + .5 * d, .45), (.05, 0, .10), 37, (.4, -.6, -.2))
-    licht_(tag, nah); return fx
+    licht_(tag, nah, i, t); return fx
 def stern(d, x, y, r, a, c=(255, 246, 205)): d.polygon([(x + (r if k % 2 == 0 else r * .16) * math.cos(a + k * math.pi / 4), y + (r if k % 2 == 0 else r * .16) * math.sin(a + k * math.pi / 4)) for k in range(8)], fill=c)
 def herz_(d, x, y, r, c, kr_=0): P = [(x + r * .0625 * 16 * math.sin(a)**3, y - r * .0625 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))) for a in np.linspace(0, 6.283, 40)]; d.polygon(P, fill=c); kr_ and d.line([(x + .1 * r, y - .55 * r), (x - .15 * r, y - .15 * r), (x + .18 * r, y + .15 * r), (x - .05 * r, y + .95 * r)], fill=(10, 30, 60), width=max(2, int(r * .12)))
 def nach(p, fx):
@@ -127,7 +127,7 @@ if mode == 'v':
 else:
     a, b = int(sys.argv[2]), int(sys.argv[3]); n = 0
     for i in range(NS):
-        K = max(2, round(DUR[i] * (30 if FPS < 24 and i in (3, 9, 11, 16) else FPS)))  # schnelle Szenen flüssiger
+        K = max(2, round(DUR[i] * (30 if i in (3, 7, 9, 11, 16) else FPS)))  # schnelle Szenen flüssiger
         for k in range(K):
             n += 1; z = f'{DIR}/{i:02d}_{k:04d}.jpg'
             if n % b == a and not os.path.exists(z): rechne(i, k / (K - 1), z); print('bild', i, k, flush=True)
