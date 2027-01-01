@@ -38,7 +38,7 @@ else: GER = []
 def sonne(e): l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = .06; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); return l, o
 SL, SO = sonne(3); FL, FO = sonne(1); FO.rotation_euler = (1.15, .1, -.55); RL, RO = sonne(1); RO.rotation_euler = (-1.0, .25, .3)
 SPT = []
-for p, z, g in (((-2.5, -4, 7), (-.9, 0, 1.6), 1300), ((3, -4.5, 7), (1, 0, 1.2), 1150), ((0, 3, 7.5), (0, 0, 1.2), 500), ((3.4, -8, 5.5), (1.55, -3, .7), 1600)): l = bpy.data.lights.new('sp', 'SPOT'); l.energy = g; l.color = (1, .86, .66); l.spot_size = .75; l.spot_blend = .6; l.shadow_soft_size = .25; o = bpy.data.objects.new('sp', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(z) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); SPT.append((o, l, g))
+for p, z, g in (((-2.5, -4, 7), (-.9, 0, 1.6), 1300), ((3, -4.5, 7), (1, 0, 1.2), 1150), ((0, 3, 7.5), (0, 0, 1.2), 500), ((3.4, -8, 5.5), (1.75, -1, 1.1), 700)): l = bpy.data.lights.new('sp', 'SPOT'); l.energy = g; l.color = (1, .86, .66); l.spot_size = .75; l.spot_blend = .6; l.shadow_soft_size = .25; o = bpy.data.objects.new('sp', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(z) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); SPT.append((o, l, g))
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; tc = N.new('ShaderNodeTexCoord'); sx = N.new('ShaderNodeSeparateXYZ'); rp = N.new('ShaderNodeValToRGB'); L.new(tc.outputs['Generated'], sx.inputs[0]); L.new(sx.outputs['Z'], rp.inputs[0]); L.new(rp.outputs[0], N['Background'].inputs[0]); lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMix'); L.new(lp.outputs['Is Camera Ray'], mx.inputs['Factor']); mx.inputs['B'].default_value = 1.; L.new(mx.outputs[0], N['Background'].inputs[1])
 NEB = [(n, next(q for q in m.node_tree.nodes if q.type == 'MAP_RANGE')) for m in bpy.data.materials if m.node_tree and any(q.type == 'MAP_RANGE' for q in m.node_tree.nodes) for n in m.node_tree.nodes if n.type == 'EMISSION']
 def ort(i, t):
@@ -58,7 +58,7 @@ def blinz(t, mal, lid): return max([lid] + [lid + (2.3 - lid) * max(0, 1 - abs(t
 def puff(q, t, n0=0, n=10, g=.30, d=.7, hoch=.5, breit=.7):  # Staubwolke am Ort q, t Sekunden nach dem Aufprall
     for k in range(n):
         o = ST[n0 + k]; a = k * 2.4; u = t / d
-        if 0 < u < 1: o.location = Vector(q) + Vector((math.cos(a) * breit * u**.6, math.sin(a) * breit * .5 * u**.6, .08 + hoch * (.3 + .7 * ((k * .37) % 1)) * u**.7)); o.scale = (g * (.5 + .8 * ((k * .61) % 1)) * min(1, u * 6) * (1 - u)**.6,) * 3
+        if 0 < u < 1: o.location = Vector(q) + Vector((math.cos(a) * breit * (.3 + .7 * u**.6), math.sin(a) * breit * .5 * (.3 + .7 * u**.6), .08 + hoch * (.3 + .7 * ((k * .37) % 1)) * u**.7)); o.scale = (g * (.5 + .8 * ((k * .61) % 1)) * min(1, u * 6) * (1 - u)**.6,) * 3
 def spur_(x, y, v, t, n0=0, n=14, g=.17):  # Staubfahne hinter einem Läufer (Lage x zur Zeit t, Tempo v)
     for k in range(n):
         a = (t * 9 + k) % n / 9; o = ST[n0 + k]; tt = t - a
@@ -99,7 +99,7 @@ def bild(i, u):
     elif i == 11:
         z = math.sin(t * 52); H.setz(form(1, 1, 1), (.10 + .012 * z, 0, 0), yaw=-.75 + .012 * z, h=1, zahn=.9, offen=.10 + .05 * abs(math.sin(t * 40)), duck=.28 + .01 * z, kopf=(-.25, 0, -.25 + .01 * z), hp=-.1, hy=-.1 + .02 * z, arm=(-.15, -.20, .18), lid=blinz(t, (1.2,), .5), mood=-.75, pup=.45, blick=(3, -7, 1.9), sichel=1, klapp=1, wed=.25, ph=t); cam((2.7, -7.9 + .4 * u, 1.6), (.05, 0, 1.62), 40, (.2, -.3, 1.6)); fx.append(('kalt', H.maul(.9), t, u))
     elif i == 12:
-        a = ez(u, .10, wu(12, 'federn') + .08); f = wu(12, 'obwohl'); g = ez(u, f - .03, f + .05); fk = wu(12, 'fliegen'); w_ = g * (1 - ez(u, fk + .04, fk + .10)); ho = .95 * max(0, math.sin(np.pi * np.clip((u - f - .05) / max(.05, fk - f), 0, 1))); la = (u - f - .05 - (fk - f)) * DUR[12]; sq = .30 * math.exp(-max(0, la) * 6) if la > 0 else 0; H.setz(form(1, 1, 1), (0, 0, ho), yaw=-.75, h=1, zahn=1, plust=a * (1 - .55 * g) + .06 * math.sin(t * 3) * a, duck=.15 * (1 - a) + sq, flatter=1.25 * w_ * (.55 + .45 * math.sin(t * 24)) + .05, offen=.10 + .4 * w_, lid=le(.95, .35, max(g, 1 - a)) if u < f else (.3 if la < 0 else blinz(la, (.5,), .8)), mood=-.1 if la < 0 else -.5, blick=(3, -7, 1.8) if u < f else ((2, -4, 6) if la < 0 else (4, -7, 1.7)), sichel=1, klapp=1, wed=.2, ph=t * 2, schritt=.25 * (ho > .05), pup=.6); puff((0, 0, 0), la, 0, 14, .32, .8); cam((2.6, -8.3, 1.7), (.0, 0, 1.75), 37, (.2, -.3, 1.6))
+        a = ez(u, .10, wu(12, 'federn') + .08); f = wu(12, 'obwohl'); g = ez(u, f - .03, f + .05); fk = wu(12, 'fliegen'); w_ = g * (1 - ez(u, fk + .04, fk + .10)); ho = .62 * max(0, math.sin(np.pi * np.clip((u - f - .05) / max(.05, fk - f), 0, 1))); la = (u - f - .05 - (fk - f)) * DUR[12]; sq = .30 * math.exp(-max(0, la) * 6) if la > 0 else 0; H.setz(form(1, 1, 1), (0, 0, ho), yaw=-.75, h=1, zahn=1, plust=a * (1 - .55 * g) + .06 * math.sin(t * 3) * a, duck=.15 * (1 - a) + sq, flatter=1.25 * w_ * (.55 + .45 * math.sin(t * 24)) + .05, offen=.10 + .4 * w_, lid=le(.95, .35, max(g, 1 - a)) if u < f else (.3 if la < 0 else blinz(la, (.5,), .8)), mood=-.1 if la < 0 else -.5, blick=(3, -7, 1.8) if u < f else ((2, -4, 6) if la < 0 else (4, -7, 1.7)), sichel=1, klapp=1, wed=.2, ph=t * 2, schritt=.25 * (ho > .05), pup=.6); puff((0, 0, 0), la, 0, 18, .17, .8, .25, 1.5); cam((2.6, -8.3, 1.7), (.0, 0, 1.75), 37, (.2, -.3, 1.6))
     elif i == 13:
         a = wu(13, 'auf'); d = wu(13, 'drückst'); bo = wu(13, 'boden'); q = ez(u, d, bo); sp_ = np.clip((u - .02) / (a - .02), 0, 1); P.setz((.55, .35, -.42 * q), yaw=-.38, roll=.05 * math.sin(t * 17) * (sp_ >= 1) * (1 - q), ph=t * 4, duck=.30 * q, schlaff=.4 * q, offen=.12 + .3 * (sp_ >= 1) * abs(math.sin(t * 9)) * (1 - q), lid=.3 if sp_ < 1 else blinz(t, (), le(.2, 1.3, q)), mood=-.5, blick=(3, -6, .8) if sp_ < .5 else (1, -5, 2.5), pup=.55 - .2 * (sp_ > .8), hp=-.15 * q); ob = P.welt((-.10, 0, 1.56 - .28 * q)); v0 = Vector((-4.6, -1.5, 0)); p = v0.lerp(ob, float(sp_)); p.z += 2.4 * 4 * sp_ * (1 - sp_) * .55
         H.setz(form(1, 1, 1), p, yaw=-.22 - .16 * sp_, h=1, zahn=1, sichel=1, klapp=1 - ez(sp_, .7, 1), gr=.86, pitch=.25 * (1 - sp_) * (sp_ > .05) - .05, schritt=.35 * (sp_ < 1), ph=2.2 + t * 2, duck=.10 + .22 * ez(sp_, .85, 1) + .12 * q, flatter=(1.0 + .25 * math.sin(t * 20)) * (1 - .55 * q) * ez(sp_, .1, .5), offen=.55 - .2 * q, kopf=(.1, 0, -.15 * q), hp=-.1, lid=.7, mood=.6, blick=(3, -6, .9) if q < .6 else (4, -8, 2.2), wed=.25); puff((.5, .2, 0), (u - bo) * DUR[13], 0, 20, .45, 1.1, .6, 1.5); puff(v0, t - .05, 22, 10, .25, .7); cam((2.3, -9.8 + .5 * q, 1.7), (.30, 0, 1.75 - .25 * q), 33.5, (.2, -.2, 1.5))
@@ -113,7 +113,7 @@ def bild(i, u):
     elif i == 16:
         H.setz(form(), (0, 0, 0), yaw=-.5, offen=.12 + .1 * max(0, math.sin(t * 6)), hr=.22 * ez(u, .3, .5), lid=blinz(t, (.5, 1.4), .32), mood=-.2, blick=(3.5, -6, 1.5), pup=.7, flatter=.2 * max(0, math.sin(t * 9))); cam((2.6 - .3 * u, -5.9 + .5 * u, 1.45), (.1, 0, 1.15), 38, (.1, -.3, 1.2)); fx.append(('foto', u))
     elif i == 17:
-        bl = wu(17, 'immer'); H2.setz(form(), (1.55, -3.0, 0), yaw=2.3, gr=.66, offen=.10 + .25 * ez(u, bl, bl + .1), hp=.30, kopf=(0, 0, .05), hy=.25 * math.sin(t * 1.5), lid=.2, mood=-.2, pup=.6, blick=(0, 0, 2.0) if u < .82 else (2.6, -12, 1.8)); cam(le(Vector((2.9, -10.8, 2.5)), Vector((1.3, -9.0, 2.0)), ez(u, 0, 1)), (.10, 0, 1.72), 34, (0, -.3, 1.5))
+        bl = wu(17, 'immer'); H2.setz(form(), (1.75, -1.05, .66), yaw=2.3, gr=.52, offen=.10 + .25 * ez(u, bl, bl + .1), hp=.30, kopf=(0, 0, .05), hy=.25 * math.sin(t * 1.5), lid=.2, mood=-.2, pup=.6, blick=(-.6, 0, 2.6) if u < .82 else (2.6, -12, 1.8)); cam(le(Vector((2.9, -10.8, 2.5)), Vector((1.3, -9.0, 2.0)), ez(u, 0, 1)), (.10, 0, 1.72), 34, (0, -.3, 1.5))
     else:
         d = ez(u, 0, .7); k = wu(18, 'velociraptor'); g = ez(u, k - .10, k) * (1 - ez(u, .93, 1)); H.setz(form(1, 1, 1), (.25, 0, 0), yaw=-.85, h=1, zahn=1, sichel=1, klapp=1, offen=.15 + .60 * g, hp=.25 * g, kopf=(.05, 0, .12 * g), hr=.05 * math.sin(t * 2), lid=blinz(t, (.6,), .65), mood=.3, blick=(3.0, -8, 2.0), wed=.35, ph=t * 2.4, flatter=.55 * g, plust=.15); cam((3.3 - .8 * d, -8.7 + .6 * d, 1.25), (.0, 0, 1.72), 37, (.3, -.4, 1.8))
     ort(i, t); return fx
@@ -155,7 +155,7 @@ if mode == 'v':
         for u in map(float, (sys.argv[3] if len(sys.argv) > 3 else '.12,.5,.88').split(',')): a = time.time(); rechne(i, u, f'build/v_/{i:02d}_{int(u * 100):02d}.jpg'); print('v', i, u, round(time.time() - a, 1), flush=True)
 else:
     a, b = int(sys.argv[2]), int(sys.argv[3]); n = 0
-    for i in range(NS):
+    for i in (map(int, os.environ['NUR'].split(',')) if 'NUR' in os.environ else range(NS)):
         K = max(2, round(DUR[i] * (30 if FPS > 20 and i in (0, 4, 6, 7, 9, 10, 12, 13, 15) else FPS)))
         for k in range(K):
             n += 1; z = f'{DIR}/{i:02d}_{k:04d}.jpg'
