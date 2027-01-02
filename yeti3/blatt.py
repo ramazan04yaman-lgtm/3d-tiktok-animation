@@ -1,0 +1,2 @@
+import glob, sys; from PIL import Image
+q = sorted(glob.glob('build/v_/*.jpg')); q = [f for f in q if len(sys.argv) < 2 or int(f.split('/')[-1][:2]) in map(int, sys.argv[1].split(','))]; n = min(9, len(q)); B = Image.new('RGB', (n * 304, -(-len(q) // n) * 537)); [B.paste(Image.open(f).resize((300, 533)), (j % n * 304, j // n * 537)) for j, f in enumerate(q)]; B.save('build/blatt.jpg'); print(len(q))

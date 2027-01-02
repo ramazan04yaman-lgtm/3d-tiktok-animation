@@ -1,0 +1,57 @@
+# Schauplätze und Requisiten (echt wirkend). Erwartet figur.py, berge.py, W
+from PIL import Image as _I
+nz = lambda x, y, z=0.: N.noise((x, y, z))
+holz = mat('holz', (.30, .17, .08), .6, bump=.5, bs=6, fog=False); metall = mat('metall', (.30, .32, .35), .25, coat=.6, fog=False); eisr = mat('eisr', (.80, .90, 1.), .2, alpha=.5, fog=False)
+def eism():  # klares Eis: Spiegelung am Rand, trübe Adern innen
+    m = bpy.data.materials.new('eis'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; P = nd(t, 'ShaderNodeTexCoord').outputs['Object']; b = nd(t, 'ShaderNodeBump'); b.inputs['Strength'].default_value = .5; b.inputs['Distance'].default_value = .03; L(rau(t, P, 5, 4, .6), b.inputs['Height']); g = nd(t, 'ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .08; L(b.outputs[0], g.inputs['Normal']); f = nd(t, 'ShaderNodeFresnel'); f.inputs[0].default_value = 1.35; L(b.outputs[0], f.inputs['Normal'])
+    d = nd(t, 'ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.62, .80, .95, 1); tr = nd(t, 'ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (.80, .92, .98, 1); x = nd(t, 'ShaderNodeMixShader'); L(rng_(t, rau(t, P, 3.2, 5, .7, (1, 1, .5)), .42, .78, .06, .60), x.inputs[0]); L(tr.outputs[0], x.inputs[1]); L(d.outputs[0], x.inputs[2]); y = nd(t, 'ShaderNodeMixShader'); L(f.outputs[0], y.inputs[0]); L(x.outputs[0], y.inputs[1]); L(g.outputs[0], y.inputs[2]); L(y.outputs[0], nd(t, 'ShaderNodeOutputMaterial').inputs[0]); return m
+eis = eism(); EISE = bpy.data.objects.new('eise', None); sc.collection.objects.link(EISE)
+_u, _v = np.meshgrid(np.linspace(-1, 1, 60), np.linspace(0, 2 * np.pi, 72, False), indexing='ij'); _w = np.where(_u > .2, np.sqrt(np.maximum(.0004, 1 - ((_u - .2) / .8)**4)), 1) * np.where(_u < -.9, np.sqrt(np.maximum(.0004, 1 - ((-_u - .9) / .1)**2)) * .1 + .9 * (_u > -.999), 1); _p = lambda x, e: np.sign(x) * np.abs(x)**e
+for o in (mesh('eis', *gitter(np.stack([_p(np.cos(_v), .55) * .74 * _w, _p(np.sin(_v), .55) * .52 * _w, .86 + .92 * _u], -1), True), eis), rohr([(0, 0, -1.0), (0, 0, .1)], [.10, .10], holz, 12), *[rohr([(x, -.53, z), (x + .03, -.535, z + l)], [.016, .004], eisr, 6) for x, z, l in ((-.5, .35, .5), (-.38, .5, .7), (.52, .9, .5), (.45, .3, .35))]): o.parent = EISE
+EISO = [o for o in sc.objects if o.parent == EISE]
+def eisblock(p=None, yaw=0, gr=1.): [zeig(o, p is not None) for o in EISO]; p is not None and (setattr(EISE, 'location', p), setattr(EISE, 'rotation_euler', (0, 0, yaw)), setattr(EISE, 'scale', (gr,) * 3))
+_e = bpy.data.objects.new('tief', None); sc.collection.objects.link(_e); TIE = Netz(260, 210, False, W.sm, _e); ABD = Netz(200, 150, False, W.sm, _e)
+def tiefschnee(xm, hoch=.66, fuell=0.):  # tiefer Schnee mit Gasse bis xm
+    x, y = np.meshgrid(np.linspace(-7, 7, 260), np.r_[np.linspace(-9, -1.2, 34), np.linspace(-1.1, 1.1, 126), np.linspace(1.3, 14, 50)], indexing='ij'); xk = xm + .05 * np.sin(y * 11) + .03 * np.sin(y * 23 + 1); rand = .035 * np.sin(x * 7 + 2 * np.sin(x * 3)) + .02 * np.sin(x * 19); g = np.exp(-((np.abs(y) + rand) / .42)**6) * np.clip((xk + .30 - x) / .22, 0, 1) * (1 - fuell); n = .05 * np.sin(x * 1.1 + 1.3 * np.sin(y * .8)) + .03 * np.sin(y * 2.3 + x * .6) + .10 * np.clip(y - 3, 0, 9) * (.5 + .3 * np.sin(x * .6)); ra = .09 * np.exp(-((np.abs(y) - .54) / .13)**2) * np.clip((xm + .2 - x) / .3, 0, 1) * (1 - fuell); kr = .025 * (np.sin(x * 31 + 7 * np.sin(y * 17)) * np.sin(y * 29 + 5 * np.sin(x * 13))) * np.exp(-((np.abs(y) - .5) / .22)**2) * np.clip((xm + .3 - x) / .3, 0, 1) * (1 - fuell)
+    z = (hoch + n + ra * (1 + .6 * np.sin(x * 9 + y * 7)) + kr) * (1 - g) + .03 * g * np.sin(x * 11); TIE.setz(np.stack([x, y, z], -1).reshape(-1, 3), (1, 1, 1))
+def abdruck(k, sg=1):  # Fußabdruck am Ursprung, k = Tiefe 0..1
+    xs = np.r_[np.linspace(-9, -.75, 30), np.linspace(-.73, .85, 135), np.linspace(.9, 12, 35)]; ys = np.r_[np.linspace(-8, -.62, 20), np.linspace(-.6, .6, 105), np.linspace(.65, 14, 25)]; x, y = np.meshgrid(xs, ys, indexing='ij'); fl_, fb, _ = YETR['fu']; u = x / fl_ + .28; ww = fb * (.62 + .48 * u) * np.sin(np.pi * np.clip(.06 + .86 * u, 0.001, .999))**.45 + 1e-6; m = np.where((u > 0) & (u < 1), np.clip((1 - np.abs(y) / ww) * 3.5, 0, 1) * np.clip(np.minimum(u, 1 - u) * 14, 0, 1), 0)
+    for z_ in range(5): gz = fb * (.40 if z_ == 0 else .28); cx, cy = fl_ * (.74 - .035 * z_**1.3) + gz * .65, (-.82 + z_ * .41) * sg * fb; m = np.maximum(m, np.clip((1 - np.hypot((x - cx) / 1.35, y - cy) / gz) * 3, 0, 1))
+    m = m * m * (3 - 2 * m); r_ = np.hypot((x - .14) * .85, y * 1.25); n = .035 * np.sin(x * 1.7 + np.sin(y)) + .012 * np.sin(5 * x + 3 * y) + .12 * np.clip(y - 2, 0, 9) * (.5 + .3 * np.sin(x * .7)); z = n - .17 * k * m + k * np.exp(-((r_ - .50) / .10)**2) * (1 - m) * (.030 + .012 * np.sin(x * 40 + 5 * np.sin(y * 31)) * np.sin(y * 37)) + .006 * m * k * np.sin(x * 50 + 4 * np.sin(y * 40)); ABD.setz(np.stack([x, y, z], -1).reshape(-1, 3), (1, 1, 1))
+PICK = bpy.data.objects.new('pickel', None); sc.collection.objects.link(PICK)
+PIO = [rohr([(-.75, 0, 0), (.45, 0, 0)], [.026, .030], holz, 12), rohr([(.47, -.34, -.03), (.50, -.15, .0), (.50, .05, 0), (.47, .24, -.01)], [.006, .030, .033, .028], metall, 10), rohr([(-.75, 0, 0), (-.92, 0, 0)], [.022, .003], metall, 8)]
+for o in PIO: o.parent = PICK
+LUPE = bpy.data.objects.new('lupe', None); sc.collection.objects.link(LUPE); bpy.ops.mesh.primitive_torus_add(major_radius=.50, minor_radius=.04, major_segments=80, minor_segments=20); bpy.ops.object.shade_smooth(); LUO = [bpy.context.object, kugel((0, 0, 0), .49, mat('linse', (.70, .90, 1.), .05, coat=1, alpha=.10, fog=False), (1, 1, .08)), rohr([(.54, 0, 0), (1.35, 0, 0)], [.05, .065], mat('griff', (.03, .025, .022), .35, coat=.6, fog=False), 16)]; LUO[0].data.materials.append(metall)
+for o in LUO: o.parent = LUPE
+_b = bpy.data.objects.new('bue', None); sc.collection.objects.link(_b); BUE = Haar(160, 7, H.fm, _b, 8, streu=3.)
+def bueschel(): r0 = np.random.default_rng(6); n = 160; a = r0.normal(0, .5, n); B_ = np.stack([r0.normal(-.30, .05, n), r0.normal(.1, .05, n), .12 + .06 * r0.random(n)], -1); D_ = norm(np.stack([np.ones(n), .45 * a, .10 + .25 * r0.random(n)], -1)); L_ = .55 + .25 * r0.random(n); BUE.setz(straehne(B_, D_, norm(np.cross(D_, np.cross([0, 0, 1.], D_))), L_, .035, .12), np.where((r0.random(n) > .5)[:, None], BR1, BR2) * 1.4)
+bueschel()
+SPT = []
+for k in range(2): l = bpy.data.lights.new('sp', 'SPOT'); l.energy = 2600; l.color = (1, .90, .70); l.spot_size = .19; l.spot_blend = .5; l.shadow_soft_size = .05; o = bpy.data.objects.new('sp', l); sc.collection.objects.link(o); SPT.append((o, l))
+def gipfel():
+    n, m = 90, 140; v = np.linspace(0, 1, n)**1.6; a = np.linspace(0, 2 * np.pi, m, False); P = np.zeros((n, m, 3))
+    for i, q in enumerate(v):
+        for j, b in enumerate(a): R_ = 13 * q; cx, cy = math.cos(b), math.sin(b); g = abs(nz(cx * 1.6, cy * 1.6, 4)); z = -.95 * max(0, R_ - 1.3)**1.15 * (1 + 1.0 * g) + (.5 * nz(cx * R_ * .5, cy * R_ * .5, 2) + .22 * nz(cx * R_ * 1.7, cy * R_ * 1.7, 5)) * min(1, R_ / 2); P[i, j] = R_ * cx, R_ * cy, z - .02
+    o = mesh('gipfel', *gitter(P, True), W.schneem('gfels', (.55, .30))); o.data.shade_smooth(); X, Y = np.meshgrid(np.linspace(-140, 140, 260), np.linspace(14, 200, 170), indexing='ij'); Z = np.array([[N.noise((a * .05, b * .05, 1.)) * 2.2 + abs(N.noise((a * .12, b * .12, 4.))) * 2.4 + abs(N.noise((a * .3, b * .3, 7.))) * .9 for b in Y[0]] for a in X[:, 0]]) - 17
+    m = bpy.data.materials.new('wolkenmeer'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); d = nd(t, 'ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.86, .89, .94, 1); W.finish(t, d.outputs[0]); W.gitter_('wolkenmeer', X, Y, Z, m)
+def quelle():
+    m = bpy.data.materials.new('thermal'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); P = nd(t, 'ShaderNodeNewGeometry').outputs['Position']; p = nd(t, 'ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value = (.045, .16, .17, 1); p.inputs['Roughness'].default_value = .05; b = nd(t, 'ShaderNodeBump'); b.inputs['Strength'].default_value = .35; b.inputs['Distance'].default_value = .03; t.links.new(rau(t, P, 6, 3, .5), b.inputs['Height']); t.links.new(b.outputs[0], p.inputs['Normal']); W.finish(t, p.outputs[0])
+    o = mesh('wasser', [(1.75 * math.cos(a), .1 + (1.35 if math.sin(a) > 0 else 1.75) * math.sin(a), .40) for a in np.linspace(0, 6.2832, 80, False)], [tuple(range(80))], m); M = W.schneem('qfels', (1.9, .07))
+    for k in range(19): a = k / 19 * 2 * np.pi + .1; v = math.sin(a) < -.35; W.stein(1.95 * math.cos(a), .1 + 1.6 * math.sin(a), (.36 if v else .46) + .08 * math.sin(k * 2.7), k + 11, .05 if v else .15, M)
+    for k in range(10): a = -2.75 + k * .27; W.stein(1.95 * math.cos(a), .1 + 1.78 * math.sin(a), .40 + .07 * math.sin(k * 3.1), k + 60, .16, M)
+    for k in range(9): a = .25 + k * .33; W.stein(2.7 * math.cos(a), .2 + 2.6 * math.sin(a), .75 + .2 * math.sin(k * 1.9), k + 40, .1, M)
+def versteck(): [W.stein(x, y, k, q) for x, y, k, q in ((-1.75, .2, 1.05, 21), (1.9, .35, 1.15, 22), (-.9, -.75, .42, 23), (1.05, -.8, .46, 24), (.1, 2.6, 1.5, 25), (-3.4, 1.6, 1.3, 26), (3.6, 1.9, 1.4, 27))]
+def labor():
+    def q_(p, s, M): bpy.ops.mesh.primitive_cube_add(size=1, location=p); o = bpy.context.object; o.scale = s; o.data.materials.append(M); m = o.modifiers.new('b', 'BEVEL'); m.width = .03
+    q_((0, 1, -.05), (14, 7, .1), mat('tisch', (.20, .22, .24), .35, coat=.3, fog=False)); q_((0, 6, 3), (24, .2, 9), mat('wand2', (.10, .14, .16), .8, fog=False)); gl = mat('glas', (.75, .88, .95), .06, coat=1, alpha=.22, fog=False); bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=.95, depth=.03, location=(.05, .1, .035)); bpy.context.object.data.materials.append(mat('schale', (.80, .83, .85), .2, coat=.8, fog=False)); bpy.ops.mesh.primitive_torus_add(location=(.05, .1, .08), major_radius=.95, minor_radius=.035, major_segments=96, minor_segments=16); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(gl)
+    for k, c in enumerate(((.02, .16, .20), (.28, .05, .03), (.35, .22, .04))): x = -1.5 + k * 1.25; rohr([(x, 2.3, .02), (x, 2.3, .42)], [.20, .20], mat('fl', c, .12, coat=1, fog=False), 24); rohr([(x, 2.3, .0), (x, 2.3, 1.05)], [.22, .22], gl, 24)
+for n, f in (('gipfel', gipfel), ('quelle', quelle), ('versteck', versteck), ('labor', labor)): merke(n, f)
+W.ST['labor'] = ((.30, .34, .38), (.34, .38, .42), (.1, .1, .1), (.45, -.45, .75), (1, .95, .88), 3.2, .15); W.ST['quelle'] = ((.40, .42, .56), (.08, .13, .30), (.9, .5, .35), (.72, -.50, .34), (1, .72, .52), 2.6, .55)
+ORTE = {'berg': ('boden berge felsen', 'tag'), 'sturm': ('boden berge felsen', 'sturm'), 'nacht': ('boden berge felsen', 'nacht'), 'abend': ('boden berge felsen', 'abend'), 'gipfel': ('gipfel berge', 'tag'), 'morgen': ('', 'morgen'), 'quelle': ('boden berge quelle', 'quelle'), 'versteck': ('boden berge versteck', 'nacht'), 'labor': ('labor', 'labor')}
+SZ = ['berg', 'sturm', 'berg', 'berg', 'berg', 'berg', 'berg', 'nacht', 'berg', 'berg', 'berg', 'gipfel', 'gipfel', 'gipfel', 'morgen', 'versteck', 'labor', 'quelle', 'abend']
+def ort(OR, t, zu=None, k=0.):
+    an, st_ = ORTE[OR if OR in ORTE else 'berg']; an = an.split()
+    for n, L_ in ALLES.items():
+        for o in L_: zeig(o, n in an); o.location.z = o.location.z if n != 'berge' else (-34 if OR == 'gipfel' else 0)
+    if not TIE.o.hide_render: pass
+    W.stimmung(st_, zu, k)
